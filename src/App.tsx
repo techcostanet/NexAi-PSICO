@@ -207,7 +207,7 @@ export const App: React.FC = () => {
   // 5. Rota do Consultório (/psico) -> SISTEMA CLÍNICO
   return (
     <div className="min-h-screen bg-slate-50 dark:bg-slate-950 flex flex-col font-sans">
-      
+
       {/* Cabeçalho Global */}
       <Header
         onOpenScanner={() => handleOpenScanner()}
@@ -225,7 +225,7 @@ export const App: React.FC = () => {
 
       {/* Conteúdo Principal com Sidebar */}
       <div className="flex-1 flex max-w-7xl w-full mx-auto">
-        
+
         {/* Barra Lateral de Navegação Desktop */}
         <Navigation
           currentView={currentView}
@@ -237,7 +237,7 @@ export const App: React.FC = () => {
 
         {/* Área de Visualização Principal */}
         <main className="flex-1 p-4 sm:p-6 lg:p-8 pb-24 md:pb-8 overflow-y-auto max-w-full">
-          
+
           {/* 1. Visão Geral */}
           {currentView === 'dashboard' && (
             <DashboardOverview

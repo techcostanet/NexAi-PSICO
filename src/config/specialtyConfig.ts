@@ -43,7 +43,7 @@ export const SPECIALTY_CONFIGS: Record<SpecialtyType, SpecialtyUIConfig> = {
   psiquiatria: {
     id: 'psiquiatria',
     nomePlano: 'Psiquiatria Médica',
-    precoMensal: 279,
+    precoMensal: 149,
     subtituloLogo: 'Gestão Psiquiátrica',
     nomeArea: 'Psiquiatria',
     tituloConselho: 'CRM',
@@ -81,7 +81,7 @@ export const SPECIALTY_CONFIGS: Record<SpecialtyType, SpecialtyUIConfig> = {
   psicologia: {
     id: 'psicologia',
     nomePlano: 'Psicologia Clínica',
-    precoMensal: 199,
+    precoMensal: 97,
     subtituloLogo: 'Gestão Psicológica',
     nomeArea: 'Psicologia',
     tituloConselho: 'CRP',
@@ -125,7 +125,7 @@ export const SPECIALTY_CONFIGS: Record<SpecialtyType, SpecialtyUIConfig> = {
   terapia: {
     id: 'terapia',
     nomePlano: 'Terapia Comportamental',
-    precoMensal: 149,
+    precoMensal: 79,
     subtituloLogo: 'Terapia Comportamental',
     nomeArea: 'Terapia Comportamental',
     tituloConselho: 'Registro Profissional',

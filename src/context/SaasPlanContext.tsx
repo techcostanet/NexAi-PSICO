@@ -65,10 +65,12 @@ export const SaasPlanProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     if (saved) {
       try {
         const parsed = JSON.parse(saved);
+        const esp: SpecialtyType = parsed.especialidadeContratada || 'psiquiatria';
         return {
           ...INITIAL_TENANT_CONFIG,
           ...parsed,
-          especialidadeContratada: parsed.especialidadeContratada || 'psiquiatria',
+          especialidadeContratada: esp,
+          planoBase: SPECIALTY_CONFIGS[esp].precoMensal,
         };
       } catch {
         // fallback
