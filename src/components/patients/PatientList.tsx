@@ -42,7 +42,7 @@ export const PatientList: React.FC<PatientListProps> = ({
 }) => {
   const { pacientes, adicionarPaciente, atualizarPaciente, removerPaciente, restaurarDadosIniciais } = useDatabase();
   const [filtroDiario, setFiltroDiario] = useState<'todos' | 'kids' | 'teen' | 'adulto'>('todos');
-  const { isProfissionalSaude, currentUser } = useAuth();
+  const { isProfissionalSaude, currentUser, specialtyConfig } = useAuth();
   const { modules } = useSaasPlan();
   const { showToast } = useToast();
 
@@ -307,10 +307,10 @@ export const PatientList: React.FC<PatientListProps> = ({
         <div>
           <h2 className="text-xl font-extrabold text-slate-900 dark:text-white flex items-center gap-2">
             <Users className="w-5 h-5 text-brand-600" />
-            Cadastro de Pacientes
+            Cadastro de {specialtyConfig.termoAtendidoPlural}
           </h2>
           <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-            Total de {pacientes.length} pacientes cadastrados na clínica.
+            Total de {pacientes.length} {specialtyConfig.termoAtendidoPlural.toLowerCase()} cadastrados.
           </p>
         </div>
 
@@ -376,7 +376,7 @@ export const PatientList: React.FC<PatientListProps> = ({
             leftIcon={<Plus className="w-4 h-4" />}
             onClick={() => setIsModalNovoPacienteOpen(true)}
           >
-            Novo Paciente
+            Novo {specialtyConfig.termoAtendidoSingular}
           </Button>
         </div>
       </div>
@@ -607,7 +607,7 @@ export const PatientList: React.FC<PatientListProps> = ({
                     onClick={() => onSelectPaciente(paciente.id)}
                     className="inline-flex items-center gap-1 text-xs font-bold text-brand-600 hover:text-brand-700 py-1.5 px-2.5 rounded-lg hover:bg-brand-50 dark:hover:bg-brand-950/40 transition-colors"
                   >
-                    <span>Prontuário</span>
+                    <span>{specialtyConfig.termoRegistroSingular.split(' ')[0]}</span>
                     <ChevronRight className="w-3.5 h-3.5" />
                   </button>
                 </div>

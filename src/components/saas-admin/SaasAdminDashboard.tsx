@@ -18,6 +18,9 @@ import { Card } from '../ui/Card';
 import { Button } from '../ui/Button';
 import { Badge } from '../ui/Badge';
 import { useSaasPlan, MODULE_PRICES } from '../../context/SaasPlanContext';
+import { useAuth } from '../../context/AuthContext';
+import { SPECIALTY_CONFIGS } from '../../config/specialtyConfig';
+import { SpecialtyType } from '../../types';
 import { APP_VERSION } from '../../version';
 
 interface SaasAdminDashboardProps {
@@ -28,11 +31,14 @@ export const SaasAdminDashboard: React.FC<SaasAdminDashboardProps> = ({ onBackTo
   const {
     config,
     modules,
+    especialidadeContratada,
+    setEspecialidadeContratada,
     toggleModule,
     calculateTotalMonthly,
     logoutSaasAdmin,
     updateClinicInfo,
   } = useSaasPlan();
+  const { switchProfessionalSpecialty } = useAuth();
 
   const [nomeClinica, setNomeClinica] = useState(config.nomeClinica);
   const [cnpj, setCnpj] = useState(config.cnpj);
@@ -170,6 +176,51 @@ export const SaasAdminDashboard: React.FC<SaasAdminDashboardProps> = ({ onBackTo
             >
               {feedbackSalvo ? 'Salvo com Sucesso!' : 'Salvar Dados'}
             </Button>
+          </div>
+        </Card>
+
+        {/* Perfil Profissional Contratado (Psiquiatria, Psicologia, Terapia Comportamental) */}
+        <Card className="bg-slate-900 border-slate-800 p-5 rounded-3xl space-y-4">
+          <div className="flex items-center justify-between border-b border-slate-800 pb-3">
+            <div className="flex items-center gap-2">
+              <Sparkles className="w-4 h-4 text-amber-400" />
+              <h3 className="text-sm font-bold text-white">
+                Categoria do Plano Contratado
+              </h3>
+            </div>
+            <span className="text-xs text-slate-400">Define vocabulário, prontuário e valor base</span>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+            {(['terapia', 'psicologia', 'psiquiatria'] as SpecialtyType[]).map((specId) => {
+              const spec = SPECIALTY_CONFIGS[specId];
+              const isSelected = especialidadeContratada === specId;
+              return (
+                <button
+                  key={specId}
+                  type="button"
+                  onClick={() => {
+                    setEspecialidadeContratada(specId);
+                    switchProfessionalSpecialty(specId);
+                  }}
+                  className={`p-4 rounded-2xl border text-left transition-all ${
+                    isSelected
+                      ? 'bg-amber-500/15 border-amber-400 text-white shadow-md'
+                      : 'bg-slate-800/50 border-slate-700 text-slate-300 hover:border-slate-500'
+                  }`}
+                >
+                  <div className="flex items-center justify-between">
+                    <span className="text-sm font-bold">{spec.nomePlano}</span>
+                    <span className="text-xs font-mono font-bold text-amber-400">
+                      R$ {spec.precoMensal}
+                    </span>
+                  </div>
+                  <p className="text-[11px] text-slate-400 mt-1">
+                    {spec.termoAtendidoPlural} • {spec.termoRegistroSingular}
+                  </p>
+                </button>
+              );
+            })}
           </div>
         </Card>
 

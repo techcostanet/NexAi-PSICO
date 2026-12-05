@@ -31,8 +31,8 @@ export const ClinicLogin: React.FC<ClinicLoginProps> = ({ onLoginSuccess }) => {
       return;
     }
 
-    // Autenticação no consultório
-    login();
+    // Autenticação no consultório (detecta automaticamente especialidade ou plano escolhido)
+    login(email);
     if (onLoginSuccess) {
       onLoginSuccess();
     }

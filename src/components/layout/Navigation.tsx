@@ -17,7 +17,7 @@ interface NavigationProps {
 }
 
 export const Navigation: React.FC<NavigationProps> = ({ currentView, onNavigate }) => {
-  const { logout } = useAuth();
+  const { logout, specialtyConfig } = useAuth();
   const { modules } = useSaasPlan();
 
   interface NavItem {
@@ -41,7 +41,7 @@ export const Navigation: React.FC<NavigationProps> = ({ currentView, onNavigate 
     },
     {
       id: 'pacientes',
-      label: 'Pacientes',
+      label: specialtyConfig.termoAtendidoPlural,
       icon: Users,
     },
     {

@@ -1,6 +1,5 @@
 import React from 'react';
 import {
-  Brain,
   Sparkles,
   Heart,
   Calendar,
@@ -11,49 +10,58 @@ import {
   CheckCircle2,
   ArrowRight,
   Smartphone,
-  Zap,
-  Users,
-  Smile,
-  Activity,
-  ChevronRight,
-  TrendingUp,
+  Palette,
+  Stethoscope,
+  Brain,
+  Target,
 } from 'lucide-react';
 import { Button } from '../ui/Button';
 import { Badge } from '../ui/Badge';
 import { AppLogo, BrainJournalIcon } from '../ui/AppLogo';
 import { APP_VERSION } from '../../version';
+import { SpecialtyType } from '../../types';
+import { SPECIALTY_CONFIGS } from '../../config/specialtyConfig';
 
 interface LandingPageProps {
   onGoToLogin: () => void;
+  onSelectPlan?: (specialty: SpecialtyType) => void;
   onGoToPortalDemo: () => void;
   onGoToAdmin: () => void;
 }
 
 export const LandingPage: React.FC<LandingPageProps> = ({
   onGoToLogin,
+  onSelectPlan,
   onGoToPortalDemo,
   onGoToAdmin,
 }) => {
+  const handleEscolherPlano = (specialty: SpecialtyType) => {
+    if (onSelectPlan) {
+      onSelectPlan(specialty);
+    } else {
+      onGoToLogin();
+    }
+  };
+
   return (
     <div className="min-h-screen bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 font-sans selection:bg-brand-500 selection:text-white">
       
-      {/* 1. Header / Navbar da Landing Page */}
-      <header className="sticky top-0 z-40 bg-white/80 dark:bg-slate-900/80 backdrop-blur-md border-b border-slate-200/80 dark:border-slate-800 transition-colors">
+      {/* 1. Header da Landing Page */}
+      <header className="sticky top-0 z-40 bg-white/85 dark:bg-slate-900/85 backdrop-blur-md border-b border-slate-200/80 dark:border-slate-800 transition-colors">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
           
-          {/* Logo Oficial: Cérebro com Diário Aberto */}
           <AppLogo
             size="md"
             showText={true}
             showVersionBelow={true}
-            subtitle="Gestão Clínica Inteligente"
+            subtitle="Psiquiatria, Psicologia e Terapia"
           />
 
           <nav className="hidden md:flex items-center gap-6 text-xs font-semibold text-slate-600 dark:text-slate-300">
+            <a href="#especialidades" className="hover:text-brand-600 transition-colors">Especialidades</a>
             <a href="#diario" className="hover:text-brand-600 transition-colors">Diário de Emoções</a>
             <a href="#recursos" className="hover:text-brand-600 transition-colors">Recursos</a>
             <a href="#planos" className="hover:text-brand-600 transition-colors">Planos</a>
-            <a href="#seguranca" className="hover:text-brand-600 transition-colors">Segurança</a>
           </nav>
 
           <div className="flex items-center gap-2">
@@ -64,7 +72,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
               onClick={onGoToPortalDemo}
               className="text-xs hidden sm:inline-flex"
             >
-              <span>Demonstração Diário</span>
+              <span>Testar Diário</span>
             </Button>
 
             <Button
@@ -74,7 +82,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
               onClick={onGoToLogin}
               className="text-xs shadow-md shadow-brand-500/20"
             >
-              <span>Acessar Consultório</span>
+              <span>Acessar Sistema</span>
             </Button>
           </div>
 
@@ -83,47 +91,47 @@ export const LandingPage: React.FC<LandingPageProps> = ({
 
       {/* 2. Hero Section */}
       <section className="relative pt-12 pb-20 sm:pt-20 sm:pb-28 overflow-hidden">
-        {/* Glow de fundo */}
-        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[350px] bg-gradient-to-tr from-brand-400/20 via-teal-300/10 to-indigo-500/10 blur-3xl pointer-events-none rounded-full" />
+        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[620px] h-[360px] bg-gradient-to-tr from-brand-400/20 via-teal-300/10 to-indigo-500/10 blur-3xl pointer-events-none rounded-full" />
 
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center relative z-10 space-y-6">
           
-          <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-brand-50 dark:bg-brand-950/50 border border-brand-200 dark:border-brand-800 text-brand-700 dark:text-brand-300 text-xs font-semibold shadow-sm">
+          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-brand-50 dark:bg-brand-950/50 border border-brand-200 dark:border-brand-800 text-brand-700 dark:text-brand-300 text-xs font-semibold shadow-sm">
             <Sparkles className="w-3.5 h-3.5 text-brand-600" />
-            <span>Ecossistema Clínico para Psicólogos e Psiquiatras</span>
+            <span>Para Psiquiatras, Psicólogos e Terapeutas Comportamentais</span>
           </div>
 
           <h1 className="text-3xl sm:text-5xl lg:text-6xl font-black text-slate-900 dark:text-white tracking-tight max-w-4xl mx-auto leading-tight">
-            Gestão clínica moderna com{' '}
+            Um sistema adaptado à sua área com{' '}
             <span className="text-transparent bg-clip-text bg-gradient-to-r from-brand-600 via-teal-600 to-emerald-600">
               Diário de Emoções
             </span>{' '}
-            no celular do paciente.
+            no celular.
           </h1>
 
           <p className="text-base sm:text-lg text-slate-600 dark:text-slate-300 max-w-2xl mx-auto font-normal">
-            Elimine tarefas burocráticas, sincronize sua agenda com o Google, emita recibos para a DMED e acompanhe os sentimentos do seu paciente entre as sessões com Inteligência Artificial.
+            Ao contratar, o sistema adapta prontuário, vocabulário, recibos e o Diário do Paciente para Psiquiatria, Psicologia ou Terapia Comportamental. Acompanhe seu cliente entre sessões com alertas clínicos e projeção financeira completa.
           </p>
 
           <div className="flex flex-col sm:flex-row items-center justify-center gap-3 pt-4">
-            <Button
-              variant="primary"
-              size="md"
-              rightIcon={<ArrowRight className="w-4 h-4" />}
-              onClick={onGoToLogin}
-              className="w-full sm:w-auto text-sm px-8 py-3.5 shadow-xl shadow-brand-500/25 font-bold"
-            >
-              <span>Acessar Meu Consultório</span>
-            </Button>
+            <a href="#planos" className="w-full sm:w-auto">
+              <Button
+                variant="primary"
+                size="md"
+                rightIcon={<ArrowRight className="w-4 h-4" />}
+                className="w-full sm:w-auto text-sm px-8 py-3.5 shadow-xl shadow-brand-500/25 font-bold"
+              >
+                <span>Escolher Meu Plano</span>
+              </Button>
+            </a>
 
             <Button
               variant="outline"
               size="lg"
-              leftIcon={<Heart className="w-4 h-4 text-teal-600" />}
+              leftIcon={<Smartphone className="w-4 h-4 text-teal-600" />}
               onClick={onGoToPortalDemo}
               className="w-full sm:w-auto text-sm px-6 py-3.5 border-slate-300 dark:border-slate-700 bg-white/60 dark:bg-slate-900/60"
             >
-              <span>Ver Diário no Celular (Demo)</span>
+              <span>Ver Diário no Celular</span>
             </Button>
           </div>
 
@@ -131,32 +139,100 @@ export const LandingPage: React.FC<LandingPageProps> = ({
           <div className="pt-8 flex flex-wrap items-center justify-center gap-6 text-xs text-slate-500 dark:text-slate-400 font-medium">
             <div className="flex items-center gap-1.5">
               <ShieldCheck className="w-4 h-4 text-emerald-600" />
-              <span>Conformidade com CFP e CRM</span>
+              <span>Fluxo adaptado por profissão</span>
             </div>
             <div className="flex items-center gap-1.5">
               <CheckCircle2 className="w-4 h-4 text-brand-600" />
-              <span>Pronto para DMED e IRPF</span>
+              <span>Recibos DMED e Terapêuticos</span>
             </div>
             <div className="flex items-center gap-1.5">
               <Smartphone className="w-4 h-4 text-teal-600" />
-              <span>PWA sem instalação na loja</span>
+              <span>Otimizado para iPhone e Android</span>
             </div>
           </div>
 
         </div>
       </section>
 
-      {/* 3. Mega Destaque: DIÁRIO DE EMOÇÕES DO PACIENTE */}
+      {/* 3. Adaptação Inteligente por Profissão */}
+      <section id="especialidades" className="py-16 bg-white dark:bg-slate-900 border-t border-slate-200/70 dark:border-slate-800">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
+          <div className="text-center max-w-3xl mx-auto space-y-3">
+            <Badge variant="brand">Plataforma Inteligente</Badge>
+            <h2 className="text-3xl sm:text-4xl font-extrabold text-slate-900 dark:text-white tracking-tight">
+              O sistema fala a língua da sua prática
+            </h2>
+            <p className="text-sm text-slate-600 dark:text-slate-400">
+              Escolha sua especialidade na contratação e toda a estrutura clínica se molda automaticamente para a sua rotina.
+            </p>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+            {/* Psiquiatria */}
+            <div className="p-6 rounded-3xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-800 space-y-4">
+              <div className="w-11 h-11 rounded-2xl bg-teal-100 dark:bg-teal-950/60 text-teal-700 dark:text-teal-300 flex items-center justify-center">
+                <Stethoscope className="w-5 h-5" />
+              </div>
+              <div>
+                <h3 className="text-lg font-bold text-slate-900 dark:text-white">Psiquiatria Médica</h3>
+                <p className="text-xs text-slate-500 mt-1">Registro completo com suporte farmacológico</p>
+              </div>
+              <ul className="text-xs space-y-2 text-slate-600 dark:text-slate-300 pt-2 border-t border-slate-200/70 dark:border-slate-700">
+                <li>• Prontuário SOAP com Exame do Estado Mental e CID-10</li>
+                <li>• Prescrição de psicofármacos e controle especial</li>
+                <li>• Diário com checagem diária de adesão à medicação</li>
+                <li>• Recibos médicos oficiais com CRM para DMED</li>
+              </ul>
+            </div>
+
+            {/* Psicologia */}
+            <div className="p-6 rounded-3xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-800 space-y-4">
+              <div className="w-11 h-11 rounded-2xl bg-indigo-100 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300 flex items-center justify-center">
+                <Brain className="w-5 h-5" />
+              </div>
+              <div>
+                <h3 className="text-lg font-bold text-slate-900 dark:text-white">Psicologia Clínica</h3>
+                <p className="text-xs text-slate-500 mt-1">Foco documental, escuta e combinados terapêuticos</p>
+              </div>
+              <ul className="text-xs space-y-2 text-slate-600 dark:text-slate-300 pt-2 border-t border-slate-200/70 dark:border-slate-700">
+                <li>• Registro estruturado em Demanda, Observação e Intervenção</li>
+                <li>• Sem campos médicos de prescrição medicamentosa</li>
+                <li>• Diário focado em pensamentos, gatilhos e combinados</li>
+                <li>• Recibos em PDF com CRP prontos para declaração</li>
+              </ul>
+            </div>
+
+            {/* Terapia Comportamental */}
+            <div className="p-6 rounded-3xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-800 space-y-4">
+              <div className="w-11 h-11 rounded-2xl bg-amber-100 dark:bg-amber-950/60 text-amber-700 dark:text-amber-300 flex items-center justify-center">
+                <Target className="w-5 h-5" />
+              </div>
+              <div>
+                <h3 className="text-lg font-bold text-slate-900 dark:text-white">Terapia Comportamental</h3>
+                <p className="text-xs text-slate-500 mt-1">Análise funcional prática e acompanhamento de hábitos</p>
+              </div>
+              <ul className="text-xs space-y-2 text-slate-600 dark:text-slate-300 pt-2 border-t border-slate-200/70 dark:border-slate-700">
+                <li>• Ficha de Antecedentes, Comportamento, Função e Ação</li>
+                <li>• Interface voltada para clientes, atendimentos e metas</li>
+                <li>• Diário com checklist rápido de hábitos e rotina</li>
+                <li>• Recibos simples de prestação de atendimento</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* 4. Mega Destaque: DIÁRIO DE EMOÇÕES DO PACIENTE */}
       <section id="diario" className="py-20 bg-gradient-to-b from-teal-50/50 via-white to-slate-50 dark:from-slate-900 dark:via-slate-950 dark:to-slate-900 border-y border-slate-200/60 dark:border-slate-800">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
           
           <div className="text-center max-w-3xl mx-auto space-y-3">
-            <Badge variant="brand" size="lg">Inovação Terapêutica</Badge>
+            <Badge variant="brand" size="lg">Diferencial Central</Badge>
             <h2 className="text-3xl sm:text-4xl font-extrabold text-slate-900 dark:text-white tracking-tight">
-              Diário de Emoções Inter-sessões
+              Diário de Emoções Personalizável
             </h2>
             <p className="text-sm sm:text-base text-slate-600 dark:text-slate-400">
-              O que seu paciente sente entre as sessões não precisa ser um mistério. Ele registra sentimentos, sono e medicamentos em segundos pelo smartphone, e você recebe uma síntese analítica com IA na hora da consulta.
+              Seu paciente escolhe temas visuais próprios, registra tudo em poucos toques no celular e você recebe um resumo emocional instantâneo na tela de atendimento antes mesmo de iniciar a sessão.
             </p>
           </div>
 
@@ -164,85 +240,85 @@ export const LandingPage: React.FC<LandingPageProps> = ({
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
             
             {/* 1. Infantil (Kids) */}
-            <div className="bg-white dark:bg-slate-900 p-6 rounded-3xl border-2 border-amber-300 dark:border-amber-900/60 shadow-lg shadow-amber-500/5 space-y-4 relative overflow-hidden group hover:border-amber-400 transition-all">
+            <div className="bg-white dark:bg-slate-900 p-6 rounded-3xl border-2 border-amber-300 dark:border-amber-900/60 shadow-lg shadow-amber-500/5 space-y-4">
               <div className="w-12 h-12 rounded-2xl bg-amber-100 dark:bg-amber-950/60 text-amber-900 dark:text-amber-200 flex items-center justify-center text-2xl shadow-inner">
                 🦁
               </div>
               <div>
                 <span className="text-[11px] font-bold text-amber-700 dark:text-amber-400 uppercase tracking-wider">
-                  Para Crianças (5 a 11 anos)
+                  Infantil (5 a 11 anos)
                 </span>
                 <h3 className="text-xl font-bold text-slate-900 dark:text-white mt-1">
-                  Perfil Infantil (Kids)
+                  Perfil Kids
                 </h3>
               </div>
               <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
-                Interface lúdica com bichinhos, cartões coloridos e perguntas simples. Ideal para avaliação de ansiedade escolar, birras e regulação emocional na infância.
+                Temas Safári, Bosque, Galáxia e Reino com 5 mascotes interativos, sensações do corpo, companhias e vitórias diárias em 1 toque.
               </p>
               <ul className="text-xs space-y-2 text-slate-600 dark:text-slate-400 pt-2 border-t border-slate-100 dark:border-slate-800">
                 <li className="flex items-center gap-2">
                   <CheckCircle2 className="w-3.5 h-3.5 text-amber-500 shrink-0" />
-                  <span>Emojis amigáveis e vocabulário simples</span>
+                  <span>Identificação lúdica de somatizações</span>
                 </li>
                 <li className="flex items-center gap-2">
                   <CheckCircle2 className="w-3.5 h-3.5 text-amber-500 shrink-0" />
-                  <span>Acesso facilitado para os pais</span>
+                  <span>Cadastro completo com dados dos responsáveis</span>
                 </li>
               </ul>
             </div>
 
             {/* 2. Jovem (Teen) */}
-            <div className="bg-white dark:bg-slate-900 p-6 rounded-3xl border-2 border-indigo-300 dark:border-indigo-900/60 shadow-lg shadow-indigo-500/5 space-y-4 relative overflow-hidden group hover:border-indigo-400 transition-all">
+            <div className="bg-white dark:bg-slate-900 p-6 rounded-3xl border-2 border-indigo-300 dark:border-indigo-900/60 shadow-lg shadow-indigo-500/5 space-y-4">
               <div className="w-12 h-12 rounded-2xl bg-indigo-100 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300 flex items-center justify-center text-2xl shadow-inner">
                 ⚡
               </div>
               <div>
                 <span className="text-[11px] font-bold text-indigo-700 dark:text-indigo-400 uppercase tracking-wider">
-                  Para Adolescentes (12 a 18 anos)
+                  Adolescentes (12 a 18 anos)
                 </span>
                 <h3 className="text-xl font-bold text-slate-900 dark:text-white mt-1">
-                  Perfil Jovem (Teen)
+                  Perfil Teen
                 </h3>
               </div>
               <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
-                Design ágil, dinâmico e focado na rotina dos jovens. Perfeito para adolescentes com TDAH, desafios escolares, uso de telas e oscilações do humor.
+                Temas Cyber Neon, Oceano Synth, Terminal, Sunset e Claro Indie. Registra bateria social, energia física, tempo de tela e foco.
               </p>
               <ul className="text-xs space-y-2 text-slate-600 dark:text-slate-400 pt-2 border-t border-slate-100 dark:border-slate-800">
                 <li className="flex items-center gap-2">
                   <CheckCircle2 className="w-3.5 h-3.5 text-indigo-500 shrink-0" />
-                  <span>Controle de medicação e foco nos estudos</span>
+                  <span>Check-in rápido sem linguagem infantilizada</span>
                 </li>
                 <li className="flex items-center gap-2">
                   <CheckCircle2 className="w-3.5 h-3.5 text-indigo-500 shrink-0" />
-                  <span>Linguagem direta e não infantilizada</span>
+                  <span>Tags de pressão escolar e rotina digital</span>
                 </li>
               </ul>
             </div>
 
             {/* 3. Adulto */}
-            <div className="bg-white dark:bg-slate-900 p-6 rounded-3xl border-2 border-teal-300 dark:border-teal-900/60 shadow-lg shadow-teal-500/5 space-y-4 relative overflow-hidden group hover:border-teal-400 transition-all">
+            <div className="bg-white dark:bg-slate-900 p-6 rounded-3xl border-2 border-teal-300 dark:border-teal-900/60 shadow-lg shadow-teal-500/5 space-y-4">
               <div className="w-12 h-12 rounded-2xl bg-teal-100 dark:bg-teal-950/60 text-teal-700 dark:text-teal-300 flex items-center justify-center text-2xl shadow-inner">
                 🌿
               </div>
               <div>
                 <span className="text-[11px] font-bold text-teal-700 dark:text-teal-400 uppercase tracking-wider">
-                  Para Adultos e Idosos
+                  Adultos e Idosos
                 </span>
                 <h3 className="text-xl font-bold text-slate-900 dark:text-white mt-1">
                   Perfil Adulto
                 </h3>
               </div>
               <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
-                Rastreamento clínico aprofundado com registro de gatilhos situacionais, qualidade de sono, sintomas físicos e adesão a psicofármacos.
+                Temas Zen Sálvia, Oceano, Pôr do Sol, Lavanda e Noturno. Monitora ansiedade, estresse, energia, alimentação, sono e sintomas físicos.
               </p>
               <ul className="text-xs space-y-2 text-slate-600 dark:text-slate-400 pt-2 border-t border-slate-100 dark:border-slate-800">
                 <li className="flex items-center gap-2">
                   <CheckCircle2 className="w-3.5 h-3.5 text-teal-600 shrink-0" />
-                  <span>Gatilhos interpessoais e de trabalho</span>
+                  <span>Alertas automáticos de humor crítico</span>
                 </li>
                 <li className="flex items-center gap-2">
                   <CheckCircle2 className="w-3.5 h-3.5 text-teal-600 shrink-0" />
-                  <span>Síntese Tímica com Inteligência Artificial</span>
+                  <span>Inserção direta do relato na evolução clínica</span>
                 </li>
               </ul>
             </div>
@@ -253,37 +329,37 @@ export const LandingPage: React.FC<LandingPageProps> = ({
           <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-6 sm:p-8 flex flex-col md:flex-row items-center justify-between gap-6 shadow-sm">
             <div className="space-y-1 text-center md:text-left">
               <h4 className="text-lg font-bold text-slate-900 dark:text-white">
-                Quer ver como seu paciente interage no smartphone?
+                Teste os temas e perfis do Diário agora mesmo
               </h4>
               <p className="text-xs text-slate-500 dark:text-slate-400">
-                Teste o aplicativo web agora mesmo sem precisar cadastrar nada.
+                Interface responsiva preparada para computadores, tablets e iPhones com Ilha Dinâmica.
               </p>
             </div>
 
             <Button
               variant="primary"
               size="md"
-              leftIcon={<Smartphone className="w-4 h-4" />}
+              leftIcon={<Palette className="w-4 h-4" />}
               onClick={onGoToPortalDemo}
               className="text-xs font-bold px-6 shadow-md shadow-brand-500/20"
             >
-              <span>Abrir Demonstração no Smartphone</span>
+              <span>Abrir Demonstração do Diário</span>
             </Button>
           </div>
 
         </div>
       </section>
 
-      {/* 4. Recursos da Plataforma Clínica */}
+      {/* 5. Recursos da Plataforma */}
       <section id="recursos" className="py-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
         
         <div className="text-center max-w-3xl mx-auto space-y-3">
-          <Badge variant="brand">Funcionalidades do Consultório</Badge>
+          <Badge variant="brand">Gestão Completa</Badge>
           <h2 className="text-3xl sm:text-4xl font-extrabold text-slate-900 dark:text-white tracking-tight">
-            Tudo o que o profissional solo precisa em uma única tela
+            Tudo que o consultório solo precisa em uma tela limpa
           </h2>
           <p className="text-sm text-slate-600 dark:text-slate-400">
-            Desenhado para quem não quer perder tempo com sistemas lentos e confusos.
+            Menos cliques operacionais e mais foco no acompanhamento do seu paciente.
           </p>
         </div>
 
@@ -297,7 +373,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
               Agenda em 4 Modos
             </h3>
             <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
-              Visualize seus pacientes em Kanban, Diário, Semanal ou Mensal, com sincronização oficial com o Google Agenda.
+              Kanban, Diário, Semanal e Mensal com botão de atendimento direto, cadastro rápido de novos nomes e Google Agenda opcional.
             </p>
           </div>
 
@@ -306,10 +382,10 @@ export const LandingPage: React.FC<LandingPageProps> = ({
               <Receipt className="w-5 h-5" />
             </div>
             <h3 className="font-bold text-slate-900 dark:text-white text-base">
-              Financeiro e DMED
+              Financeiro e Previsão
             </h3>
             <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
-              Controle pagamentos em Pix, cartão ou convênio, com emissão de recibos médicos em PDF e previsão de receita futura da agenda.
+              Projeção automática de receita futura da agenda, visão anual mês a mês, botão ocultar valores, cobrança WhatsApp e recibos em PDF.
             </p>
           </div>
 
@@ -318,10 +394,10 @@ export const LandingPage: React.FC<LandingPageProps> = ({
               <FileText className="w-5 h-5" />
             </div>
             <h3 className="font-bold text-slate-900 dark:text-white text-base">
-              Prontuário com IA
+              Resumo na Consulta
             </h3>
             <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
-              Evoluções clínicas estruturadas no padrão SOAP. Economize até 70% do tempo gasto redigindo anotações após as sessões.
+              Ao iniciar o atendimento, visualize o resumo do Diário de Emoções, gatilhos, média de humor e acesse o histórico completo sem sair da sessão.
             </p>
           </div>
 
@@ -330,10 +406,10 @@ export const LandingPage: React.FC<LandingPageProps> = ({
               <Camera className="w-5 h-5" />
             </div>
             <h3 className="font-bold text-slate-900 dark:text-white text-base">
-              Scan de Fichas Físicas
+              Módulos Opcionais
             </h3>
             <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
-              Digitalize prontuários de papel antigos diretamente para pastas criptografadas no Google Drive com catalogação automática.
+              Ative quando precisar: transcrição de consulta por áudio com Inteligência Artificial e digitalização de fichas físicas no Google Drive.
             </p>
           </div>
 
@@ -341,48 +417,59 @@ export const LandingPage: React.FC<LandingPageProps> = ({
 
       </section>
 
-      {/* 5. Tabela de Planos e Preços */}
-      <section id="planos" className="py-20 bg-slate-100/60 dark:bg-slate-900/60 border-t border-slate-200 dark:border-slate-800">
+      {/* 6. Tabela de Planos por Categoria Profissional */}
+      <section id="planos" className="py-20 bg-slate-100/70 dark:bg-slate-900/60 border-t border-slate-200 dark:border-slate-800">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
           
           <div className="text-center max-w-3xl mx-auto space-y-3">
-            <Badge variant="brand">Transparência</Badge>
+            <Badge variant="brand">Planos por Profissão</Badge>
             <h2 className="text-3xl sm:text-4xl font-extrabold text-slate-900 dark:text-white tracking-tight">
-              Planos desenhados para o seu consultório
+              Valores ajustados à realidade de cada atuação
             </h2>
             <p className="text-sm text-slate-600 dark:text-slate-400">
-              Sem taxas escondidas, sem fidelidade e com ativação imediata.
+              Selecione a sua especialidade para configurar o ambiente certo para o seu consultório.
             </p>
           </div>
 
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 items-stretch">
             
-            {/* Plano 1: Solo */}
-            <div className="bg-white dark:bg-slate-900 p-8 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-sm flex flex-col justify-between space-y-6">
+            {/* Plano 1: Terapia Comportamental */}
+            <div className="bg-white dark:bg-slate-900 p-8 rounded-3xl border border-amber-200 dark:border-amber-900/50 shadow-sm flex flex-col justify-between space-y-6">
               <div className="space-y-4">
-                <h3 className="text-xl font-bold text-slate-900 dark:text-white">Profissional Solo</h3>
-                <p className="text-xs text-slate-500">Para profissionais em início de consultório.</p>
+                <div className="flex items-center justify-between">
+                  <span className="text-[11px] font-bold uppercase tracking-wider text-amber-700 dark:text-amber-400 bg-amber-50 dark:bg-amber-950/50 px-2.5 py-1 rounded-full">
+                    Comportamental
+                  </span>
+                </div>
+                <h3 className="text-xl font-bold text-slate-900 dark:text-white">
+                  {SPECIALTY_CONFIGS.terapia.nomePlano}
+                </h3>
+                <p className="text-xs text-slate-500">
+                  Ideal para terapeutas comportamentais com foco em hábitos, rotina e análise funcional.
+                </p>
                 <div className="flex items-baseline gap-1">
-                  <span className="text-4xl font-black text-slate-900 dark:text-white font-mono">R$ 99</span>
-                  <span className="text-xs text-slate-400">/mês</span>
+                  <span className="text-4xl font-black text-slate-900 dark:text-white font-mono">
+                    R$ {SPECIALTY_CONFIGS.terapia.precoMensal}
+                  </span>
+                  <span className="text-xs text-slate-400">por mês</span>
                 </div>
 
                 <ul className="text-xs space-y-2.5 pt-4 border-t border-slate-100 dark:border-slate-800">
                   <li className="flex items-center gap-2">
-                    <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0" />
-                    <span>Cadastro ilimitado de pacientes</span>
+                    <CheckCircle2 className="w-4 h-4 text-amber-500 shrink-0" />
+                    <span>Clientes ilimitados com 3 visões</span>
                   </li>
                   <li className="flex items-center gap-2">
-                    <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0" />
-                    <span>Agenda nos 4 modos (Kanban e Calendário)</span>
+                    <CheckCircle2 className="w-4 h-4 text-amber-500 shrink-0" />
+                    <span>Ficha de Análise Funcional e Plano de Ação</span>
                   </li>
                   <li className="flex items-center gap-2">
-                    <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0" />
-                    <span>Financeiro com DMED e Recibos em PDF</span>
+                    <CheckCircle2 className="w-4 h-4 text-amber-500 shrink-0" />
+                    <span>Diário de Emoções com checklists de práticas</span>
                   </li>
                   <li className="flex items-center gap-2">
-                    <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0" />
-                    <span>Integração Google Agenda</span>
+                    <CheckCircle2 className="w-4 h-4 text-amber-500 shrink-0" />
+                    <span>Agenda 4 modos e Financeiro com recibo</span>
                   </li>
                 </ul>
               </div>
@@ -390,47 +477,58 @@ export const LandingPage: React.FC<LandingPageProps> = ({
               <Button
                 variant="outline"
                 size="md"
-                onClick={onGoToLogin}
-                className="w-full justify-center text-xs font-bold"
+                onClick={() => handleEscolherPlano('terapia')}
+                className="w-full justify-center text-xs font-bold border-amber-300 hover:bg-amber-50 dark:border-amber-800 dark:hover:bg-amber-950/40"
               >
-                <span>Escolher Solo</span>
+                <span>Contratar Terapia Comportamental</span>
               </Button>
             </div>
 
-            {/* Plano 2: Consultório IA (Mais Popular) */}
+            {/* Plano 2: Psicologia Clínica (Destaque) */}
             <div className="bg-white dark:bg-slate-900 p-8 rounded-3xl border-2 border-brand-500 shadow-xl shadow-brand-500/10 flex flex-col justify-between space-y-6 relative">
               <div className="absolute -top-3.5 left-1/2 -translate-x-1/2 bg-brand-600 text-white text-[11px] font-bold px-3 py-1 rounded-full uppercase tracking-wider shadow-sm">
                 Mais Escolhido
               </div>
 
               <div className="space-y-4">
-                <h3 className="text-xl font-bold text-slate-900 dark:text-white">Clínica Inteligente</h3>
-                <p className="text-xs text-slate-500">O ecossistema completo com Diário e IA.</p>
+                <div className="flex items-center justify-between">
+                  <span className="text-[11px] font-bold uppercase tracking-wider text-brand-700 dark:text-brand-300 bg-brand-50 dark:bg-brand-950/50 px-2.5 py-1 rounded-full">
+                    CRP Ativo
+                  </span>
+                </div>
+                <h3 className="text-xl font-bold text-slate-900 dark:text-white">
+                  {SPECIALTY_CONFIGS.psicologia.nomePlano}
+                </h3>
+                <p className="text-xs text-slate-500">
+                  Desenhado para psicólogos clínicos com registro documental alinhado ao CRP.
+                </p>
                 <div className="flex items-baseline gap-1">
-                  <span className="text-4xl font-black text-brand-600 dark:text-brand-400 font-mono">R$ 199</span>
-                  <span className="text-xs text-slate-400">/mês</span>
+                  <span className="text-4xl font-black text-brand-600 dark:text-brand-400 font-mono">
+                    R$ {SPECIALTY_CONFIGS.psicologia.precoMensal}
+                  </span>
+                  <span className="text-xs text-slate-400">por mês</span>
                 </div>
 
                 <ul className="text-xs space-y-2.5 pt-4 border-t border-slate-100 dark:border-slate-800">
                   <li className="flex items-center gap-2 font-semibold text-slate-900 dark:text-white">
                     <CheckCircle2 className="w-4 h-4 text-brand-600 shrink-0" />
-                    <span>Tudo do Plano Solo</span>
+                    <span>Prontuário Psicológico (Demanda e Intervenção)</span>
                   </li>
                   <li className="flex items-center gap-2">
                     <CheckCircle2 className="w-4 h-4 text-teal-600 shrink-0" />
-                    <span>Diário de Emoções PWA (Kids, Teen e Adulto)</span>
+                    <span>Diário Kids, Teen e Adulto com temas visuais</span>
                   </li>
                   <li className="flex items-center gap-2">
                     <CheckCircle2 className="w-4 h-4 text-brand-600 shrink-0" />
-                    <span>Síntese Tímica com IA (Google Gemini)</span>
+                    <span>Resumo emocional e combinados na tela da sessão</span>
                   </li>
                   <li className="flex items-center gap-2">
                     <CheckCircle2 className="w-4 h-4 text-brand-600 shrink-0" />
-                    <span>Previsão de Receita e Cobrança no WhatsApp</span>
+                    <span>Financeiro DMED com projeção futura anual</span>
                   </li>
                   <li className="flex items-center gap-2">
                     <CheckCircle2 className="w-4 h-4 text-brand-600 shrink-0" />
-                    <span>Personalização de Temas e Cores</span>
+                    <span>Agenda 4 modos e integração Google Agenda</span>
                   </li>
                 </ul>
               </div>
@@ -438,39 +536,50 @@ export const LandingPage: React.FC<LandingPageProps> = ({
               <Button
                 variant="primary"
                 size="md"
-                onClick={onGoToLogin}
+                onClick={() => handleEscolherPlano('psicologia')}
                 className="w-full justify-center text-xs font-bold shadow-md shadow-brand-500/25"
               >
-                <span>Começar Agora</span>
+                <span>Contratar Psicologia Clínica</span>
               </Button>
             </div>
 
-            {/* Plano 3: Pro */}
-            <div className="bg-white dark:bg-slate-900 p-8 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-sm flex flex-col justify-between space-y-6">
+            {/* Plano 3: Psiquiatria Médica */}
+            <div className="bg-white dark:bg-slate-900 p-8 rounded-3xl border border-indigo-200 dark:border-indigo-900/50 shadow-sm flex flex-col justify-between space-y-6">
               <div className="space-y-4">
-                <h3 className="text-xl font-bold text-slate-900 dark:text-white">Clínica Pro</h3>
-                <p className="text-xs text-slate-500">Para clínicas com alto volume e transição física.</p>
+                <div className="flex items-center justify-between">
+                  <span className="text-[11px] font-bold uppercase tracking-wider text-indigo-700 dark:text-indigo-300 bg-indigo-50 dark:bg-indigo-950/50 px-2.5 py-1 rounded-full">
+                    Médico CRM
+                  </span>
+                </div>
+                <h3 className="text-xl font-bold text-slate-900 dark:text-white">
+                  {SPECIALTY_CONFIGS.psiquiatria.nomePlano}
+                </h3>
+                <p className="text-xs text-slate-500">
+                  Completo para médicos psiquiatras com controle psicofarmacológico e SOAP.
+                </p>
                 <div className="flex items-baseline gap-1">
-                  <span className="text-4xl font-black text-slate-900 dark:text-white font-mono">R$ 349</span>
-                  <span className="text-xs text-slate-400">/mês</span>
+                  <span className="text-4xl font-black text-slate-900 dark:text-white font-mono">
+                    R$ {SPECIALTY_CONFIGS.psiquiatria.precoMensal}
+                  </span>
+                  <span className="text-xs text-slate-400">por mês</span>
                 </div>
 
                 <ul className="text-xs space-y-2.5 pt-4 border-t border-slate-100 dark:border-slate-800">
                   <li className="flex items-center gap-2 font-semibold">
-                    <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0" />
-                    <span>Tudo do Plano Inteligente</span>
+                    <CheckCircle2 className="w-4 h-4 text-indigo-500 shrink-0" />
+                    <span>Prontuário Médico SOAP com Exame Psíquico e CID-10</span>
                   </li>
                   <li className="flex items-center gap-2">
-                    <CheckCircle2 className="w-4 h-4 text-amber-500 shrink-0" />
-                    <span>Scanner de Fichas Físicas (Google Drive)</span>
+                    <CheckCircle2 className="w-4 h-4 text-indigo-500 shrink-0" />
+                    <span>Prescrição de psicofármacos e Portaria 344</span>
                   </li>
                   <li className="flex items-center gap-2">
-                    <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0" />
-                    <span>Transcrição de Áudio de Sessões SOAP</span>
+                    <CheckCircle2 className="w-4 h-4 text-indigo-500 shrink-0" />
+                    <span>Diário com adesão medicamentosa e alertas críticos</span>
                   </li>
                   <li className="flex items-center gap-2">
-                    <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0" />
-                    <span>Suporte VIP e Backup Diário</span>
+                    <CheckCircle2 className="w-4 h-4 text-indigo-500 shrink-0" />
+                    <span>Financeiro DMED completo e projeção 2027</span>
                   </li>
                 </ul>
               </div>
@@ -478,10 +587,10 @@ export const LandingPage: React.FC<LandingPageProps> = ({
               <Button
                 variant="outline"
                 size="md"
-                onClick={onGoToLogin}
-                className="w-full justify-center text-xs font-bold"
+                onClick={() => handleEscolherPlano('psiquiatria')}
+                className="w-full justify-center text-xs font-bold border-indigo-300 hover:bg-indigo-50 dark:border-indigo-800 dark:hover:bg-indigo-950/40"
               >
-                <span>Falar com Especialista</span>
+                <span>Contratar Psiquiatria Médica</span>
               </Button>
             </div>
 
@@ -490,7 +599,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
         </div>
       </section>
 
-      {/* 6. Rodapé */}
+      {/* 7. Rodapé */}
       <footer className="bg-white dark:bg-slate-950 border-t border-slate-200 dark:border-slate-800 py-12 text-xs text-slate-500">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-6">
           

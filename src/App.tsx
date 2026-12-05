@@ -20,6 +20,7 @@ import { SaasAdminLogin } from './components/saas-admin/SaasAdminLogin';
 import { SaasAdminDashboard } from './components/saas-admin/SaasAdminDashboard';
 import { ArrowLeft } from 'lucide-react';
 import { Button } from './components/ui/Button';
+import { SpecialtyType } from './types';
 
 type AppRoute = 'landing' | 'login' | 'psico' | 'admin' | 'portal';
 
@@ -43,9 +44,9 @@ const resolveInitialRoute = (): AppRoute => {
 };
 
 export const App: React.FC = () => {
-  const { isAuthenticated } = useAuth();
+  const { isAuthenticated, activeSpecialty, switchProfessionalSpecialty } = useAuth();
   const { pacientes, obterProntuariosDoPaciente } = useDatabase();
-  const { modules, isSaasAdmin } = useSaasPlan();
+  const { modules, isSaasAdmin, especialidadeContratada, setEspecialidadeContratada } = useSaasPlan();
 
   // Roteamento de Primeiro Nível (URLs limpas do sistema)
   const [route, setRoute] = useState<AppRoute>(resolveInitialRoute);
@@ -106,6 +107,13 @@ export const App: React.FC = () => {
     }
   }, [currentView, modules, route]);
 
+  // Sincroniza especialidade contratada com o perfil profissional ativo
+  useEffect(() => {
+    if (especialidadeContratada !== activeSpecialty) {
+      setEspecialidadeContratada(activeSpecialty);
+    }
+  }, [activeSpecialty]);
+
   // Handlers Clínicos
   const handleSelectPaciente = (pacienteId: string) => {
     setSelectedPacienteId(pacienteId);
@@ -127,11 +135,19 @@ export const App: React.FC = () => {
     ? pacientes.find((p) => p.id === selectedPacienteId)
     : null;
 
+  const handleSelectPlanFromLanding = (specialty: SpecialtyType) => {
+    localStorage.setItem('nexai_selected_plan_specialty', specialty);
+    setEspecialidadeContratada(specialty);
+    switchProfessionalSpecialty(specialty);
+    navigateRoute('login');
+  };
+
   // 1. Rota Raiz (/) -> LANDING PAGE
   if (route === 'landing') {
     return (
       <LandingPage
         onGoToLogin={() => navigateRoute(isAuthenticated ? 'psico' : 'login')}
+        onSelectPlan={handleSelectPlanFromLanding}
         onGoToPortalDemo={() => navigateRoute('portal')}
         onGoToAdmin={() => navigateRoute('admin')}
       />

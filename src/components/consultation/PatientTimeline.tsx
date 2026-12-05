@@ -16,6 +16,7 @@ import {
   Pill,
 } from 'lucide-react';
 import { useDatabase } from '../../context/DatabaseContext';
+import { useAuth } from '../../context/AuthContext';
 import { useSaasPlan } from '../../context/SaasPlanContext';
 import { EmotionAnalyticsView } from '../emotions/EmotionAnalyticsView';
 
@@ -35,8 +36,10 @@ export const PatientTimeline: React.FC<PatientTimelineProps> = ({
   onOpenPatientPortal,
 }) => {
   const { obterEmocoesDoPaciente } = useDatabase();
+  const { specialtyConfig } = useAuth();
   const { modules } = useSaasPlan();
   const emocoes = obterEmocoesDoPaciente(paciente.id);
+  const labels = specialtyConfig.evolucaoLabels;
 
   const [activeTab, setActiveTab] = useState<'prontuarios' | 'emocoes'>('prontuarios');
   const [expandedIds, setExpandedIds] = useState<Record<string, boolean>>({
@@ -147,7 +150,7 @@ export const PatientTimeline: React.FC<PatientTimelineProps> = ({
                 onClick={onOpenConsultation}
                 className="text-xs shadow-md shadow-brand-500/20"
               >
-                Nova Consulta
+                {specialtyConfig.id === 'terapia' ? 'Novo Atendimento' : specialtyConfig.id === 'psicologia' ? 'Nova Sessão' : 'Nova Consulta'}
               </Button>
             )}
           </div>
@@ -192,7 +195,7 @@ export const PatientTimeline: React.FC<PatientTimelineProps> = ({
             }`}
           >
             <Calendar className="w-4 h-4" />
-            <span>Consultas ({prontuarios.length})</span>
+            <span>{specialtyConfig.termoSessaoPlural} ({prontuarios.length})</span>
           </button>
 
           <button
@@ -271,8 +274,8 @@ export const PatientTimeline: React.FC<PatientTimelineProps> = ({
                               {isScan
                                 ? 'Prontuário Físico Histórico Digitalizado'
                                 : reg.tipoRegistro === 'evolucao_ia'
-                                ? 'Evolução Clínica com IA (SOAP)'
-                                : 'Evolução Clínica (SOAP)'}
+                                ? `${labels.titulo} com IA`
+                                : labels.titulo}
                             </span>
                             {isScan ? (
                               <Badge variant="warning">Scan Google Drive</Badge>
@@ -332,48 +335,49 @@ export const PatientTimeline: React.FC<PatientTimelineProps> = ({
                           {!isScan && reg.conteudoClinico && (
                             <div className="space-y-3 text-xs">
                               
-                              {/* Subjetivo */}
+                              {/* Bloco 1 */}
                               <div className="p-3 bg-slate-50 dark:bg-slate-800/60 rounded-xl">
                                 <span className="font-bold text-brand-700 dark:text-brand-300 block mb-1">
-                                  [S] Subjetivo:
+                                  [{labels.bloco1Sigla}] {labels.bloco1Titulo}:
                                 </span>
                                 <p className="text-slate-700 dark:text-slate-300 leading-relaxed">
                                   {reg.conteudoClinico.subjetivo}
                                 </p>
                               </div>
 
-                              {/* Objetivo */}
+                              {/* Bloco 2 */}
                               <div className="p-3 bg-slate-50 dark:bg-slate-800/60 rounded-xl">
                                 <span className="font-bold text-blue-700 dark:text-blue-300 block mb-1">
-                                  [O] Objetivo:
+                                  [{labels.bloco2Sigla}] {labels.bloco2Titulo}:
                                 </span>
                                 <p className="text-slate-700 dark:text-slate-300 leading-relaxed">
                                   {reg.conteudoClinico.objetivo}
                                 </p>
                               </div>
 
-                              {/* Avaliação */}
+                              {/* Bloco 3 */}
                               <div className="p-3 bg-slate-50 dark:bg-slate-800/60 rounded-xl">
                                 <span className="font-bold text-purple-700 dark:text-purple-300 block mb-1">
-                                  [A] Avaliação Diagnóstica:
+                                  [{labels.bloco3Sigla}] {labels.bloco3Titulo}:
                                 </span>
                                 <p className="text-slate-900 dark:text-white font-semibold">
                                   {reg.conteudoClinico.avaliacao}
                                 </p>
                               </div>
 
-                              {/* Plano Terapêutico */}
+                              {/* Bloco 4 */}
                               <div className="p-3 bg-slate-50 dark:bg-slate-800/60 rounded-xl">
                                 <span className="font-bold text-emerald-700 dark:text-emerald-300 block mb-1">
-                                  [P] Plano Terapêutico:
+                                  [{labels.bloco4Sigla}] {labels.bloco4Titulo}:
                                 </span>
                                 <p className="text-slate-700 dark:text-slate-300 leading-relaxed whitespace-pre-line">
                                   {reg.conteudoClinico.planoTerapeutico}
                                 </p>
                               </div>
 
-                              {/* Prescrição de Medicamentos */}
-                              {reg.conteudoClinico.medicacoesPrescritas &&
+                              {/* Prescrição de Medicamentos (apenas Psiquiatria) */}
+                              {specialtyConfig.podePrescreverMedicacao &&
+                                reg.conteudoClinico.medicacoesPrescritas &&
                                 reg.conteudoClinico.medicacoesPrescritas.length > 0 && (
                                   <div className="p-3 bg-brand-50/40 dark:bg-brand-950/20 border border-brand-200 dark:border-brand-900 rounded-xl space-y-2">
                                     <span className="font-bold text-brand-900 dark:text-brand-200 flex items-center gap-1.5">

@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useAuth } from '../../context/AuthContext';
 import { ConteudoClinicoSOAP, Medicacao } from '../../types';
 import { Card } from '../ui/Card';
 import { Button } from '../ui/Button';
@@ -30,6 +31,8 @@ export const SoapEvolutionEditor: React.FC<SoapEvolutionEditorProps> = ({
   isSaving = false,
   isAiGenerated = true,
 }) => {
+  const { specialtyConfig } = useAuth();
+  const labels = specialtyConfig.evolucaoLabels;
   const [soap, setSoap] = useState<ConteudoClinicoSOAP>(initialSoap);
   const [activeTab, setActiveTab] = useState<'soap' | 'transcricao'>('soap');
 
@@ -79,7 +82,7 @@ export const SoapEvolutionEditor: React.FC<SoapEvolutionEditorProps> = ({
                 : 'text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800'
             }`}
           >
-            📋 Evolução SOAP Estruturada
+            📋 {labels.titulo}
           </button>
           {transcricao && (
             <button
@@ -112,14 +115,14 @@ export const SoapEvolutionEditor: React.FC<SoapEvolutionEditorProps> = ({
       ) : (
         <div className="space-y-4">
           
-          {/* S - SUBJETIVO */}
+          {/* BLOCO 1 */}
           <Card className="space-y-2 border-l-4 border-l-brand-500">
             <div className="flex items-center gap-2">
               <span className="w-6 h-6 rounded-md bg-brand-100 dark:bg-brand-900/60 text-brand-700 dark:text-brand-300 font-black text-xs flex items-center justify-center">
-                S
+                {labels.bloco1Sigla}
               </span>
               <h4 className="text-sm font-bold text-slate-900 dark:text-white">
-                Subjetivo (Relato do Paciente)
+                {labels.bloco1Titulo}
               </h4>
             </div>
             <textarea
@@ -127,18 +130,18 @@ export const SoapEvolutionEditor: React.FC<SoapEvolutionEditorProps> = ({
               value={soap.subjetivo}
               onChange={(e) => setSoap({ ...soap, subjetivo: e.target.value })}
               className="w-full px-3 py-2 text-sm bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl focus:ring-2 focus:ring-brand-500"
-              placeholder="Queixa principal, humor relatado, alterações de sono e apetite..."
+              placeholder={labels.bloco1Placeholder}
             />
           </Card>
 
-          {/* O - OBJETIVO */}
+          {/* BLOCO 2 */}
           <Card className="space-y-2 border-l-4 border-l-blue-500">
             <div className="flex items-center gap-2">
               <span className="w-6 h-6 rounded-md bg-blue-100 dark:bg-blue-900/60 text-blue-700 dark:text-blue-300 font-black text-xs flex items-center justify-center">
-                O
+                {labels.bloco2Sigla}
               </span>
               <h4 className="text-sm font-bold text-slate-900 dark:text-white">
-                Objetivo (Exame do Estado Mental - EEM)
+                {labels.bloco2Titulo}
               </h4>
             </div>
             <textarea
@@ -146,18 +149,18 @@ export const SoapEvolutionEditor: React.FC<SoapEvolutionEditorProps> = ({
               value={soap.objetivo}
               onChange={(e) => setSoap({ ...soap, objetivo: e.target.value })}
               className="w-full px-3 py-2 text-sm bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl focus:ring-2 focus:ring-brand-500"
-              placeholder="Aparência, contato, humor, afeto, psicomotricidade, pensamento, sensopercepção..."
+              placeholder={labels.bloco2Placeholder}
             />
           </Card>
 
-          {/* A - AVALIAÇÃO */}
+          {/* BLOCO 3 */}
           <Card className="space-y-2 border-l-4 border-l-purple-500">
             <div className="flex items-center gap-2">
               <span className="w-6 h-6 rounded-md bg-purple-100 dark:bg-purple-900/60 text-purple-700 dark:text-purple-300 font-black text-xs flex items-center justify-center">
-                A
+                {labels.bloco3Sigla}
               </span>
               <h4 className="text-sm font-bold text-slate-900 dark:text-white">
-                Avaliação Diagnóstica (CID-10)
+                {labels.bloco3Titulo}
               </h4>
             </div>
             <input
@@ -165,18 +168,18 @@ export const SoapEvolutionEditor: React.FC<SoapEvolutionEditorProps> = ({
               value={soap.avaliacao}
               onChange={(e) => setSoap({ ...soap, avaliacao: e.target.value })}
               className="w-full px-3 py-2 text-sm bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl font-semibold text-brand-900 dark:text-brand-300 focus:ring-2 focus:ring-brand-500"
-              placeholder="Ex: F32.1 - Episódio depressivo moderado em melhora parcial"
+              placeholder={labels.bloco3Placeholder}
             />
           </Card>
 
-          {/* P - PLANO TERAPÊUTICO */}
+          {/* BLOCO 4 */}
           <Card className="space-y-2 border-l-4 border-l-emerald-500">
             <div className="flex items-center gap-2">
               <span className="w-6 h-6 rounded-md bg-emerald-100 dark:bg-emerald-900/60 text-emerald-700 dark:text-emerald-300 font-black text-xs flex items-center justify-center">
-                P
+                {labels.bloco4Sigla}
               </span>
               <h4 className="text-sm font-bold text-slate-900 dark:text-white">
-                Plano Terapêutico
+                {labels.bloco4Titulo}
               </h4>
             </div>
             <textarea
@@ -184,11 +187,12 @@ export const SoapEvolutionEditor: React.FC<SoapEvolutionEditorProps> = ({
               value={soap.planoTerapeutico}
               onChange={(e) => setSoap({ ...soap, planoTerapeutico: e.target.value })}
               className="w-full px-3 py-2 text-sm bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl focus:ring-2 focus:ring-brand-500"
-              placeholder="Condutas, orientações de higiene do sono, encaminhamentos e data do próximo retorno..."
+              placeholder={labels.bloco4Placeholder}
             />
           </Card>
 
-          {/* MEDICAÇÕES PRESCRITAS & PSICOFÁRMACOS */}
+          {/* MEDICAÇÕES PRESCRITAS & PSICOFÁRMACOS (EXCLUSIVO PSIQUIATRIA) */}
+          {specialtyConfig.podePrescreverMedicacao && (
           <Card className="space-y-3">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
@@ -285,6 +289,7 @@ export const SoapEvolutionEditor: React.FC<SoapEvolutionEditorProps> = ({
               <p className="text-xs text-slate-400 italic">Nenhum medicamento prescrito nesta sessão.</p>
             )}
           </Card>
+          )}
 
           {/* ALERTAS DE RISCO CLÍNICO */}
           {soap.alertasRisco && (

@@ -33,6 +33,7 @@ export interface RegistroEmocao {
   alimentacao?: string;        // Adulto: 'Regular', 'Desregulada', 'Sem Apetite', 'Compulsão'
   estiloIdentidade?: string;   // Teen: 'Gamer', 'Lo-Fi', etc.
   atividadesLudicas?: string[];// Kids: 'Brincadeiras', 'Desenho', 'Esportes', etc.
+  praticasRealizadas?: string[];// Psicologia e Terapia: combinados e hábitos praticados
   mascoteEscolhido?: string;   // Kids: 'leao', 'sapo', 'urso', 'dragao', 'estrela'
   temaVisual?: string;         // Identificador do tema visual escolhido
 }

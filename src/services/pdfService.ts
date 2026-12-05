@@ -65,7 +65,12 @@ export async function gerarPdfProntuarioFisico(
 /**
  * Gera Recibo Médico Oficial em PDF pronto para Imposto de Renda / DMED
  */
-export function gerarReciboPdf(transacao: TransacaoFinanceira, clinicaNome: string = 'NexAi Clínica de Psiquiatria & Psicologia'): void {
+export function gerarReciboPdf(
+  transacao: TransacaoFinanceira,
+  clinicaNome: string = 'NexAi Consultório Integrado',
+  subtituloServico: string = 'RECIBO DE PRESTAÇÃO DE SERVIÇOS',
+  rodapeLegal: string = 'Documento emitido eletronicamente como comprovante de atendimento.'
+): void {
   const doc = new jsPDF({
     orientation: 'portrait',
     unit: 'mm',
@@ -85,7 +90,7 @@ export function gerarReciboPdf(transacao: TransacaoFinanceira, clinicaNome: stri
   doc.text(clinicaNome.toUpperCase(), pageWidth / 2, 10, { align: 'center' });
   doc.setFontSize(8);
   doc.setFont('helvetica', 'normal');
-  doc.text('RECIBO DE PRESTAÇÃO DE SERVIÇOS DE SAÚDE', pageWidth / 2, 15, { align: 'center' });
+  doc.text(subtituloServico, pageWidth / 2, 15, { align: 'center' });
 
   // Número do Recibo e Data
   doc.setTextColor(51, 65, 85);
@@ -138,7 +143,7 @@ export function gerarReciboPdf(transacao: TransacaoFinanceira, clinicaNome: stri
   doc.setFontSize(7);
   doc.setTextColor(148, 163, 184);
   doc.text(
-    'Documento emitido eletronicamente para fins de comprovação e dedução de despesas médicas (DMED / IRPF).',
+    rodapeLegal,
     pageWidth / 2,
     pageHeight - 10,
     { align: 'center' }

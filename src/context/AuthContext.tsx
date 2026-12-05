@@ -1,7 +1,10 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
-import { UserProfile, UserRole } from '../types';
+import { SpecialtyType, UserProfile, UserRole } from '../types';
+import { getSpecialtyConfig, SpecialtyUIConfig } from '../config/specialtyConfig';
 
 export interface ProfessionalProfile {
+  id: string;
+  specialty: SpecialtyType;
   nome: string;
   especialidade: string;
   registroProfissional: string;
@@ -10,22 +13,49 @@ export interface ProfessionalProfile {
   telefone: string;
 }
 
-const DEFAULT_PROFESSIONAL: ProfessionalProfile = {
-  nome: 'Dr. Roberto Silveira',
-  especialidade: 'Médico Psiquiatra',
-  registroProfissional: 'CRM/SP 142.890 - RQE 58912',
-  nomeConsultorio: 'Consultório de Psiquiatria Integrada',
-  email: 'roberto.silveira@nexai.com',
-  telefone: '+55 11 98765-4321',
+export const DEMO_PROFESSIONALS: Record<SpecialtyType, ProfessionalProfile> = {
+  psiquiatria: {
+    id: 'usr_medico_1',
+    specialty: 'psiquiatria',
+    nome: 'Dr. Roberto Silveira',
+    especialidade: 'Médico Psiquiatra',
+    registroProfissional: 'CRM/SP 142.890 - RQE 58912',
+    nomeConsultorio: 'Consultório de Psiquiatria Integrada',
+    email: 'roberto.silveira@nexai.com',
+    telefone: '+55 11 98765-4321',
+  },
+  psicologia: {
+    id: 'usr_psico_1',
+    specialty: 'psicologia',
+    nome: 'Dra. Camila Nogueira',
+    especialidade: 'Psicóloga Clínica',
+    registroProfissional: 'CRP 06/118.432',
+    nomeConsultorio: 'Espaço Mente Serena Psicologia',
+    email: 'camila.nogueira@nexai.com',
+    telefone: '+55 11 97654-3210',
+  },
+  terapia: {
+    id: 'usr_terap_1',
+    specialty: 'terapia',
+    nome: 'Rafael Mendes Costa',
+    especialidade: 'Terapeuta Comportamental',
+    registroProfissional: 'ABRATEC 4821-SP',
+    nomeConsultorio: 'Núcleo Comportamento e Equilíbrio',
+    email: 'rafael.costa@nexai.com',
+    telefone: '+55 11 96543-2109',
+  },
 };
 
 interface AuthContextType {
   professionalProfile: ProfessionalProfile;
   updateProfessionalProfile: (dados: Partial<ProfessionalProfile>) => void;
+  switchProfessionalSpecialty: (specialty: SpecialtyType) => void;
+  activeSpecialty: SpecialtyType;
+  specialtyConfig: SpecialtyUIConfig;
   currentUser: UserProfile;
   availableUsers: UserProfile[];
   isAuthenticated: boolean;
-  login: (userId?: string) => void;
+  login: (emailOuPerfil?: string) => void;
   logout: () => void;
   switchUser: (userId: string) => void;
   switchRole: (role: UserRole) => void;
@@ -46,12 +76,18 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     const saved = localStorage.getItem('nexai_professional_profile');
     if (saved) {
       try {
-        return JSON.parse(saved);
+        const parsed = JSON.parse(saved);
+        return {
+          ...DEMO_PROFESSIONALS.psiquiatria,
+          ...parsed,
+          id: parsed.id || DEMO_PROFESSIONALS[parsed.specialty as SpecialtyType || 'psiquiatria'].id,
+          specialty: parsed.specialty || 'psiquiatria',
+        };
       } catch {
         // fallback
       }
     }
-    return DEFAULT_PROFESSIONAL;
+    return DEMO_PROFESSIONALS.psiquiatria;
   });
 
   useEffect(() => {
@@ -63,19 +99,56 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   }, [isAuthenticated]);
 
   const updateProfessionalProfile = (dados: Partial<ProfessionalProfile>) => {
-    setProfessionalProfile((prev) => ({ ...prev, ...dados }));
+    setProfessionalProfile((prev) => {
+      const nextSpecialty = dados.specialty || prev.specialty;
+      const basePreset = DEMO_PROFESSIONALS[nextSpecialty];
+      return {
+        ...prev,
+        ...dados,
+        id: dados.specialty && dados.specialty !== prev.specialty ? basePreset.id : prev.id,
+        specialty: nextSpecialty,
+      };
+    });
+  };
+
+  const switchProfessionalSpecialty = (specialty: SpecialtyType) => {
+    setProfessionalProfile(DEMO_PROFESSIONALS[specialty]);
+  };
+
+  const activeSpecialty: SpecialtyType = professionalProfile.specialty || 'psiquiatria';
+  const specialtyConfig = getSpecialtyConfig(activeSpecialty);
+
+  const roleMap: Record<SpecialtyType, UserRole> = {
+    psiquiatria: 'medico',
+    psicologia: 'psicologo',
+    terapia: 'terapeuta',
   };
 
   const currentUser: UserProfile = {
-    id: 'usr_solo_1',
+    id: professionalProfile.id || DEMO_PROFESSIONALS[activeSpecialty].id,
     nome: professionalProfile.nome,
     email: professionalProfile.email,
-    role: 'medico',
+    role: roleMap[activeSpecialty],
+    specialty: activeSpecialty,
     especialidade: professionalProfile.especialidade,
     registroProfissional: professionalProfile.registroProfissional,
   };
 
-  const login = () => {
+  const login = (emailOuPerfil?: string) => {
+    const termo = (emailOuPerfil || '').trim().toLowerCase();
+    const pendingPlan = localStorage.getItem('nexai_selected_plan_specialty') as SpecialtyType | null;
+
+    if (termo.includes('camila') || termo.includes('psico')) {
+      setProfessionalProfile(DEMO_PROFESSIONALS.psicologia);
+    } else if (termo.includes('rafael') || termo.includes('terap')) {
+      setProfessionalProfile(DEMO_PROFESSIONALS.terapia);
+    } else if (termo.includes('roberto') || termo.includes('dr.') || termo.includes('psiquiat')) {
+      setProfessionalProfile(DEMO_PROFESSIONALS.psiquiatria);
+    } else if (pendingPlan && DEMO_PROFESSIONALS[pendingPlan]) {
+      setProfessionalProfile(DEMO_PROFESSIONALS[pendingPlan]);
+      localStorage.removeItem('nexai_selected_plan_specialty');
+    }
+
     setIsAuthenticated(true);
   };
 
@@ -91,8 +164,19 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       value={{
         professionalProfile,
         updateProfessionalProfile,
+        switchProfessionalSpecialty,
+        activeSpecialty,
+        specialtyConfig,
         currentUser,
-        availableUsers: [currentUser],
+        availableUsers: Object.values(DEMO_PROFESSIONALS).map((p) => ({
+          id: p.id,
+          nome: p.nome,
+          email: p.email,
+          role: roleMap[p.specialty],
+          specialty: p.specialty,
+          especialidade: p.especialidade,
+          registroProfissional: p.registroProfissional,
+        })),
         isAuthenticated,
         login,
         logout,

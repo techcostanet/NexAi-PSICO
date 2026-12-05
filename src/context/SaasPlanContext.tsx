@@ -1,4 +1,6 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
+import { SpecialtyType } from '../types';
+import { SPECIALTY_CONFIGS } from '../config/specialtyConfig';
 
 export interface SaasModulesState {
   diarioHumor: boolean;     // Diário de Emoções / Diário do Paciente (ATIVO por padrão)
@@ -10,6 +12,7 @@ export interface SaasTenantConfig {
   id: string;
   nomeClinica: string;
   cnpj: string;
+  especialidadeContratada: SpecialtyType;
   planoBase: number;
   modulos: SaasModulesState;
   dataAssinatura: string;
@@ -19,6 +22,8 @@ export interface SaasTenantConfig {
 interface SaasPlanContextType {
   config: SaasTenantConfig;
   modules: SaasModulesState;
+  especialidadeContratada: SpecialtyType;
+  setEspecialidadeContratada: (specialty: SpecialtyType) => void;
   isSaasAdmin: boolean;
   loginSaasAdmin: (user: string, pass: string) => boolean;
   logoutSaasAdmin: () => void;
@@ -39,10 +44,10 @@ const MODULE_PRICES: Record<keyof SaasModulesState, number> = {
 
 const INITIAL_TENANT_CONFIG: SaasTenantConfig = {
   id: 'clinica-nexai-demo',
-  nomeClinica: 'NexAi Clínica Integrada',
+  nomeClinica: 'NexAi Consultório Integrado',
   cnpj: '34.567.890/0001-12',
-  planoBase: 199.0,
-  // Conforme solicitação do usuário: somente Diário de Humor ativado no ambiente de teste
+  especialidadeContratada: 'psiquiatria',
+  planoBase: SPECIALTY_CONFIGS.psiquiatria.precoMensal,
   modulos: {
     diarioHumor: true,
     scannerFichas: false,
@@ -59,7 +64,12 @@ export const SaasPlanProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     const saved = localStorage.getItem('nexai_saas_tenant_config');
     if (saved) {
       try {
-        return JSON.parse(saved);
+        const parsed = JSON.parse(saved);
+        return {
+          ...INITIAL_TENANT_CONFIG,
+          ...parsed,
+          especialidadeContratada: parsed.especialidadeContratada || 'psiquiatria',
+        };
       } catch {
         // fallback
       }
@@ -81,11 +91,19 @@ export const SaasPlanProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     localStorage.setItem('nexai_saas_admin_auth', isSaasAdmin ? 'true' : 'false');
   }, [isSaasAdmin]);
 
+  const setEspecialidadeContratada = (specialty: SpecialtyType) => {
+    const specCfg = SPECIALTY_CONFIGS[specialty];
+    setConfig((prev) => ({
+      ...prev,
+      especialidadeContratada: specialty,
+      planoBase: specCfg.precoMensal,
+    }));
+  };
+
   const loginSaasAdmin = (user: string, pass: string): boolean => {
     const cleanUser = user.trim().toLowerCase();
     const cleanPass = pass.trim();
 
-    // Credenciais do Administrador Master SaaS
     if (
       (cleanUser === 'admin' || cleanUser === 'master' || cleanUser === 'admin@nexai.com') &&
       (cleanPass === 'admin123' || cleanPass === 'master2026' || cleanPass === 'admin')
@@ -149,6 +167,8 @@ export const SaasPlanProvider: React.FC<{ children: React.ReactNode }> = ({ chil
       value={{
         config,
         modules: config.modulos,
+        especialidadeContratada: config.especialidadeContratada || 'psiquiatria',
+        setEspecialidadeContratada,
         isSaasAdmin,
         loginSaasAdmin,
         logoutSaasAdmin,

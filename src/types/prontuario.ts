@@ -41,7 +41,7 @@ export interface ProntuarioRegistro {
   profissionalId: string;
   profissionalNome: string;
   profissionalRegistro: string; // Ex: CRM/SP 123456 ou CRP 06/12345
-  especialidade: 'Psiquiatria' | 'Psicologia' | 'Clínica Geral';
+  especialidade: 'Psiquiatria' | 'Psicologia' | 'Terapia Comportamental' | 'Clínica Geral';
   dataAtendimento: string; // ISO
   tipoRegistro: 'evolucao_ia' | 'evolucao_manual' | 'scan_historico_drive';
   

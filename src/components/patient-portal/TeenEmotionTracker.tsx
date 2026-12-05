@@ -1,12 +1,14 @@
 import React, { useState, useEffect } from 'react';
-import { NivelHumor, RegistroEmocao } from '../../types';
-import { Zap, Moon, BatteryCharging, MessageSquare, Sparkles, Palette, Clock, Activity, Pill } from 'lucide-react';
+import { NivelHumor, RegistroEmocao, SpecialtyType } from '../../types';
+import { getSpecialtyConfig } from '../../config/specialtyConfig';
+import { Zap, Moon, BatteryCharging, MessageSquare, Sparkles, Palette, Clock, Activity, Pill, CheckCircle2 } from 'lucide-react';
 import { TEMAS_TEEN, resolveTheme } from './diaryThemes';
 
 interface TeenEmotionTrackerProps {
   pacienteNome: string;
   onSalvar: (dados: Omit<RegistroEmocao, 'id'>) => void;
   temaPadrao?: string;
+  specialty?: SpecialtyType;
   onAtualizarPreferencia?: (tema: string) => void;
 }
 
@@ -56,10 +58,13 @@ export const TeenEmotionTracker: React.FC<TeenEmotionTrackerProps> = ({
   pacienteNome,
   onSalvar,
   temaPadrao = 'cyberpunk',
+  specialty = 'psiquiatria',
   onAtualizarPreferencia,
 }) => {
+  const specCfg = getSpecialtyConfig(specialty);
   const [humor, setHumor] = useState<NivelHumor | null>(null);
   const [selectedTags, setSelectedTags] = useState<string[]>([]);
+  const [praticasRealizadas, setPraticasRealizadas] = useState<string[]>([]);
   const [bateriaSocial, setBateriaSocial] = useState<number>(75);
   const [energiaFisica, setEnergiaFisica] = useState<string>('⚖️ Média');
   const [tempoTela, setTempoTela] = useState<string>('2 a 4h');
@@ -105,7 +110,8 @@ export const TeenEmotionTracker: React.FC<TeenEmotionTrackerProps> = ({
       emocoesPrimarias: [moodObj ? moodObj.label : ''],
       gatilhos: selectedTags,
       qualidadeSono,
-      tomouMedicacao,
+      ...(specCfg.diarioMostraMedicacaoPadrao ? { tomouMedicacao } : {}),
+      ...(praticasRealizadas.length > 0 ? { praticasRealizadas } : {}),
       anotacaoLivre: desabafo.trim() || undefined,
       modoUsado: 'teen',
       bateriaSocial,
@@ -403,32 +409,61 @@ export const TeenEmotionTracker: React.FC<TeenEmotionTrackerProps> = ({
           </div>
 
           <div className={`p-3.5 rounded-2xl border space-y-2 ${temaObj.panelClass}`}>
-            <label className="text-xs font-bold flex items-center gap-1.5">
-              <Pill className={`w-3.5 h-3.5 ${temaObj.accentText}`} />
-              <span>6. Medicação Hoje</span>
-            </label>
-            <div className="grid grid-cols-2 gap-2">
-              <button
-                type="button"
-                onClick={() => setTomouMedicacao(true)}
-                className={`min-h-[42px] p-2 rounded-xl text-xs font-bold border transition-all ${
-                  tomouMedicacao ? temaObj.chipActive : temaObj.chipIdle
-                }`}
-              >
-                Sim, tomei
-              </button>
-              <button
-                type="button"
-                onClick={() => setTomouMedicacao(false)}
-                className={`min-h-[42px] p-2 rounded-xl text-xs font-bold border transition-all ${
-                  !tomouMedicacao
-                    ? 'bg-rose-600 text-white border-rose-400'
-                    : temaObj.chipIdle
-                }`}
-              >
-                Não tomei
-              </button>
-            </div>
+            {specCfg.diarioMostraMedicacaoPadrao ? (
+              <>
+                <label className="text-xs font-bold flex items-center gap-1.5">
+                  <Pill className={`w-3.5 h-3.5 ${temaObj.accentText}`} />
+                  <span>6. Medicação Hoje</span>
+                </label>
+                <div className="grid grid-cols-2 gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setTomouMedicacao(true)}
+                    className={`min-h-[42px] p-2 rounded-xl text-xs font-bold border transition-all ${
+                      tomouMedicacao ? temaObj.chipActive : temaObj.chipIdle
+                    }`}
+                  >
+                    Sim, tomei
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setTomouMedicacao(false)}
+                    className={`min-h-[42px] p-2 rounded-xl text-xs font-bold border transition-all ${
+                      !tomouMedicacao
+                        ? 'bg-rose-600 text-white border-rose-400'
+                        : temaObj.chipIdle
+                    }`}
+                  >
+                    Não tomei
+                  </button>
+                </div>
+              </>
+            ) : (
+              <>
+                <label className="text-xs font-bold flex items-center gap-1.5">
+                  <CheckCircle2 className={`w-3.5 h-3.5 ${temaObj.accentText}`} />
+                  <span>6. {specCfg.diarioLabelPraticas}</span>
+                </label>
+                <div className="flex flex-wrap gap-1.5">
+                  {specCfg.diarioPraticasLista.slice(0, 4).map((pr) => (
+                    <button
+                      key={pr}
+                      type="button"
+                      onClick={() =>
+                        setPraticasRealizadas((prev) =>
+                          prev.includes(pr) ? prev.filter((x) => x !== pr) : [...prev, pr]
+                        )
+                      }
+                      className={`min-h-[34px] px-2.5 py-1 rounded-xl text-[11px] font-semibold border transition-all ${
+                        praticasRealizadas.includes(pr) ? temaObj.chipActive : temaObj.chipIdle
+                      }`}
+                    >
+                      {pr}
+                    </button>
+                  ))}
+                </div>
+              </>
+            )}
           </div>
         </div>
 

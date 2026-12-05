@@ -64,7 +64,7 @@ export const ConsultationSessionModal: React.FC<ConsultationSessionModalProps> =
     obterEmocoesDoPaciente,
     atualizarStatusAgendamento,
   } = useDatabase();
-  const { currentUser } = useAuth();
+  const { currentUser, specialtyConfig } = useAuth();
   const { modules } = useSaasPlan();
   const { showToast } = useToast();
 
@@ -172,7 +172,12 @@ export const ConsultationSessionModal: React.FC<ConsultationSessionModalProps> =
         profissionalId: currentUser.id,
         profissionalNome: currentUser.nome,
         profissionalRegistro: currentUser.registroProfissional || 'CRM',
-        especialidade: (currentUser.especialidade as any) || 'Psiquiatria',
+        especialidade:
+          specialtyConfig.id === 'psiquiatria'
+            ? 'Psiquiatria'
+            : specialtyConfig.id === 'psicologia'
+            ? 'Psicologia'
+            : 'Terapia Comportamental',
         dataAtendimento: new Date().toISOString(),
         tipoRegistro: isAiResult ? 'evolucao_ia' : 'evolucao_manual',
         conteudoClinico: finalSoap,
@@ -234,13 +239,17 @@ export const ConsultationSessionModal: React.FC<ConsultationSessionModalProps> =
     <Modal
       isOpen={isOpen}
       onClose={onClose}
-      title={showDiaryDetails ? 'Detalhes do Diário do Paciente' : 'Atendimento Clínico'}
+      title={
+        showDiaryDetails
+          ? `Detalhes do Diário (${specialtyConfig.termoAtendidoSingular})`
+          : `Atendimento Clínico`
+      }
       subtitle={
         showDiaryDetails
-          ? `Histórico emocional completo de ${selectedPaciente?.nomeCompleto || 'Paciente'}`
+          ? `Histórico emocional completo de ${selectedPaciente?.nomeCompleto || specialtyConfig.termoAtendidoSingular}`
           : modules.consultaIa
-          ? 'Evolução no padrão SOAP com suporte de áudio IA'
-          : 'Evolução clínica no padrão SOAP e acompanhamento emocional'
+          ? `${specialtyConfig.evolucaoLabels.titulo} com suporte de áudio IA`
+          : `${specialtyConfig.evolucaoLabels.titulo} e acompanhamento emocional`
       }
       maxWidth="4xl"
     >
@@ -292,7 +301,7 @@ export const ConsultationSessionModal: React.FC<ConsultationSessionModalProps> =
               )}
               <div>
                 <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400 block">
-                  Paciente em Atendimento
+                  {specialtyConfig.termoAtendidoSingular} em {specialtyConfig.termoSessaoSingular}
                 </span>
                 <select
                   value={selectedPacienteId}

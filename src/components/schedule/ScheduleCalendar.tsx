@@ -36,7 +36,7 @@ export const ScheduleCalendar: React.FC<ScheduleCalendarProps> = ({
   onOpenConsultationForPaciente,
 }) => {
   const { agendamentos, pacientes, adicionarAgendamento, atualizarStatusAgendamento, adicionarPaciente } = useDatabase();
-  const { currentUser, isProfissionalSaude } = useAuth();
+  const { currentUser, isProfissionalSaude, specialtyConfig } = useAuth();
   const { modules } = useSaasPlan();
   const { showToast } = useToast();
 
@@ -57,16 +57,19 @@ export const ScheduleCalendar: React.FC<ScheduleCalendarProps> = ({
     dataNascimento: '1995-01-01',
   });
 
+  const valorDefaultAgenda =
+    specialtyConfig.id === 'psiquiatria' ? 450.0 : specialtyConfig.id === 'psicologia' ? 260.0 : 180.0;
+
   const [novoAgendamento, setNovoAgendamento] = useState({
     pacienteId: pacientes[0]?.id || '',
     profissionalId: currentUser.id,
     profissionalNome: currentUser.nome,
-    especialidade: currentUser.especialidade || 'Psiquiatria',
+    especialidade: currentUser.especialidade || specialtyConfig.nomeArea,
     data: new Date().toISOString().split('T')[0],
     hora: '14:00',
     tipoConsulta: 'retorno' as const,
     modalidade: 'presencial' as const,
-    valorCobrado: 400.00,
+    valorCobrado: valorDefaultAgenda,
     pagamentoStatus: 'pendente' as const,
     notasRecepcao: '',
   });

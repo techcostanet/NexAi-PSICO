@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useDatabase } from '../../context/DatabaseContext';
-import { Paciente, ModoInterfaceEmocao, RegistroEmocao } from '../../types';
+import { useAuth } from '../../context/AuthContext';
+import { Paciente, ModoInterfaceEmocao, RegistroEmocao, SpecialtyType } from '../../types';
 import { KidsEmotionTracker } from './KidsEmotionTracker';
 import { TeenEmotionTracker } from './TeenEmotionTracker';
 import { AdultEmotionTracker } from './AdultEmotionTracker';
@@ -24,6 +25,7 @@ export const PatientPortalContainer: React.FC<PatientPortalContainerProps> = ({
     obterEmocoesDoPaciente,
     atualizarConfiguracaoDiario,
   } = useDatabase();
+  const { activeSpecialty } = useAuth();
 
   const [inputTermo, setInputTermo] = useState('');
   const [erroLogin, setErroLogin] = useState<string | null>(null);
@@ -109,6 +111,15 @@ export const PatientPortalContainer: React.FC<PatientPortalContainerProps> = ({
       });
     }
   };
+
+  const pacienteSpecialty: SpecialtyType =
+    pacienteAtivo?.criadoPor === 'usr_psico_1'
+      ? 'psicologia'
+      : pacienteAtivo?.criadoPor === 'usr_terap_1'
+      ? 'terapia'
+      : pacienteAtivo?.criadoPor === 'usr_medico_1'
+      ? 'psiquiatria'
+      : activeSpecialty;
 
   const temaAtivoAtual = resolveTheme(modoAtivo, temaPorModo[modoAtivo]);
   const emocoesDoPaciente = pacienteAtivo ? obterEmocoesDoPaciente(pacienteAtivo.id) : [];
@@ -432,6 +443,7 @@ export const PatientPortalContainer: React.FC<PatientPortalContainerProps> = ({
                     pacienteNome={pacienteAtivo.nomeCompleto}
                     onSalvar={handleSalvarEmocao}
                     temaPadrao={temaPorModo.teen}
+                    specialty={pacienteSpecialty}
                     onAtualizarPreferencia={(tema) => handleAtualizarPreferencia('teen', tema)}
                   />
                 )}
@@ -440,6 +452,7 @@ export const PatientPortalContainer: React.FC<PatientPortalContainerProps> = ({
                     pacienteNome={pacienteAtivo.nomeCompleto}
                     onSalvar={handleSalvarEmocao}
                     temaPadrao={temaPorModo.adulto}
+                    specialty={pacienteSpecialty}
                     onAtualizarPreferencia={(tema) => handleAtualizarPreferencia('adulto', tema)}
                   />
                 )}

@@ -31,15 +31,23 @@ export const DashboardOverview: React.FC<DashboardOverviewProps> = ({
   onOpenConsultation,
 }) => {
   const { pacientes, agendamentos, transacoes, prontuarios } = useDatabase();
-  const { isProfissionalSaude } = useAuth();
+  const { isProfissionalSaude, specialtyConfig } = useAuth();
   const { modules } = useSaasPlan();
 
-  // Métricas
+  // Métricas filtradas
+  const hojeStr = new Date().toISOString().split('T')[0];
+  const agendamentosHoje = agendamentos.filter((a) => a.dataHoraInicio.startsWith(hojeStr));
   const totalPacientes = pacientes.length;
-  const atendimentosHoje = agendamentos.length;
+  const atendimentosHoje = agendamentosHoje.length;
   const totalScans = prontuarios.filter((p) => p.tipoRegistro === 'scan_historico_drive').length;
+  const mesAtual = new Date().getMonth();
+  const anoAtual = new Date().getFullYear();
   const totalFaturado = transacoes
-    .filter((t) => t.status === 'pago')
+    .filter((t) => {
+      if (t.status !== 'pago') return false;
+      const d = new Date(t.dataPagamento || t.dataVencimento);
+      return d.getMonth() === mesAtual && d.getFullYear() === anoAtual;
+    })
     .reduce((acc, curr) => acc + curr.valor, 0);
 
   // Estimativa do Passivo de 1.500 fichas
@@ -58,7 +66,9 @@ export const DashboardOverview: React.FC<DashboardOverviewProps> = ({
           className="p-5 border-l-4 border-l-brand-500"
         >
           <div className="flex items-center justify-between">
-            <span className="text-xs font-semibold text-slate-500 dark:text-slate-400">Pacientes Ativos</span>
+            <span className="text-xs font-semibold text-slate-500 dark:text-slate-400">
+              {specialtyConfig.termoAtendidoPlural} Ativos
+            </span>
             <Users className="w-4 h-4 text-brand-600" />
           </div>
           <div className="text-2xl font-bold text-slate-900 dark:text-white mt-1">
@@ -144,7 +154,7 @@ export const DashboardOverview: React.FC<DashboardOverviewProps> = ({
           </div>
 
           <div className="space-y-3">
-            {agendamentos.slice(0, 3).map((agend) => (
+            {agendamentosHoje.slice(0, 4).map((agend) => (
               <Card
                 key={agend.id}
                 className="p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4 hover:border-slate-300 transition-all"
@@ -192,7 +202,7 @@ export const DashboardOverview: React.FC<DashboardOverviewProps> = ({
                       }}
                       className="text-xs"
                     >
-                      {modules.consultaIa ? 'Atender com IA' : 'Prontuário'}
+                      {modules.consultaIa ? 'Atender com IA' : specialtyConfig.termoRegistroSingular.split(' ')[0]}
                     </Button>
                   )}
                 </div>

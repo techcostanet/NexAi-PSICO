@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useState, useEffect } from 'react';
+import React, { createContext, useContext, useState, useEffect, useMemo } from 'react';
 import {
   Paciente,
   ProntuarioRegistro,
@@ -15,6 +15,7 @@ import {
   INITIAL_TRANSACOES,
   INITIAL_EMOCOES,
 } from '../services/mockData';
+import { useAuth } from './AuthContext';
 
 interface DatabaseContextType {
   pacientes: Paciente[];
@@ -56,7 +57,7 @@ interface DatabaseContextType {
 const DatabaseContext = createContext<DatabaseContextType | undefined>(undefined);
 
 export const NEXAI_DATA_VERSION_KEY = 'nexai_data_version_tag';
-export const NEXAI_CURRENT_DATA_VERSION = 'v1.0.15_dados_completos_2027';
+export const NEXAI_CURRENT_DATA_VERSION = 'v1.0.17_3_especialidades_45_pacientes';
 
 function carregarColecao<T>(key: string, initialData: T[], minItemsExpected = 0): T[] {
   try {
@@ -85,24 +86,26 @@ function carregarColecao<T>(key: string, initialData: T[], minItemsExpected = 0)
 }
 
 export const DatabaseProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  const [pacientes, setPacientes] = useState<Paciente[]>(() =>
-    carregarColecao('nexai_pacientes', INITIAL_PACIENTES, 15)
+  const { currentUser } = useAuth();
+
+  const [allPacientes, setAllPacientes] = useState<Paciente[]>(() =>
+    carregarColecao('nexai_pacientes', INITIAL_PACIENTES, 45)
   );
 
-  const [prontuarios, setProntuarios] = useState<ProntuarioRegistro[]>(() =>
-    carregarColecao('nexai_prontuarios', INITIAL_PRONTUARIOS, 90)
+  const [allProntuarios, setAllProntuarios] = useState<ProntuarioRegistro[]>(() =>
+    carregarColecao('nexai_prontuarios', INITIAL_PRONTUARIOS, 270)
   );
 
-  const [agendamentos, setAgendamentos] = useState<Agendamento[]>(() =>
-    carregarColecao('nexai_agendamentos', INITIAL_AGENDAMENTOS, 180)
+  const [allAgendamentos, setAllAgendamentos] = useState<Agendamento[]>(() =>
+    carregarColecao('nexai_agendamentos', INITIAL_AGENDAMENTOS, 540)
   );
 
-  const [transacoes, setTransacoes] = useState<TransacaoFinanceira[]>(() =>
-    carregarColecao('nexai_transacoes', INITIAL_TRANSACOES, 90)
+  const [allTransacoes, setAllTransacoes] = useState<TransacaoFinanceira[]>(() =>
+    carregarColecao('nexai_transacoes', INITIAL_TRANSACOES, 270)
   );
 
   const [registrosEmocoes, setRegistrosEmocoes] = useState<RegistroEmocao[]>(() =>
-    carregarColecao('nexai_emocoes', INITIAL_EMOCOES, 130)
+    carregarColecao('nexai_emocoes', INITIAL_EMOCOES, 400)
   );
 
   // Verificação na montagem para garantir sincronização completa de navegadores antigos
@@ -110,17 +113,16 @@ export const DatabaseProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     const versionSaved = localStorage.getItem(NEXAI_DATA_VERSION_KEY);
     if (
       versionSaved !== NEXAI_CURRENT_DATA_VERSION ||
-      pacientes.length < 15 ||
-      prontuarios.length < 90 ||
-      agendamentos.length < 180 ||
-      registrosEmocoes.length < 130
+      allPacientes.length < 45 ||
+      allProntuarios.length < 270 ||
+      allAgendamentos.length < 540 ||
+      registrosEmocoes.length < 400
     ) {
-      console.log('🔄 Sincronizando base com os 15 pacientes, 90 atendimentos, diários e agenda 2027...');
       localStorage.setItem(NEXAI_DATA_VERSION_KEY, NEXAI_CURRENT_DATA_VERSION);
-      setPacientes(INITIAL_PACIENTES);
-      setProntuarios(INITIAL_PRONTUARIOS);
-      setAgendamentos(INITIAL_AGENDAMENTOS);
-      setTransacoes(INITIAL_TRANSACOES);
+      setAllPacientes(INITIAL_PACIENTES);
+      setAllProntuarios(INITIAL_PRONTUARIOS);
+      setAllAgendamentos(INITIAL_AGENDAMENTOS);
+      setAllTransacoes(INITIAL_TRANSACOES);
       setRegistrosEmocoes(INITIAL_EMOCOES);
       localStorage.setItem('nexai_pacientes', JSON.stringify(INITIAL_PACIENTES));
       localStorage.setItem('nexai_prontuarios', JSON.stringify(INITIAL_PRONTUARIOS));
@@ -132,52 +134,74 @@ export const DatabaseProvider: React.FC<{ children: React.ReactNode }> = ({ chil
 
   // Salvar no localStorage sempre que houver modificações
   useEffect(() => {
-    localStorage.setItem('nexai_pacientes', JSON.stringify(pacientes));
-  }, [pacientes]);
+    localStorage.setItem('nexai_pacientes', JSON.stringify(allPacientes));
+  }, [allPacientes]);
 
   useEffect(() => {
-    localStorage.setItem('nexai_prontuarios', JSON.stringify(prontuarios));
-  }, [prontuarios]);
+    localStorage.setItem('nexai_prontuarios', JSON.stringify(allProntuarios));
+  }, [allProntuarios]);
 
   useEffect(() => {
-    localStorage.setItem('nexai_agendamentos', JSON.stringify(agendamentos));
-  }, [agendamentos]);
+    localStorage.setItem('nexai_agendamentos', JSON.stringify(allAgendamentos));
+  }, [allAgendamentos]);
 
   useEffect(() => {
-    localStorage.setItem('nexai_transacoes', JSON.stringify(transacoes));
-  }, [transacoes]);
+    localStorage.setItem('nexai_transacoes', JSON.stringify(allTransacoes));
+  }, [allTransacoes]);
 
   useEffect(() => {
     localStorage.setItem('nexai_emocoes', JSON.stringify(registrosEmocoes));
   }, [registrosEmocoes]);
+
+  // Isolamento dos registros por profissional logado
+  const pacientes = useMemo(
+    () => allPacientes.filter((p) => !p.criadoPor || p.criadoPor === currentUser.id),
+    [allPacientes, currentUser.id]
+  );
+
+  const prontuarios = useMemo(
+    () => allProntuarios.filter((p) => p.profissionalId === currentUser.id),
+    [allProntuarios, currentUser.id]
+  );
+
+  const agendamentos = useMemo(
+    () => allAgendamentos.filter((a) => a.profissionalId === currentUser.id),
+    [allAgendamentos, currentUser.id]
+  );
+
+  const transacoes = useMemo(
+    () => allTransacoes.filter((t) => t.profissionalId === currentUser.id),
+    [allTransacoes, currentUser.id]
+  );
 
   // Funções de Paciente
   const adicionarPaciente = (dados: Omit<Paciente, 'id' | 'criadoEm' | 'atualizadoEm' | 'totalDocumentosScaneados'>) => {
     const now = new Date().toISOString();
     const novoPaciente: Paciente = {
       ...dados,
+      criadoPor: dados.criadoPor || currentUser.id,
       id: `pac_${Date.now()}`,
       totalDocumentosScaneados: 0,
       criadoEm: now,
       atualizadoEm: now,
     };
-    setPacientes((prev) => [novoPaciente, ...prev]);
+    setAllPacientes((prev) => [novoPaciente, ...prev]);
     return novoPaciente;
   };
 
   const atualizarPaciente = (id: string, dados: Partial<Paciente>) => {
     const now = new Date().toISOString();
-    setPacientes((prev) =>
+    setAllPacientes((prev) =>
       prev.map((p) => (p.id === id ? { ...p, ...dados, atualizadoEm: now } : p))
     );
   };
 
   const obterPacientePorId = (id: string) => {
-    return pacientes.find((p) => p.id === id);
+    return allPacientes.find((p) => p.id === id);
   };
 
   const removerPaciente = (id: string) => {
-    setPacientes((prev) => prev.filter((p) => p.id !== id));
+    setAllPacientes((prev) => prev.filter((p) => p.id !== id));
   };
 
   // Funções de Prontuário
@@ -185,15 +209,15 @@ export const DatabaseProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     const now = new Date().toISOString();
     const novoProntuario: ProntuarioRegistro = {
       ...dados,
+      profissionalId: dados.profissionalId || currentUser.id,
       id: `pront_${Date.now()}`,
       criadoEm: now,
       atualizadoEm: now,
     };
-    setProntuarios((prev) => [novoProntuario, ...prev]);
+    setAllProntuarios((prev) => [novoProntuario, ...prev]);
 
-    // Se for scan histórico, incrementa contador no paciente
     if (dados.tipoRegistro === 'scan_historico_drive') {
-      setPacientes((prev) =>
+      setAllPacientes((prev) =>
         prev.map((p) =>
           p.id === dados.pacienteId
             ? { ...p, totalDocumentosScaneados: (p.totalDocumentosScaneados || 0) + 1, atualizadoEm: now }
@@ -207,13 +231,13 @@ export const DatabaseProvider: React.FC<{ children: React.ReactNode }> = ({ chil
 
   const atualizarProntuario = (id: string, dados: Partial<ProntuarioRegistro>) => {
     const now = new Date().toISOString();
-    setProntuarios((prev) =>
+    setAllProntuarios((prev) =>
       prev.map((p) => (p.id === id ? { ...p, ...dados, atualizadoEm: now } : p))
     );
   };
 
   const obterProntuariosDoPaciente = (pacienteId: string) => {
-    return prontuarios
+    return allProntuarios
       .filter((p) => p.pacienteId === pacienteId)
       .sort((a, b) => new Date(b.dataAtendimento).getTime() - new Date(a.dataAtendimento).getTime());
   };
@@ -223,13 +247,13 @@ export const DatabaseProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     const now = new Date().toISOString();
     const novoAgendamento: Agendamento = {
       ...dados,
+      profissionalId: dados.profissionalId || currentUser.id,
       id: `agend_${Date.now()}`,
       criadoEm: now,
       atualizadoEm: now,
     };
-    setAgendamentos((prev) => [novoAgendamento, ...prev]);
+    setAllAgendamentos((prev) => [novoAgendamento, ...prev]);
 
-    // Cria automaticamente registro financeiro correspondente
     if (dados.valorCobrado > 0) {
       const novaTransacao: TransacaoFinanceira = {
         id: `trans_${Date.now()}`,
@@ -237,9 +261,9 @@ export const DatabaseProvider: React.FC<{ children: React.ReactNode }> = ({ chil
         pacienteId: dados.pacienteId,
         pacienteNome: dados.pacienteNome,
         pacienteCpf: '',
-        profissionalId: dados.profissionalId,
+        profissionalId: novoAgendamento.profissionalId,
         profissionalNome: dados.profissionalNome,
-        profissionalRegistro: '',
+        profissionalRegistro: currentUser.registroProfissional || '',
         valor: dados.valorCobrado,
         tipo: 'receita',
         categoria: 'consulta_particular',
@@ -249,11 +273,11 @@ export const DatabaseProvider: React.FC<{ children: React.ReactNode }> = ({ chil
         dataPagamento: dados.pagamentoStatus === 'pago' ? now : undefined,
         reciboEmitido: false,
         emitirParaCpf: '',
-        discriminacaoServico: `Consulta médica / psicológica (${dados.tipoConsulta}) com ${dados.profissionalNome}`,
+        discriminacaoServico: `Atendimento (${dados.tipoConsulta}) com ${dados.profissionalNome}`,
         criadoEm: now,
         atualizadoEm: now,
       };
-      setTransacoes((prev) => [novaTransacao, ...prev]);
+      setAllTransacoes((prev) => [novaTransacao, ...prev]);
     }
 
     return novoAgendamento;
@@ -261,14 +285,14 @@ export const DatabaseProvider: React.FC<{ children: React.ReactNode }> = ({ chil
 
   const atualizarStatusAgendamento = (id: string, status: StatusAgendamento) => {
     const now = new Date().toISOString();
-    setAgendamentos((prev) =>
+    setAllAgendamentos((prev) =>
       prev.map((a) => (a.id === id ? { ...a, status, atualizadoEm: now } : a))
     );
   };
 
   const atualizarAgendamento = (id: string, dados: Partial<Agendamento>) => {
     const now = new Date().toISOString();
-    setAgendamentos((prev) =>
+    setAllAgendamentos((prev) =>
       prev.map((a) => (a.id === id ? { ...a, ...dados, atualizadoEm: now } : a))
     );
   };
@@ -278,47 +302,42 @@ export const DatabaseProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     const now = new Date().toISOString();
     const novaTransacao: TransacaoFinanceira = {
       ...dados,
+      profissionalId: dados.profissionalId || currentUser.id,
       id: `trans_${Date.now()}`,
       criadoEm: now,
       atualizadoEm: now,
     };
-    setTransacoes((prev) => [novaTransacao, ...prev]);
+    setAllTransacoes((prev) => [novaTransacao, ...prev]);
     return novaTransacao;
   };
 
   const atualizarTransacao = (id: string, dados: Partial<TransacaoFinanceira>) => {
     const now = new Date().toISOString();
-    setTransacoes((prev) =>
+    setAllTransacoes((prev) =>
       prev.map((t) => (t.id === id ? { ...t, ...dados, atualizadoEm: now } : t))
     );
   };
 
-  // Funções do Portal do Paciente & Diário de Emoções
+  // Funções do Portal do Paciente e Diário de Emoções
   const obterPacientePorCpfOuToken = (termo: string): Paciente | undefined => {
     if (!termo) return undefined;
     const termoLimpo = termo.trim().toLowerCase().replace(/\D/g, '');
     const termoOriginal = termo.trim().toLowerCase();
 
-    return pacientes.find((p) => {
-      // Comparação por CPF (apenas dígitos)
+    return allPacientes.find((p) => {
       const cpfLimpo = p.cpf.replace(/\D/g, '');
       if (termoLimpo && cpfLimpo === termoLimpo) return true;
-
-      // Comparação por Token de acesso direto
       if (p.configuracaoDiario?.tokenAcesso && p.configuracaoDiario.tokenAcesso.toLowerCase() === termoOriginal) {
         return true;
       }
-
-      // Comparação por ID
       if (p.id.toLowerCase() === termoOriginal) return true;
-
       return false;
     });
   };
 
   const atualizarConfiguracaoDiario = (pacienteId: string, config: Partial<ConfiguracaoDiarioPaciente>) => {
     const now = new Date().toISOString();
-    setPacientes((prev) =>
+    setAllPacientes((prev) =>
       prev.map((p) => {
         if (p.id !== pacienteId) return p;
         const configAtual: ConfiguracaoDiarioPaciente = p.configuracaoDiario || {
@@ -347,7 +366,6 @@ export const DatabaseProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     };
     setRegistrosEmocoes((prev) => [novoRegistro, ...prev]);
 
-    // Atualiza o último acesso na configuração do paciente
     atualizarConfiguracaoDiario(registro.pacienteId, {
       ultimoAcesso: registro.dataHora || new Date().toISOString(),
     });
@@ -363,10 +381,10 @@ export const DatabaseProvider: React.FC<{ children: React.ReactNode }> = ({ chil
 
   const restaurarDadosIniciais = () => {
     localStorage.setItem(NEXAI_DATA_VERSION_KEY, NEXAI_CURRENT_DATA_VERSION);
-    setPacientes(INITIAL_PACIENTES);
-    setProntuarios(INITIAL_PRONTUARIOS);
-    setAgendamentos(INITIAL_AGENDAMENTOS);
-    setTransacoes(INITIAL_TRANSACOES);
+    setAllPacientes(INITIAL_PACIENTES);
+    setAllProntuarios(INITIAL_PRONTUARIOS);
+    setAllAgendamentos(INITIAL_AGENDAMENTOS);
+    setAllTransacoes(INITIAL_TRANSACOES);
     setRegistrosEmocoes(INITIAL_EMOCOES);
     localStorage.setItem('nexai_pacientes', JSON.stringify(INITIAL_PACIENTES));
     localStorage.setItem('nexai_prontuarios', JSON.stringify(INITIAL_PRONTUARIOS));

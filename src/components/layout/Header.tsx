@@ -21,19 +21,19 @@ export const Header: React.FC<HeaderProps> = ({
   onNavigate,
 }) => {
   const { modules } = useSaasPlan();
-  const { logout } = useAuth();
+  const { logout, specialtyConfig } = useAuth();
 
   return (
     <header className="sticky top-0 z-30 bg-white/90 dark:bg-slate-900/90 backdrop-blur-md border-b border-slate-200/80 dark:border-slate-800 transition-colors">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex items-center justify-between h-16 gap-4">
           
-          {/* Logo & Marca Oficial: Cérebro com Diário Aberto */}
+          {/* Logo & Marca Oficial: Cérebro com Diário Aberto + Subtítulo Dinâmico */}
           <AppLogo
             size="md"
             showText={true}
             showVersionBelow={true}
-            subtitle="Gestão Clínica Inteligente"
+            subtitle={specialtyConfig.subtituloLogo}
             onClick={() => onNavigate('dashboard')}
           />
 

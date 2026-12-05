@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
-import { NivelHumor, RegistroEmocao } from '../../types';
+import { NivelHumor, RegistroEmocao, SpecialtyType } from '../../types';
+import { getSpecialtyConfig } from '../../config/specialtyConfig';
 import { Moon, Pill, Sparkles, CheckCircle2, Palette, Activity, Brain, Battery, Utensils } from 'lucide-react';
 import { TEMAS_ADULTO, resolveTheme } from './diaryThemes';
 
@@ -7,6 +8,7 @@ interface AdultEmotionTrackerProps {
   pacienteNome: string;
   onSalvar: (dados: Omit<RegistroEmocao, 'id'>) => void;
   temaPadrao?: string;
+  specialty?: SpecialtyType;
   onAtualizarPreferencia?: (tema: string) => void;
 }
 
@@ -44,8 +46,10 @@ export const AdultEmotionTracker: React.FC<AdultEmotionTrackerProps> = ({
   pacienteNome,
   onSalvar,
   temaPadrao = 'zen_sage',
+  specialty = 'psiquiatria',
   onAtualizarPreferencia,
 }) => {
+  const specCfg = getSpecialtyConfig(specialty);
   const [humor, setHumor] = useState<NivelHumor | null>(null);
   const [nivelAnsiedade, setNivelAnsiedade] = useState<number>(3);
   const [nivelEstresse, setNivelEstresse] = useState<string>('moderado');
@@ -54,6 +58,7 @@ export const AdultEmotionTracker: React.FC<AdultEmotionTrackerProps> = ({
   const [emocoes, setEmocoes] = useState<string[]>([]);
   const [sintomasFisicos, setSintomasFisicos] = useState<string[]>([]);
   const [gatilhos, setGatilhos] = useState<string[]>([]);
+  const [praticasRealizadas, setPraticasRealizadas] = useState<string[]>([]);
   const [sono, setSono] = useState<'bom' | 'regular' | 'pessimo'>('bom');
   const [horasSono, setHorasSono] = useState<string>('7 a 9h');
   const [medicacao, setMedicacao] = useState<boolean>(true);
@@ -92,7 +97,8 @@ export const AdultEmotionTracker: React.FC<AdultEmotionTrackerProps> = ({
       gatilhos,
       qualidadeSono: sono,
       horasSono,
-      tomouMedicacao: medicacao,
+      ...(specCfg.diarioMostraMedicacaoPadrao ? { tomouMedicacao: medicacao } : {}),
+      ...(praticasRealizadas.length > 0 ? { praticasRealizadas } : {}),
       nivelAnsiedade,
       nivelEstresse,
       energiaFisica,
@@ -141,7 +147,11 @@ export const AdultEmotionTracker: React.FC<AdultEmotionTrackerProps> = ({
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="min-w-0">
           <span className={`text-[11px] font-bold uppercase tracking-wider block ${temaObj.isDark ? 'text-slate-400' : 'text-slate-500'}`}>
-            Acompanhamento Clínico
+            {specCfg.id === 'psiquiatria'
+              ? 'Acompanhamento Psiquiátrico'
+              : specCfg.id === 'psicologia'
+              ? 'Acompanhamento Psicológico'
+              : 'Acompanhamento Comportamental'}
           </span>
           <h2 className="text-lg sm:text-xl font-bold mt-0.5 truncate">
             Olá, {pacienteNome.split(' ')[0]}
@@ -438,32 +448,57 @@ export const AdultEmotionTracker: React.FC<AdultEmotionTrackerProps> = ({
           </div>
 
           <div className={`p-3.5 rounded-2xl border space-y-2 ${temaObj.panelClass}`}>
-            <label className="text-xs font-bold flex items-center gap-1.5">
-              <Pill className={`w-3.5 h-3.5 ${temaObj.accentText}`} />
-              <span>10. Adesão Medicamentosa</span>
-            </label>
-            <div className="grid grid-cols-2 gap-2">
-              <button
-                type="button"
-                onClick={() => setMedicacao(true)}
-                className={`min-h-[42px] p-2 rounded-xl text-xs font-bold border transition-all ${
-                  medicacao ? temaObj.chipActive : temaObj.chipIdle
-                }`}
-              >
-                Sim, tomei
-              </button>
-              <button
-                type="button"
-                onClick={() => setMedicacao(false)}
-                className={`min-h-[42px] p-2 rounded-xl text-xs font-bold border transition-all ${
-                  !medicacao
-                    ? 'bg-rose-600 text-white border-rose-600'
-                    : temaObj.chipIdle
-                }`}
-              >
-                Não tomei
-              </button>
-            </div>
+            {specCfg.diarioMostraMedicacaoPadrao ? (
+              <>
+                <label className="text-xs font-bold flex items-center gap-1.5">
+                  <Pill className={`w-3.5 h-3.5 ${temaObj.accentText}`} />
+                  <span>10. Adesão Medicamentosa</span>
+                </label>
+                <div className="grid grid-cols-2 gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setMedicacao(true)}
+                    className={`min-h-[42px] p-2 rounded-xl text-xs font-bold border transition-all ${
+                      medicacao ? temaObj.chipActive : temaObj.chipIdle
+                    }`}
+                  >
+                    Sim, tomei
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setMedicacao(false)}
+                    className={`min-h-[42px] p-2 rounded-xl text-xs font-bold border transition-all ${
+                      !medicacao
+                        ? 'bg-rose-600 text-white border-rose-600'
+                        : temaObj.chipIdle
+                    }`}
+                  >
+                    Não tomei
+                  </button>
+                </div>
+              </>
+            ) : (
+              <>
+                <label className="text-xs font-bold flex items-center gap-1.5">
+                  <CheckCircle2 className={`w-3.5 h-3.5 ${temaObj.accentText}`} />
+                  <span>10. {specCfg.diarioLabelPraticas}</span>
+                </label>
+                <div className="flex flex-wrap gap-1.5">
+                  {specCfg.diarioPraticasLista.map((pr) => (
+                    <button
+                      key={pr}
+                      type="button"
+                      onClick={() => toggleItem(praticasRealizadas, setPraticasRealizadas, pr)}
+                      className={`min-h-[36px] px-2.5 py-1 rounded-xl text-[11px] font-semibold border transition-all ${
+                        praticasRealizadas.includes(pr) ? temaObj.chipActive : temaObj.chipIdle
+                      }`}
+                    >
+                      {pr}
+                    </button>
+                  ))}
+                </div>
+              </>
+            )}
           </div>
         </div>
 

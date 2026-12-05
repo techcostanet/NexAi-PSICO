@@ -1,5 +1,6 @@
 import React, { useState, useMemo } from 'react';
 import { useDatabase } from '../../context/DatabaseContext';
+import { useAuth } from '../../context/AuthContext';
 import { useToast } from '../../context/ToastContext';
 import { TransacaoFinanceira, Agendamento } from '../../types';
 import { Card } from '../ui/Card';
@@ -25,6 +26,7 @@ type PeriodoFiltro = 'mes' | 'hoje' | 'semana' | 'proximos30' | 'ano' | '2027' |
 
 export const FinancialDashboard: React.FC = () => {
   const { transacoes, pacientes, agendamentos, adicionarTransacao, atualizarTransacao, atualizarAgendamento } = useDatabase();
+  const { currentUser, professionalProfile, specialtyConfig } = useAuth();
   const { showToast } = useToast();
 
   const [isNewModalOpen, setIsNewModalOpen] = useState(false);
@@ -50,6 +52,9 @@ export const FinancialDashboard: React.FC = () => {
   };
 
   // Formulário de Nova Transação com tipagem flexível
+  const valorPadraoEspecialidade =
+    specialtyConfig.id === 'psiquiatria' ? 450 : specialtyConfig.id === 'psicologia' ? 260 : 180;
+
   const [novaTransacao, setNovaTransacao] = useState<{
     pacienteId: string;
     valor: number;
@@ -62,12 +67,12 @@ export const FinancialDashboard: React.FC = () => {
     agendamentoId?: string;
   }>({
     pacienteId: pacientes[0]?.id || '',
-    valor: 450.0,
+    valor: valorPadraoEspecialidade,
     metodoPagamento: 'pix',
     status: 'pago',
-    profissionalNome: 'Dr. Roberto Silveira',
-    profissionalRegistro: 'CRM/SP 142.890',
-    discriminacaoServico: 'Consulta especializada.',
+    profissionalNome: currentUser.nome,
+    profissionalRegistro: currentUser.registroProfissional || '',
+    discriminacaoServico: `${specialtyConfig.termoSessaoSingular} em ${specialtyConfig.nomeArea}.`,
     emitirParaCpf: '',
     agendamentoId: undefined,
   });
@@ -182,7 +187,12 @@ export const FinancialDashboard: React.FC = () => {
   // Handlers
   const handleEmitirRecibo = (transacao: TransacaoFinanceira) => {
     try {
-      gerarReciboPdf(transacao);
+      gerarReciboPdf(
+        transacao,
+        professionalProfile.nomeConsultorio || 'NexAi Consultório Integrado',
+        specialtyConfig.reciboSubtitulo,
+        specialtyConfig.reciboRodapeLegal
+      );
       atualizarTransacao(transacao.id, { reciboEmitido: true });
       showToast('Recibo Gerado', 'PDF pronto para download.', 'success');
     } catch (e) {
@@ -200,7 +210,7 @@ export const FinancialDashboard: React.FC = () => {
       pacienteId: paciente.id,
       pacienteNome: paciente.nomeCompleto,
       pacienteCpf: paciente.cpf,
-      profissionalId: 'usr_medico_1',
+      profissionalId: currentUser.id,
       profissionalNome: novaTransacao.profissionalNome,
       profissionalRegistro: novaTransacao.profissionalRegistro,
       valor: Number(novaTransacao.valor),
@@ -227,12 +237,12 @@ export const FinancialDashboard: React.FC = () => {
   const handleRegistrarPagamentoDeAgendamento = (agend: Agendamento) => {
     setNovaTransacao({
       pacienteId: agend.pacienteId,
-      valor: agend.valorCobrado || 300,
+      valor: agend.valorCobrado || valorPadraoEspecialidade,
       metodoPagamento: agend.pagamentoStatus === 'convenio' ? 'convenio' : 'pix',
       status: 'pago',
-      profissionalNome: agend.profissionalNome,
-      profissionalRegistro: 'CRM/SP 142.890',
-      discriminacaoServico: `Consulta com ${agend.profissionalNome}.`,
+      profissionalNome: agend.profissionalNome || currentUser.nome,
+      profissionalRegistro: currentUser.registroProfissional || '',
+      discriminacaoServico: `${specialtyConfig.termoSessaoSingular} com ${agend.profissionalNome || currentUser.nome}.`,
       emitirParaCpf: '',
       agendamentoId: agend.id,
     });
@@ -264,7 +274,7 @@ export const FinancialDashboard: React.FC = () => {
             <h2 className="text-xl font-bold text-slate-900 dark:text-white">
               Gestão Financeira
             </h2>
-            <Badge variant="success">DMED</Badge>
+            <Badge variant="success">{specialtyConfig.usaDmedMedica ? 'DMED' : 'Recibo Simples'}</Badge>
           </div>
           <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
             Controle de pagamentos, previsão de receita da agenda e recibos médicos.

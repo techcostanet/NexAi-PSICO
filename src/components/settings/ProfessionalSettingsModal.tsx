@@ -4,6 +4,9 @@ import { Button } from '../ui/Button';
 import { Badge } from '../ui/Badge';
 import { useToast } from '../../context/ToastContext';
 import { useAuth, ProfessionalProfile } from '../../context/AuthContext';
+import { useSaasPlan } from '../../context/SaasPlanContext';
+import { SPECIALTY_CONFIGS } from '../../config/specialtyConfig';
+import { SpecialtyType } from '../../types';
 import { useTheme, ThemeColorId } from '../../context/ThemeContext';
 import { testarConexaoGemini } from '../../services/geminiService';
 import {
@@ -31,7 +34,8 @@ export const ProfessionalSettingsModal: React.FC<ProfessionalSettingsModalProps>
   defaultTab = 'perfil',
 }) => {
   const { showToast } = useToast();
-  const { professionalProfile, updateProfessionalProfile } = useAuth();
+  const { professionalProfile, updateProfessionalProfile, switchProfessionalSpecialty, activeSpecialty } = useAuth();
+  const { setEspecialidadeContratada } = useSaasPlan();
   const { activeThemeId, setThemeId, options: themeOptions } = useTheme();
 
   const [activeTab, setActiveTab] = useState<'perfil' | 'cores' | 'google'>(defaultTab);
@@ -143,6 +147,40 @@ export const ProfessionalSettingsModal: React.FC<ProfessionalSettingsModalProps>
         {/* ABA 1: DADOS CADASTRAIS DO PROFISSIONAL */}
         {activeTab === 'perfil' && (
           <form onSubmit={handleSalvarPerfil} className="space-y-4">
+            {/* Seletor de Especialidade / Conta de Demonstração */}
+            <div className="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 space-y-2">
+              <label className="text-xs font-bold text-slate-700 dark:text-slate-200 block">
+                Perfil Profissional Ativo
+              </label>
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                {(['psiquiatria', 'psicologia', 'terapia'] as SpecialtyType[]).map((specId) => {
+                  const cfg = SPECIALTY_CONFIGS[specId];
+                  const selected = activeSpecialty === specId;
+                  return (
+                    <button
+                      key={specId}
+                      type="button"
+                      onClick={() => {
+                        switchProfessionalSpecialty(specId);
+                        setEspecialidadeContratada(specId);
+                        showToast('Perfil Alternado', `Ambiente adaptado para ${cfg.nomeArea}.`, 'info');
+                      }}
+                      className={`p-2.5 rounded-xl border text-left transition-all ${
+                        selected
+                          ? 'bg-brand-600 border-brand-600 text-white shadow-sm'
+                          : 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:border-brand-400'
+                      }`}
+                    >
+                      <div className="text-xs font-bold">{cfg.nomeArea}</div>
+                      <div className={`text-[10px] ${selected ? 'text-white/80' : 'text-slate-400'}`}>
+                        {cfg.termoAtendidoPlural} e {cfg.termoSessaoPlural}
+                      </div>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
             <div className="space-y-1">
               <label className="text-xs font-semibold text-slate-700 dark:text-slate-300">
                 Nome do Profissional
