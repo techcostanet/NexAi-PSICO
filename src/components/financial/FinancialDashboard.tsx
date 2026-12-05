@@ -21,7 +21,7 @@ import {
 } from 'lucide-react';
 import { gerarReciboPdf } from '../../services/pdfService';
 
-type PeriodoFiltro = 'mes' | 'hoje' | 'semana' | 'proximos30' | 'ano' | 'todos';
+type PeriodoFiltro = 'mes' | 'hoje' | 'semana' | 'proximos30' | 'ano' | '2027' | 'todos';
 
 export const FinancialDashboard: React.FC = () => {
   const { transacoes, pacientes, agendamentos, adicionarTransacao, atualizarTransacao, atualizarAgendamento } = useDatabase();
@@ -108,6 +108,10 @@ export const FinancialDashboard: React.FC = () => {
       return d.getFullYear() === agora.getFullYear();
     }
 
+    if (p === '2027') {
+      return d.getFullYear() === 2027;
+    }
+
     return true;
   };
 
@@ -156,6 +160,24 @@ export const FinancialDashboard: React.FC = () => {
   // Ticket Médio
   const transacoesPagasCount = transacoesFiltradas.filter((t) => t.status === 'pago').length;
   const ticketMedio = transacoesPagasCount > 0 ? totalRecebido / transacoesPagasCount : 0;
+
+  // Resumo Mensal de 2027 (para visualização anual)
+  const projecaoMensal2027 = useMemo(() => {
+    const mesesNomes = ['Jan', 'Fev', 'Mar', 'Abr', 'Mai', 'Jun', 'Jul', 'Ago', 'Set', 'Out', 'Nov', 'Dez'];
+    return mesesNomes.map((nome, mesIdx) => {
+      const doMes = agendamentos.filter((a) => {
+        if (a.status === 'faltou' || a.status === 'cancelado') return false;
+        const d = new Date(a.dataHoraInicio);
+        return d.getFullYear() === 2027 && d.getMonth() === mesIdx;
+      });
+      const valorTotal = doMes.reduce((acc, cur) => acc + (cur.valorCobrado || 0), 0);
+      return {
+        mes: nome,
+        quantidade: doMes.length,
+        valorTotal,
+      };
+    });
+  }, [agendamentos]);
 
   // Handlers
   const handleEmitirRecibo = (transacao: TransacaoFinanceira) => {
@@ -335,6 +357,19 @@ export const FinancialDashboard: React.FC = () => {
             Este Ano
           </button>
           <button
+            onClick={() => {
+              setPeriodo('2027');
+              setAbaAtiva('agenda');
+            }}
+            className={`px-3 py-1.5 rounded-xl font-semibold transition-all ${
+              periodo === '2027'
+                ? 'bg-brand-600 text-white shadow-sm'
+                : 'text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800'
+            }`}
+          >
+            Agenda 2027
+          </button>
+          <button
             onClick={() => setPeriodo('todos')}
             className={`px-3 py-1.5 rounded-xl font-semibold transition-all ${
               periodo === 'todos'
@@ -431,6 +466,44 @@ export const FinancialDashboard: React.FC = () => {
         </Card>
 
       </div>
+
+      {/* Resumo Mensal de 2027 quando o filtro Agenda 2027 estiver ativo */}
+      {periodo === '2027' && (
+        <Card className="p-4 space-y-3 border border-indigo-200/80 dark:border-indigo-900/40 bg-indigo-50/30 dark:bg-indigo-950/20">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h3 className="text-xs font-extrabold uppercase tracking-wider text-indigo-900 dark:text-indigo-200">
+                Projeção Mensal 2027
+              </h3>
+              <p className="text-[11px] text-slate-500 dark:text-slate-400">
+                Consultas agendadas e faturamento previsto mês a mês
+              </p>
+            </div>
+            <span className="text-xs font-mono font-bold text-indigo-700 dark:text-indigo-300">
+              {agendamentosComPrevisao.length} consultas • {formatarMoeda(receitaFuturaPrevista)}
+            </span>
+          </div>
+
+          <div className="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-6 gap-2">
+            {projecaoMensal2027.map((item) => (
+              <div
+                key={item.mes}
+                className="p-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800"
+              >
+                <div className="flex items-center justify-between text-[11px] font-bold text-slate-500">
+                  <span>{item.mes}</span>
+                  <span className="text-[10px] font-mono text-indigo-600 dark:text-indigo-400">
+                    {item.quantidade}x
+                  </span>
+                </div>
+                <div className="mt-1 text-xs font-extrabold font-mono text-slate-900 dark:text-white">
+                  {formatarMoeda(item.valorTotal)}
+                </div>
+              </div>
+            ))}
+          </div>
+        </Card>
+      )}
 
       {/* Alternância de Abas: Lançamentos vs Previsão da Agenda */}
       <div className="flex items-center gap-2 border-b border-slate-200 dark:border-slate-800 pb-2">

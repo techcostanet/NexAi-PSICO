@@ -56,14 +56,14 @@ interface DatabaseContextType {
 const DatabaseContext = createContext<DatabaseContextType | undefined>(undefined);
 
 export const NEXAI_DATA_VERSION_KEY = 'nexai_data_version_tag';
-export const NEXAI_CURRENT_DATA_VERSION = 'v1.0.13_15_pacientes_completo';
+export const NEXAI_CURRENT_DATA_VERSION = 'v1.0.15_dados_completos_2027';
 
 function carregarColecao<T>(key: string, initialData: T[], minItemsExpected = 0): T[] {
   try {
     const versionSaved = localStorage.getItem(NEXAI_DATA_VERSION_KEY);
     // Se a versão de dados for diferente ou não existir, substitui pelo mock atualizado
+    // (a chave de versão será gravada após todas as coleções serem carregadas no Provider)
     if (versionSaved !== NEXAI_CURRENT_DATA_VERSION) {
-      localStorage.setItem(NEXAI_DATA_VERSION_KEY, NEXAI_CURRENT_DATA_VERSION);
       localStorage.setItem(key, JSON.stringify(initialData));
       return initialData;
     }
@@ -90,26 +90,32 @@ export const DatabaseProvider: React.FC<{ children: React.ReactNode }> = ({ chil
   );
 
   const [prontuarios, setProntuarios] = useState<ProntuarioRegistro[]>(() =>
-    carregarColecao('nexai_prontuarios', INITIAL_PRONTUARIOS, 1)
+    carregarColecao('nexai_prontuarios', INITIAL_PRONTUARIOS, 90)
   );
 
   const [agendamentos, setAgendamentos] = useState<Agendamento[]>(() =>
-    carregarColecao('nexai_agendamentos', INITIAL_AGENDAMENTOS, 10)
+    carregarColecao('nexai_agendamentos', INITIAL_AGENDAMENTOS, 180)
   );
 
   const [transacoes, setTransacoes] = useState<TransacaoFinanceira[]>(() =>
-    carregarColecao('nexai_transacoes', INITIAL_TRANSACOES, 5)
+    carregarColecao('nexai_transacoes', INITIAL_TRANSACOES, 90)
   );
 
   const [registrosEmocoes, setRegistrosEmocoes] = useState<RegistroEmocao[]>(() =>
-    carregarColecao('nexai_emocoes', INITIAL_EMOCOES, 25)
+    carregarColecao('nexai_emocoes', INITIAL_EMOCOES, 130)
   );
 
-  // Verificação na montagem para garantir sincronização de navegadores antigos
+  // Verificação na montagem para garantir sincronização completa de navegadores antigos
   useEffect(() => {
     const versionSaved = localStorage.getItem(NEXAI_DATA_VERSION_KEY);
-    if (versionSaved !== NEXAI_CURRENT_DATA_VERSION || pacientes.length < 15) {
-      console.log('🔄 Sincronizando base com os 15 pacientes e histórico completo...');
+    if (
+      versionSaved !== NEXAI_CURRENT_DATA_VERSION ||
+      pacientes.length < 15 ||
+      prontuarios.length < 90 ||
+      agendamentos.length < 180 ||
+      registrosEmocoes.length < 130
+    ) {
+      console.log('🔄 Sincronizando base com os 15 pacientes, 90 atendimentos, diários e agenda 2027...');
       localStorage.setItem(NEXAI_DATA_VERSION_KEY, NEXAI_CURRENT_DATA_VERSION);
       setPacientes(INITIAL_PACIENTES);
       setProntuarios(INITIAL_PRONTUARIOS);
