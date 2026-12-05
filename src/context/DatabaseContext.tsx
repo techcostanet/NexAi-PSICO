@@ -61,7 +61,7 @@ interface DatabaseContextType {
 const DatabaseContext = createContext<DatabaseContextType | undefined>(undefined);
 
 export const NEXAI_DATA_VERSION_KEY = 'nexai_data_version_tag';
-export const NEXAI_CURRENT_DATA_VERSION = 'v1.0.19_fotos_corrigidas_admin_saas';
+export const NEXAI_CURRENT_DATA_VERSION = 'v1.0.20_admin_rota_demo_saas';
 
 function carregarColecao<T>(key: string, initialData: T[], minItemsExpected = 0): T[] {
   try {

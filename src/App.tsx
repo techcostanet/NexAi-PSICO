@@ -46,7 +46,7 @@ const resolveInitialRoute = (): AppRoute => {
 export const App: React.FC = () => {
   const { isAuthenticated, activeSpecialty, switchProfessionalSpecialty } = useAuth();
   const { pacientes, obterProntuariosDoPaciente } = useDatabase();
-  const { modules, isSaasAdmin, especialidadeContratada, setEspecialidadeContratada } = useSaasPlan();
+  const { modules, isSaasAdmin, especialidadeContratada, setEspecialidadeContratada, config: saasTenantConfig } = useSaasPlan();
 
   // Roteamento de Primeiro Nível (URLs limpas do sistema)
   const [route, setRoute] = useState<AppRoute>(resolveInitialRoute);
@@ -81,7 +81,7 @@ export const App: React.FC = () => {
     }
   };
 
-  // Sincronização com o histórico do navegador (botão voltar/avançar)
+  // Sincronização com o histórico do navegador e título por rota
   useEffect(() => {
     const handlePopState = () => {
       setRoute(resolveInitialRoute());
@@ -89,6 +89,17 @@ export const App: React.FC = () => {
     window.addEventListener('popstate', handlePopState);
     return () => window.removeEventListener('popstate', handlePopState);
   }, []);
+
+  useEffect(() => {
+    if (route === 'admin') {
+      if (window.location.pathname !== '/admin') {
+        window.history.replaceState(null, '', '/admin');
+      }
+      document.title = 'Admin SaaS • /admin — NexAi-PSICO';
+    } else {
+      document.title = 'NexAi-PSICO';
+    }
+  }, [route]);
 
   // Proteção da rota clínica /psico: se não autenticado, redireciona suavemente para /login
   useEffect(() => {
@@ -185,7 +196,7 @@ export const App: React.FC = () => {
           navigateRoute('landing');
         }}
         onLoginSuccess={() => {
-          setRoute('admin');
+          navigateRoute('admin');
         }}
       />
     );
@@ -207,6 +218,25 @@ export const App: React.FC = () => {
   // 5. Rota do Consultório (/psico) -> SISTEMA CLÍNICO
   return (
     <div className="min-h-screen bg-slate-50 dark:bg-slate-950 flex flex-col font-sans">
+      {isSaasAdmin && (
+        <div className="bg-slate-900 border-b border-indigo-500/30 text-slate-200 px-4 py-1.5 text-xs flex flex-wrap items-center justify-between gap-2">
+          <div className="flex items-center gap-2">
+            <span className="px-2 py-0.5 rounded-full bg-indigo-500/20 text-indigo-300 font-semibold border border-indigo-500/30">
+              Admin SaaS Ativo
+            </span>
+            <span className="text-slate-300 truncate max-w-[260px] sm:max-w-none">
+              Visualizando: <strong className="text-white">{saasTenantConfig.nomeClinica}</strong>
+            </span>
+          </div>
+          <button
+            type="button"
+            onClick={() => navigateRoute('admin')}
+            className="px-2.5 py-1 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white font-semibold transition-colors"
+          >
+            Voltar ao Admin
+          </button>
+        </div>
+      )}
 
       {/* Cabeçalho Global */}
       <Header

@@ -29,6 +29,7 @@ import {
   FileText,
   Server,
   AlertTriangle,
+  Globe,
 } from 'lucide-react';
 import { Card } from '../ui/Card';
 import { Button } from '../ui/Button';
@@ -54,8 +55,9 @@ type AdminTab = 'overview' | 'tenants' | 'plans' | 'metrics' | 'system';
 const formatBRL = (value: number) =>
   `R$ ${value.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 
-const STATUS_BADGE: Record<SaasTenantStatus, { label: string; variant: 'success' | 'warning' | 'danger' | 'neutral' }> = {
+const STATUS_BADGE: Record<SaasTenantStatus, { label: string; variant: 'success' | 'warning' | 'danger' | 'info' | 'neutral' }> = {
   ativo: { label: 'Ativo', variant: 'success' },
+  demo: { label: 'Modo Demo', variant: 'info' },
   trial: { label: 'Trial', variant: 'warning' },
   pendente: { label: 'Pendente', variant: 'warning' },
   suspenso: { label: 'Suspenso', variant: 'danger' },
@@ -70,6 +72,7 @@ export const SaasAdminDashboard: React.FC<SaasAdminDashboardProps> = ({ onBackTo
     setEspecialidadeContratada,
     toggleModule,
     calculateTotalMonthly,
+    adminEmail,
     logoutSaasAdmin,
     updateClinicInfo,
     tenants,
@@ -268,10 +271,12 @@ export const SaasAdminDashboard: React.FC<SaasAdminDashboardProps> = ({ onBackTo
   // KPIs globais calculados dinamicamente
   const globalStats = useMemo(() => {
     const ativos = tenants.filter((t) => t.statusAssinatura === 'ativo');
+    const demos = tenants.filter((t) => t.modoDemo || t.statusAssinatura === 'demo');
     const emTrial = tenants.filter((t) => t.statusAssinatura === 'trial');
     const suspensos = tenants.filter((t) => t.statusAssinatura === 'suspenso' || t.statusAssinatura === 'cancelado');
 
     const mrrConfirmado = ativos.reduce((acc, t) => acc + calculateTenantMonthly(t), 0);
+    const mrrSimuladoDemo = demos.reduce((acc, t) => acc + calculateTenantMonthly(t), 0);
     const mrrPotencialTrial = emTrial.reduce((acc, t) => acc + calculateTenantMonthly(t), 0);
     const ticketMedio = ativos.length > 0 ? mrrConfirmado / ativos.length : 0;
 
@@ -315,9 +320,11 @@ export const SaasAdminDashboard: React.FC<SaasAdminDashboardProps> = ({ onBackTo
     return {
       totalTenants: tenants.length,
       ativosCount: ativos.length,
+      demosCount: demos.length,
       trialCount: emTrial.length,
       suspensosCount: suspensos.length,
       mrrConfirmado,
+      mrrSimuladoDemo,
       mrrPotencialTrial,
       ticketMedio,
       porEspecialidade,
@@ -406,14 +413,18 @@ export const SaasAdminDashboard: React.FC<SaasAdminDashboardProps> = ({ onBackTo
               <ShieldCheck className="w-5 h-5 text-white" />
             </div>
             <div>
-              <div className="flex items-center gap-2">
-                <h1 className="text-lg font-bold text-white tracking-tight">NexAi SaaS Control</h1>
+              <div className="flex flex-wrap items-center gap-2">
+                <h1 className="text-lg font-bold text-white tracking-tight">NexAi SaaS Admin</h1>
+                <span className="inline-flex items-center gap-1 text-[11px] font-mono font-semibold px-2.5 py-0.5 rounded-full bg-cyan-500/15 text-cyan-300 border border-cyan-500/30">
+                  <Globe className="w-3 h-3" />
+                  /admin
+                </span>
                 <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-indigo-500/20 text-indigo-300 border border-indigo-500/30">
-                  Admin Master v{APP_VERSION}
+                  v{APP_VERSION}
                 </span>
               </div>
               <p className="text-xs text-slate-400">
-                Console Executivo de Assinantes, Planos e Operação Multi-Consultório
+                Conectado como <span className="text-slate-200 font-medium">{adminEmail}</span> • Gestão SaaS Multi-Consultório
               </p>
             </div>
           </div>
@@ -497,7 +508,7 @@ export const SaasAdminDashboard: React.FC<SaasAdminDashboardProps> = ({ onBackTo
             </div>
             <p className="text-2xl font-bold text-white">{formatBRL(globalStats.mrrConfirmado)}</p>
             <p className="text-[11px] text-slate-400 mt-1">
-              Pipeline Trial: {formatBRL(globalStats.mrrPotencialTrial)} mensais
+              Base Demo: {formatBRL(globalStats.mrrSimuladoDemo)} simulados
             </p>
           </div>
 
@@ -506,9 +517,9 @@ export const SaasAdminDashboard: React.FC<SaasAdminDashboardProps> = ({ onBackTo
               <span className="text-xs font-medium text-slate-400">Consultórios</span>
               <Building2 className="w-4 h-4 text-cyan-400" />
             </div>
-            <p className="text-2xl font-bold text-white">{globalStats.ativosCount} ativos</p>
+            <p className="text-2xl font-bold text-white">{globalStats.totalTenants} contas</p>
             <p className="text-[11px] text-slate-400 mt-1">
-              {globalStats.trialCount} em trial • Ticket médio {formatBRL(globalStats.ticketMedio)}
+              {globalStats.demosCount} em modo demo • {globalStats.ativosCount} pagantes
             </p>
           </div>
 
@@ -571,6 +582,69 @@ export const SaasAdminDashboard: React.FC<SaasAdminDashboardProps> = ({ onBackTo
                     Abrir Consultório
                   </Button>
                 </div>
+              </div>
+            </Card>
+
+            {/* Profissionais de Teste em Modo Demo no SaaS */}
+            <Card className="p-6 bg-slate-900 border-slate-800 text-slate-100">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
+                <div>
+                  <h3 className="text-base font-bold text-white flex items-center gap-2">
+                    <Users className="w-4 h-4 text-cyan-400" />
+                    Profissionais de Teste em Modo Demo
+                  </h3>
+                  <p className="text-xs text-slate-400">
+                    Os 3 consultórios modelo com 45 pacientes, diários completos e histórico clínico integrado ao SaaS
+                  </p>
+                </div>
+                <Badge variant="info">Modo Demo</Badge>
+              </div>
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                {tenants
+                  .filter((t) => t.modoDemo || t.statusAssinatura === 'demo')
+                  .map((demo) => {
+                    const spec = SPECIALTY_CONFIGS[demo.especialidadeContratada];
+                    const pacCount = allPacientes.filter((p) => p.criadoPor === demo.profissionalId).length;
+                    return (
+                      <div
+                        key={demo.id}
+                        className="p-4 rounded-xl bg-slate-950 border border-slate-800 flex flex-col justify-between gap-4"
+                      >
+                        <div className="space-y-1.5">
+                          <div className="flex items-center justify-between gap-2">
+                            <span className="text-[11px] font-bold uppercase tracking-wider text-cyan-400">
+                              {spec.nomePlano}
+                            </span>
+                            <Badge variant="info">Demo</Badge>
+                          </div>
+                          <h4 className="text-sm font-bold text-white">{demo.responsavelNome}</h4>
+                          <p className="text-xs text-slate-400">{demo.nomeClinica}</p>
+                          <p className="text-[11px] text-slate-500">
+                            {pacCount} pacientes ativos • {formatBRL(calculateTenantMonthly(demo))} mensais
+                          </p>
+                        </div>
+
+                        <div className="flex items-center justify-between gap-2 pt-2 border-t border-slate-800/80">
+                          <Button
+                            size="sm"
+                            variant="outline"
+                            onClick={() => handleSelectTenantQuick(demo)}
+                            className="border-slate-700 text-slate-300 hover:bg-slate-800 text-xs"
+                          >
+                            Selecionar
+                          </Button>
+                          <Button
+                            size="sm"
+                            onClick={() => handleEnterTenantClinic(demo)}
+                            className="bg-indigo-600 hover:bg-indigo-500 text-xs"
+                          >
+                            <ExternalLink className="w-3.5 h-3.5 mr-1" />
+                            Entrar no Demo
+                          </Button>
+                        </div>
+                      </div>
+                    );
+                  })}
               </div>
             </Card>
 
@@ -858,6 +932,7 @@ export const SaasAdminDashboard: React.FC<SaasAdminDashboardProps> = ({ onBackTo
                   className="px-3 py-2 bg-slate-900 border border-slate-800 rounded-xl text-xs text-slate-200"
                 >
                   <option value="todos">Todos Status</option>
+                  <option value="demo">Modo Demo</option>
                   <option value="ativo">Ativo</option>
                   <option value="trial">Trial</option>
                   <option value="suspenso">Suspenso</option>
@@ -1018,7 +1093,7 @@ export const SaasAdminDashboard: React.FC<SaasAdminDashboardProps> = ({ onBackTo
                                 <PauseCircle className="w-4 h-4" />
                               )}
                             </button>
-                            {tenants.length > 1 && (
+                            {!tenant.modoDemo && tenants.length > 1 && (
                               <button
                                 type="button"
                                 title="Excluir assinante"
@@ -1411,6 +1486,7 @@ export const SaasAdminDashboard: React.FC<SaasAdminDashboardProps> = ({ onBackTo
                     className="w-full px-3 py-2 bg-slate-950 border border-slate-700 rounded-lg text-sm text-white outline-none focus:border-indigo-500"
                   >
                     <option value="ativo">Ativo</option>
+                    <option value="demo">Modo Demo</option>
                     <option value="trial">Trial</option>
                     <option value="pendente">Pendente</option>
                     <option value="suspenso">Suspenso</option>

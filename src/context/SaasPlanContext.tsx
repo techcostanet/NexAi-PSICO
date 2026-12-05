@@ -8,7 +8,7 @@ export interface SaasModulesState {
   consultaIa: boolean;
 }
 
-export type SaasTenantStatus = 'ativo' | 'trial' | 'suspenso' | 'pendente' | 'cancelado';
+export type SaasTenantStatus = 'ativo' | 'demo' | 'trial' | 'suspenso' | 'pendente' | 'cancelado';
 
 export interface SaasTenantConfig {
   id: string;
@@ -22,6 +22,7 @@ export interface SaasTenantConfig {
   modulos: SaasModulesState;
   dataAssinatura: string;
   statusAssinatura: SaasTenantStatus;
+  modoDemo?: boolean;
   observacoes?: string;
 }
 
@@ -58,7 +59,7 @@ export const DEFAULT_SAAS_PRICES: SaasCatalogPrices = {
   },
 };
 
-const INITIAL_TENANTS: SaasTenantConfig[] = [
+export const INITIAL_DEMO_TENANTS: SaasTenantConfig[] = [
   {
     id: 'clinica-nexai-demo',
     profissionalId: 'usr_medico_1',
@@ -74,8 +75,9 @@ const INITIAL_TENANTS: SaasTenantConfig[] = [
       consultaIa: false,
     },
     dataAssinatura: '2026-01-15',
-    statusAssinatura: 'ativo',
-    observacoes: 'Conta modelo de Psiquiatria Médica com 15 pacientes completos.',
+    statusAssinatura: 'demo',
+    modoDemo: true,
+    observacoes: 'Profissional Demo de Psiquiatria Médica com 15 pacientes completos.',
   },
   {
     id: 'clinica-camila-psico',
@@ -88,12 +90,13 @@ const INITIAL_TENANTS: SaasTenantConfig[] = [
     planoBase: SPECIALTY_CONFIGS.psicologia.precoMensal,
     modulos: {
       diarioHumor: true,
-      scannerFichas: true,
+      scannerFichas: false,
       consultaIa: false,
     },
     dataAssinatura: '2026-02-04',
-    statusAssinatura: 'ativo',
-    observacoes: 'Conta modelo de Psicologia Clínica focada em evolução emocional.',
+    statusAssinatura: 'demo',
+    modoDemo: true,
+    observacoes: 'Profissional Demo de Psicologia Clínica com 15 pacientes completos.',
   },
   {
     id: 'clinica-rafael-terapia',
@@ -110,25 +113,9 @@ const INITIAL_TENANTS: SaasTenantConfig[] = [
       consultaIa: false,
     },
     dataAssinatura: '2026-03-10',
-    statusAssinatura: 'ativo',
-    observacoes: 'Conta modelo de Terapia Comportamental com foco em metas e hábitos.',
-  },
-  {
-    id: 'clinica-horizonte-trial',
-    responsavelNome: 'Dra. Mariana Alencar',
-    responsavelEmail: 'contato@clinicahorizonte.com.br',
-    nomeClinica: 'Clínica Horizonte Infantil',
-    cnpj: '61.102.448/0001-31',
-    especialidadeContratada: 'psicologia',
-    planoBase: SPECIALTY_CONFIGS.psicologia.precoMensal,
-    modulos: {
-      diarioHumor: true,
-      scannerFichas: false,
-      consultaIa: true,
-    },
-    dataAssinatura: '2026-11-28',
-    statusAssinatura: 'trial',
-    observacoes: 'Em avaliação de 14 dias com módulo de IA ativado.',
+    statusAssinatura: 'demo',
+    modoDemo: true,
+    observacoes: 'Profissional Demo de Terapia Comportamental com 15 pacientes completos.',
   },
 ];
 
@@ -144,9 +131,9 @@ const INITIAL_AUDIT_LOGS: SaasAuditLog[] = [
   {
     id: 'log_2',
     timestamp: new Date(Date.now() - 86400000).toISOString(),
-    acao: 'Consultórios modelo sincronizados',
+    acao: 'Profissionais em Modo Demo configurados',
     alvo: 'Rede NexAi',
-    detalhes: '3 especialidades ativas com 45 pacientes e históricos completos em nuvem.',
+    detalhes: 'Dr. Roberto Silveira, Dra. Camila Nogueira e Rafael Mendes Costa ativos no modo demo.',
     categoria: 'sistema',
   },
 ];
@@ -157,6 +144,7 @@ interface SaasPlanContextType {
   especialidadeContratada: SpecialtyType;
   setEspecialidadeContratada: (specialty: SpecialtyType) => void;
   isSaasAdmin: boolean;
+  adminEmail: string;
   loginSaasAdmin: (user: string, pass: string) => boolean;
   logoutSaasAdmin: () => void;
   toggleModule: (moduleKey: keyof SaasModulesState) => void;
@@ -184,12 +172,40 @@ interface SaasPlanContextType {
   resetSaasAdminData: () => void;
 }
 
-const TENANTS_STORAGE_KEY = 'nexai_saas_tenants_v2';
+const TENANTS_STORAGE_KEY = 'nexai_saas_tenants_v3';
 const ACTIVE_TENANT_STORAGE_KEY = 'nexai_saas_active_tenant_id';
 const PRICES_STORAGE_KEY = 'nexai_saas_catalog_prices_v1';
 const LOGS_STORAGE_KEY = 'nexai_saas_audit_logs_v1';
+const ADMIN_AUTH_STORAGE_KEY = 'nexai_saas_admin_auth_v2';
+
+const SAAS_ADMIN_EMAIL = 'contato@techcosta.net';
+const SAAS_ADMIN_PASS = 'T3chCost@10';
 
 const SaasPlanContext = createContext<SaasPlanContextType | undefined>(undefined);
+
+function ensureDemoTenants(list: SaasTenantConfig[]): SaasTenantConfig[] {
+  const byId = new Map(list.map((item) => [item.id, item]));
+  const merged = [...list];
+
+  INITIAL_DEMO_TENANTS.forEach((demo) => {
+    const existing = byId.get(demo.id);
+    if (!existing) {
+      merged.push(demo);
+    } else {
+      const idx = merged.findIndex((t) => t.id === demo.id);
+      if (idx >= 0) {
+        merged[idx] = {
+          ...existing,
+          profissionalId: demo.profissionalId,
+          modoDemo: true,
+          statusAssinatura: existing.statusAssinatura === 'suspenso' ? 'suspenso' : 'demo',
+        };
+      }
+    }
+  });
+
+  return merged;
+}
 
 export const SaasPlanProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [catalogPrices, setCatalogPrices] = useState<SaasCatalogPrices>(() => {
@@ -214,39 +230,17 @@ export const SaasPlanProvider: React.FC<{ children: React.ReactNode }> = ({ chil
       try {
         const parsed = JSON.parse(saved);
         if (Array.isArray(parsed) && parsed.length > 0) {
-          return parsed;
+          return ensureDemoTenants(parsed);
         }
       } catch {
         // fallback
       }
     }
-    // Migrar configuração legada se existir
-    const legacy = localStorage.getItem('nexai_saas_tenant_config');
-    if (legacy) {
-      try {
-        const parsedLegacy = JSON.parse(legacy);
-        const esp: SpecialtyType = parsedLegacy.especialidadeContratada || 'psiquiatria';
-        return INITIAL_TENANTS.map((t, idx) =>
-          idx === 0
-            ? {
-                ...t,
-                nomeClinica: parsedLegacy.nomeClinica || t.nomeClinica,
-                cnpj: parsedLegacy.cnpj || t.cnpj,
-                especialidadeContratada: esp,
-                planoBase: SPECIALTY_CONFIGS[esp].precoMensal,
-                modulos: { ...t.modulos, ...(parsedLegacy.modulos || {}) },
-              }
-            : t
-        );
-      } catch {
-        // fallback
-      }
-    }
-    return INITIAL_TENANTS;
+    return INITIAL_DEMO_TENANTS;
   });
 
   const [activeTenantId, setActiveTenantId] = useState<string>(() => {
-    return localStorage.getItem(ACTIVE_TENANT_STORAGE_KEY) || INITIAL_TENANTS[0].id;
+    return localStorage.getItem(ACTIVE_TENANT_STORAGE_KEY) || INITIAL_DEMO_TENANTS[0].id;
   });
 
   const [auditLogs, setAuditLogs] = useState<SaasAuditLog[]>(() => {
@@ -263,13 +257,13 @@ export const SaasPlanProvider: React.FC<{ children: React.ReactNode }> = ({ chil
   });
 
   const [isSaasAdmin, setIsSaasAdmin] = useState<boolean>(() => {
-    return localStorage.getItem('nexai_saas_admin_auth') === 'true';
+    return localStorage.getItem(ADMIN_AUTH_STORAGE_KEY) === 'true';
   });
 
   const [upsellModalModule, setUpsellModalModule] = useState<keyof SaasModulesState | null>(null);
 
   const config = useMemo<SaasTenantConfig>(() => {
-    return tenants.find((t) => t.id === activeTenantId) || tenants[0] || INITIAL_TENANTS[0];
+    return tenants.find((t) => t.id === activeTenantId) || tenants[0] || INITIAL_DEMO_TENANTS[0];
   }, [tenants, activeTenantId]);
 
   useEffect(() => {
@@ -290,7 +284,7 @@ export const SaasPlanProvider: React.FC<{ children: React.ReactNode }> = ({ chil
   }, [auditLogs]);
 
   useEffect(() => {
-    localStorage.setItem('nexai_saas_admin_auth', isSaasAdmin ? 'true' : 'false');
+    localStorage.setItem(ADMIN_AUTH_STORAGE_KEY, isSaasAdmin ? 'true' : 'false');
   }, [isSaasAdmin]);
 
   const registrarAuditLog = (
@@ -340,12 +334,14 @@ export const SaasPlanProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     const cleanUser = user.trim().toLowerCase();
     const cleanPass = pass.trim();
 
-    if (
-      (cleanUser === 'admin' || cleanUser === 'master' || cleanUser === 'admin@nexai.com') &&
-      (cleanPass === 'admin123' || cleanPass === 'master2026' || cleanPass === 'admin')
-    ) {
+    if (cleanUser === SAAS_ADMIN_EMAIL && cleanPass === SAAS_ADMIN_PASS) {
       setIsSaasAdmin(true);
-      registrarAuditLog('Login administrativo', 'Console Master', 'Sessão administrativa iniciada', 'sistema');
+      registrarAuditLog(
+        'Login administrativo',
+        'Console SaaS',
+        `Sessão iniciada por ${SAAS_ADMIN_EMAIL}`,
+        'sistema'
+      );
       return true;
     }
     return false;
@@ -353,6 +349,7 @@ export const SaasPlanProvider: React.FC<{ children: React.ReactNode }> = ({ chil
 
   const logoutSaasAdmin = () => {
     setIsSaasAdmin(false);
+    localStorage.removeItem(ADMIN_AUTH_STORAGE_KEY);
   };
 
   const toggleTenantModule = (tenantId: string, moduleKey: keyof SaasModulesState) => {
@@ -447,7 +444,7 @@ export const SaasPlanProvider: React.FC<{ children: React.ReactNode }> = ({ chil
 
   const removeTenant = (tenantId: string) => {
     const target = tenants.find((t) => t.id === tenantId);
-    if (!target || tenants.length <= 1) return;
+    if (!target || target.modoDemo || tenants.length <= 1) return;
     setTenants((prev) => prev.filter((t) => t.id !== tenantId));
     if (activeTenantId === tenantId) {
       const remaining = tenants.find((t) => t.id !== tenantId);
@@ -478,9 +475,9 @@ export const SaasPlanProvider: React.FC<{ children: React.ReactNode }> = ({ chil
 
   const resetSaasAdminData = () => {
     setCatalogPrices(DEFAULT_SAAS_PRICES);
-    setTenants(INITIAL_TENANTS);
-    setActiveTenantId(INITIAL_TENANTS[0].id);
-    registrarAuditLog('Base SaaS restaurada', 'Console Master', 'Assinantes e preços padrão restaurados', 'sistema');
+    setTenants(INITIAL_DEMO_TENANTS);
+    setActiveTenantId(INITIAL_DEMO_TENANTS[0].id);
+    registrarAuditLog('Base SaaS restaurada', 'Console SaaS', 'Contas demo e preços padrão restaurados', 'sistema');
   };
 
   const calculateTotalMonthly = (): number => {
@@ -503,6 +500,7 @@ export const SaasPlanProvider: React.FC<{ children: React.ReactNode }> = ({ chil
         especialidadeContratada: config.especialidadeContratada || 'psiquiatria',
         setEspecialidadeContratada,
         isSaasAdmin,
+        adminEmail: SAAS_ADMIN_EMAIL,
         loginSaasAdmin,
         logoutSaasAdmin,
         toggleModule,
