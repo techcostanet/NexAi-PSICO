@@ -46,7 +46,7 @@ export const INITIAL_PACIENTES: Paciente[] = [
   {
     id: 'pac_5',
     nomeCompleto: 'Sophia Martins Ribeiro',
-    fotoUrl: 'https://images.unsplash.com/photo-1517841905240-472988babdf9?w=300&auto=format&fit=crop&q=80',
+    fotoUrl: '/avatars/kf_1.jpg',
     cpf: '512.304.992-80',
     dataNascimento: '2018-05-14',
     genero: 'F',
@@ -96,7 +96,7 @@ export const INITIAL_PACIENTES: Paciente[] = [
   {
     id: 'pac_6',
     nomeCompleto: 'Pedro Henrique Silveira',
-    fotoUrl: 'https://images.unsplash.com/photo-1543332164-6e82f355badc?w=300&auto=format&fit=crop&q=80',
+    fotoUrl: '/avatars/km_1.jpg',
     cpf: '614.902.118-05',
     dataNascimento: '2019-02-10',
     genero: 'M',
@@ -146,7 +146,7 @@ export const INITIAL_PACIENTES: Paciente[] = [
   {
     id: 'pac_7',
     nomeCompleto: 'Beatriz Lima Carvalho',
-    fotoUrl: 'https://images.unsplash.com/photo-1508214751196-bcfd4ca60f91?w=300&auto=format&fit=crop&q=80',
+    fotoUrl: '/avatars/kf_2.jpg',
     cpf: '723.118.459-20',
     dataNascimento: '2020-07-22',
     genero: 'F',
@@ -186,7 +186,7 @@ export const INITIAL_PACIENTES: Paciente[] = [
   {
     id: 'pac_8',
     nomeCompleto: 'Theo Albuquerque Santos',
-    fotoUrl: 'https://images.unsplash.com/photo-1485546246426-74dc88dec4d9?w=300&auto=format&fit=crop&q=80',
+    fotoUrl: '/avatars/km_2.jpg',
     cpf: '834.551.209-66',
     dataNascimento: '2017-11-05',
     genero: 'M',
@@ -227,7 +227,7 @@ export const INITIAL_PACIENTES: Paciente[] = [
   {
     id: 'pac_9',
     nomeCompleto: 'Alice Mendes Vasconcelos',
-    fotoUrl: 'https://images.unsplash.com/photo-1595454223600-91fbdd7ce73c?w=300&auto=format&fit=crop&q=80',
+    fotoUrl: '/avatars/kf_3.jpg',
     cpf: '945.662.310-77',
     dataNascimento: '2016-03-30',
     genero: 'F',
@@ -352,7 +352,7 @@ export const INITIAL_PACIENTES: Paciente[] = [
   {
     id: 'pac_11',
     nomeCompleto: 'Enzo Fagundes Morais',
-    fotoUrl: 'https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?w=300&auto=format&fit=crop&q=80',
+    fotoUrl: 'https://images.unsplash.com/photo-1488161628813-04466f872be2?w=300&auto=format&fit=crop&q=80',
     cpf: '567.882.901-23',
     dataNascimento: '2011-04-03',
     genero: 'M',
@@ -430,7 +430,7 @@ export const INITIAL_PACIENTES: Paciente[] = [
   {
     id: 'pac_13',
     nomeCompleto: 'Lucas Nogueira Antunes',
-    fotoUrl: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=300&auto=format&fit=crop&q=80',
+    fotoUrl: 'https://images.unsplash.com/photo-1544723795-3fb6469f5b39?w=300&auto=format&fit=crop&q=80',
     cpf: '789.004.123-45',
     dataNascimento: '2010-06-25',
     genero: 'M',
@@ -582,7 +582,7 @@ export const INITIAL_PACIENTES: Paciente[] = [
   {
     id: 'pac_3',
     nomeCompleto: 'Maria de Lourdes Santos',
-    fotoUrl: 'https://images.unsplash.com/photo-1581579438747-1dc8d17bbce4?w=300&auto=format&fit=crop&q=80',
+    fotoUrl: '/avatars/senior_f_1.jpg',
     cpf: '019.283.746-88',
     dataNascimento: '1959-11-03',
     genero: 'F',
@@ -652,7 +652,7 @@ export const INITIAL_PACIENTES: Paciente[] = [
   {
   "id": "psi_pac_1",
   "nomeCompleto": "Laura Bitencourt Farias",
-  "fotoUrl": "https://images.unsplash.com/photo-1503919545889-aef636e10ad4?w=300&auto=format&fit=crop&q=80",
+  "fotoUrl": "/avatars/kf_4.jpg",
   "cpf": "311.833.379-10",
   "dataNascimento": "2018-08-11",
   "genero": "F",
@@ -695,7 +695,7 @@ export const INITIAL_PACIENTES: Paciente[] = [
   {
   "id": "psi_pac_2",
   "nomeCompleto": "Matheus Vieira Prado",
-  "fotoUrl": "https://images.unsplash.com/photo-1519238263530-99bdd11df2ea?w=300&auto=format&fit=crop&q=80",
+  "fotoUrl": "/avatars/km_3.jpg",
   "cpf": "324.872.470-17",
   "dataNascimento": "2017-04-22",
   "genero": "M",
@@ -738,7 +738,7 @@ export const INITIAL_PACIENTES: Paciente[] = [
   {
   "id": "psi_pac_3",
   "nomeCompleto": "Valentina Campos Moura",
-  "fotoUrl": "https://images.unsplash.com/photo-1519457431-44ccd64a579b?w=300&auto=format&fit=crop&q=80",
+  "fotoUrl": "/avatars/kf_5.jpg",
   "cpf": "337.911.561-24",
   "dataNascimento": "2019-10-05",
   "genero": "F",
@@ -781,7 +781,7 @@ export const INITIAL_PACIENTES: Paciente[] = [
   {
   "id": "psi_pac_4",
   "nomeCompleto": "Davi Lucca Rezende",
-  "fotoUrl": "https://images.unsplash.com/photo-1540479859555-17af45c78602?w=300&auto=format&fit=crop&q=80",
+  "fotoUrl": "/avatars/km_4.jpg",
   "cpf": "350.950.652-31",
   "dataNascimento": "2016-12-19",
   "genero": "M",
@@ -824,7 +824,7 @@ export const INITIAL_PACIENTES: Paciente[] = [
   {
   "id": "psi_pac_5",
   "nomeCompleto": "Cecília Andrade Lemos",
-  "fotoUrl": "https://images.unsplash.com/photo-1476703993599-0035a21b17a9?w=300&auto=format&fit=crop&q=80",
+  "fotoUrl": "/avatars/kf_6.jpg",
   "cpf": "363.989.743-38",
   "dataNascimento": "2020-01-28",
   "genero": "F",
@@ -909,7 +909,7 @@ export const INITIAL_PACIENTES: Paciente[] = [
   {
   "id": "psi_pac_7",
   "nomeCompleto": "Cauã Henrique Barreto",
-  "fotoUrl": "https://images.unsplash.com/photo-1488161628813-04466f872be2?w=300&auto=format&fit=crop&q=80",
+  "fotoUrl": "https://images.unsplash.com/photo-1492562080023-ab3db95bfbce?w=300&auto=format&fit=crop&q=80",
   "cpf": "389.268.925-52",
   "dataNascimento": "2010-11-08",
   "genero": "M",
@@ -951,7 +951,7 @@ export const INITIAL_PACIENTES: Paciente[] = [
   {
   "id": "psi_pac_8",
   "nomeCompleto": "Yasmin Queiroz Sampaio",
-  "fotoUrl": "https://images.unsplash.com/photo-1517841905240-472988babdf9?w=300&auto=format&fit=crop&q=80",
+  "fotoUrl": "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=300&auto=format&fit=crop&q=80",
   "cpf": "402.307.317-59",
   "dataNascimento": "2011-07-03",
   "genero": "F",
@@ -993,7 +993,7 @@ export const INITIAL_PACIENTES: Paciente[] = [
   {
   "id": "psi_pac_9",
   "nomeCompleto": "Felipe Augusto Macedo",
-  "fotoUrl": "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=300&auto=format&fit=crop&q=80",
+  "fotoUrl": "https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=300&auto=format&fit=crop&q=80",
   "cpf": "415.346.408-66",
   "dataNascimento": "2008-09-25",
   "genero": "M",
@@ -1035,7 +1035,7 @@ export const INITIAL_PACIENTES: Paciente[] = [
   {
   "id": "psi_pac_10",
   "nomeCompleto": "Lorena Duarte Xavier",
-  "fotoUrl": "https://images.unsplash.com/photo-1504257432389-52343af06ae3?w=300&auto=format&fit=crop&q=80",
+  "fotoUrl": "https://images.unsplash.com/photo-1531746020798-e6953c6e8e04?w=300&auto=format&fit=crop&q=80",
   "cpf": "428.385.499-73",
   "dataNascimento": "2012-03-14",
   "genero": "F",
@@ -1213,7 +1213,7 @@ export const INITIAL_PACIENTES: Paciente[] = [
   {
   "id": "psi_pac_15",
   "nomeCompleto": "Priscila Moreira Azevedo",
-  "fotoUrl": "https://images.unsplash.com/photo-1544723795-3fb6469f5b39?w=300&auto=format&fit=crop&q=80",
+  "fotoUrl": "https://images.unsplash.com/photo-1546961329-78bef0414d7c?w=300&auto=format&fit=crop&q=80",
   "cpf": "493.580.954-19",
   "dataNascimento": "1991-12-04",
   "genero": "F",
@@ -1250,7 +1250,7 @@ export const INITIAL_PACIENTES: Paciente[] = [
   {
   "id": "ter_pac_1",
   "nomeCompleto": "Heitor Gonçalves Braga",
-  "fotoUrl": "https://images.unsplash.com/photo-1516627145497-ae6968895b74?w=300&auto=format&fit=crop&q=80",
+  "fotoUrl": "/avatars/km_5.jpg",
   "cpf": "637.213.564-10",
   "dataNascimento": "2018-03-15",
   "genero": "M",
@@ -1293,7 +1293,7 @@ export const INITIAL_PACIENTES: Paciente[] = [
   {
   "id": "ter_pac_2",
   "nomeCompleto": "Lívia Cardoso Figueiredo",
-  "fotoUrl": "https://images.unsplash.com/photo-1503454537195-1dcabb73ffb9?w=300&auto=format&fit=crop&q=80",
+  "fotoUrl": "https://images.unsplash.com/photo-1519457431-44ccd64a579b?w=300&auto=format&fit=crop&q=80",
   "cpf": "650.252.655-17",
   "dataNascimento": "2019-06-21",
   "genero": "F",
@@ -1336,7 +1336,7 @@ export const INITIAL_PACIENTES: Paciente[] = [
   {
   "id": "ter_pac_3",
   "nomeCompleto": "Samuel Teixeira Dantas",
-  "fotoUrl": "https://images.unsplash.com/photo-1514090458221-65bb69cf63e6?w=300&auto=format&fit=crop&q=80",
+  "fotoUrl": "https://images.unsplash.com/photo-1485546246426-74dc88dec4d9?w=300&auto=format&fit=crop&q=80",
   "cpf": "663.291.746-24",
   "dataNascimento": "2017-09-10",
   "genero": "M",
@@ -1379,7 +1379,7 @@ export const INITIAL_PACIENTES: Paciente[] = [
   {
   "id": "ter_pac_4",
   "nomeCompleto": "Clara Nunes Bezerra",
-  "fotoUrl": "https://images.unsplash.com/photo-1491013516836-7db643ee1258?w=300&auto=format&fit=crop&q=80",
+  "fotoUrl": "https://images.unsplash.com/photo-1503454537195-1dcabb73ffb9?w=300&auto=format&fit=crop&q=80",
   "cpf": "676.330.837-31",
   "dataNascimento": "2020-02-18",
   "genero": "F",
@@ -1422,7 +1422,7 @@ export const INITIAL_PACIENTES: Paciente[] = [
   {
   "id": "ter_pac_5",
   "nomeCompleto": "Benício Araújo Monteiro",
-  "fotoUrl": "https://images.unsplash.com/photo-1519340241574-2cec6aef0c01?w=300&auto=format&fit=crop&q=80",
+  "fotoUrl": "https://images.unsplash.com/photo-1519238263530-99bdd11df2ea?w=300&auto=format&fit=crop&q=80",
   "cpf": "689.369.928-38",
   "dataNascimento": "2016-11-29",
   "genero": "M",
@@ -1465,7 +1465,7 @@ export const INITIAL_PACIENTES: Paciente[] = [
   {
   "id": "ter_pac_6",
   "nomeCompleto": "Tiago Barros Medeiros",
-  "fotoUrl": "https://images.unsplash.com/photo-1521572267360-ee0c2909d518?w=300&auto=format&fit=crop&q=80",
+  "fotoUrl": "https://randomuser.me/api/portraits/men/89.jpg",
   "cpf": "702.408.320-45",
   "dataNascimento": "2009-08-04",
   "genero": "M",
@@ -1507,7 +1507,7 @@ export const INITIAL_PACIENTES: Paciente[] = [
   {
   "id": "ter_pac_7",
   "nomeCompleto": "Letícia Correia Magalhães",
-  "fotoUrl": "https://images.unsplash.com/photo-1531746020798-e6953c6e8e04?w=300&auto=format&fit=crop&q=80",
+  "fotoUrl": "https://images.unsplash.com/photo-1524250502761-1ac6f2e30d43?w=300&auto=format&fit=crop&q=80",
   "cpf": "715.447.411-52",
   "dataNascimento": "2010-01-19",
   "genero": "F",
@@ -1549,7 +1549,7 @@ export const INITIAL_PACIENTES: Paciente[] = [
   {
   "id": "ter_pac_8",
   "nomeCompleto": "Bruno Santana Pacheco",
-  "fotoUrl": "https://images.unsplash.com/photo-1524250502761-1ac6f2e30d43?w=300&auto=format&fit=crop&q=80",
+  "fotoUrl": "https://randomuser.me/api/portraits/men/44.jpg",
   "cpf": "728.486.502-59",
   "dataNascimento": "2011-05-26",
   "genero": "M",
@@ -1591,7 +1591,7 @@ export const INITIAL_PACIENTES: Paciente[] = [
   {
   "id": "ter_pac_9",
   "nomeCompleto": "Giovanna Freitas Lopes",
-  "fotoUrl": "https://images.unsplash.com/photo-1492562080023-ab3db95bfbce?w=300&auto=format&fit=crop&q=80",
+  "fotoUrl": "https://randomuser.me/api/portraits/women/72.jpg",
   "cpf": "741.525.593-66",
   "dataNascimento": "2008-12-13",
   "genero": "F",
@@ -1633,7 +1633,7 @@ export const INITIAL_PACIENTES: Paciente[] = [
   {
   "id": "ter_pac_10",
   "nomeCompleto": "Nicolas Ferreira Rangel",
-  "fotoUrl": "https://images.unsplash.com/photo-1519085360753-af0119f7cbe7?w=300&auto=format&fit=crop&q=80",
+  "fotoUrl": "https://randomuser.me/api/portraits/men/47.jpg",
   "cpf": "754.564.684-73",
   "dataNascimento": "2012-07-07",
   "genero": "M",
@@ -1675,7 +1675,7 @@ export const INITIAL_PACIENTES: Paciente[] = [
   {
   "id": "ter_pac_11",
   "nomeCompleto": "Thiago Ribeiro Valadares",
-  "fotoUrl": "https://images.unsplash.com/photo-1551836022-d5d88e9218df?w=300&auto=format&fit=crop&q=80",
+  "fotoUrl": "https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?w=300&auto=format&fit=crop&q=80",
   "cpf": "767.603.775-80",
   "dataNascimento": "1990-04-02",
   "genero": "M",
@@ -1709,7 +1709,7 @@ export const INITIAL_PACIENTES: Paciente[] = [
   {
   "id": "ter_pac_12",
   "nomeCompleto": "Aline Castro Albuquerque",
-  "fotoUrl": "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=300&auto=format&fit=crop&q=80",
+  "fotoUrl": "https://images.unsplash.com/photo-1508214751196-bcfd4ca60f91?w=300&auto=format&fit=crop&q=80",
   "cpf": "780.642.866-87",
   "dataNascimento": "1987-09-23",
   "genero": "F",
@@ -1743,7 +1743,7 @@ export const INITIAL_PACIENTES: Paciente[] = [
   {
   "id": "ter_pac_13",
   "nomeCompleto": "Danilo Mesquita Amaral",
-  "fotoUrl": "https://images.unsplash.com/photo-1546961329-78bef0414d7c?w=300&auto=format&fit=crop&q=80",
+  "fotoUrl": "https://images.unsplash.com/photo-1504257432389-52343af06ae3?w=300&auto=format&fit=crop&q=80",
   "cpf": "793.681.957-94",
   "dataNascimento": "1995-11-16",
   "genero": "M",
@@ -1777,7 +1777,7 @@ export const INITIAL_PACIENTES: Paciente[] = [
   {
   "id": "ter_pac_14",
   "nomeCompleto": "Tatiana Gomes Carneiro",
-  "fotoUrl": "https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=300&auto=format&fit=crop&q=80",
+  "fotoUrl": "https://randomuser.me/api/portraits/women/93.jpg",
   "cpf": "806.720.349-12",
   "dataNascimento": "1983-01-29",
   "genero": "F",
@@ -1811,7 +1811,7 @@ export const INITIAL_PACIENTES: Paciente[] = [
   {
   "id": "ter_pac_15",
   "nomeCompleto": "Eduardo Lima Paiva",
-  "fotoUrl": "https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=300&auto=format&fit=crop&q=80",
+  "fotoUrl": "https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=300&auto=format&fit=crop&q=80",
   "cpf": "819.759.440-19",
   "dataNascimento": "1993-08-14",
   "genero": "M",

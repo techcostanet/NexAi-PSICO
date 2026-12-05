@@ -23,6 +23,10 @@ interface DatabaseContextType {
   agendamentos: Agendamento[];
   transacoes: TransacaoFinanceira[];
   registrosEmocoes: RegistroEmocao[];
+  allPacientes: Paciente[];
+  allProntuarios: ProntuarioRegistro[];
+  allAgendamentos: Agendamento[];
+  allTransacoes: TransacaoFinanceira[];
   
   // Métodos de Pacientes
   adicionarPaciente: (paciente: Omit<Paciente, 'id' | 'criadoEm' | 'atualizadoEm' | 'totalDocumentosScaneados'>) => Paciente;
@@ -57,7 +61,7 @@ interface DatabaseContextType {
 const DatabaseContext = createContext<DatabaseContextType | undefined>(undefined);
 
 export const NEXAI_DATA_VERSION_KEY = 'nexai_data_version_tag';
-export const NEXAI_CURRENT_DATA_VERSION = 'v1.0.17_3_especialidades_45_pacientes';
+export const NEXAI_CURRENT_DATA_VERSION = 'v1.0.19_fotos_corrigidas_admin_saas';
 
 function carregarColecao<T>(key: string, initialData: T[], minItemsExpected = 0): T[] {
   try {
@@ -401,6 +405,10 @@ export const DatabaseProvider: React.FC<{ children: React.ReactNode }> = ({ chil
         agendamentos,
         transacoes,
         registrosEmocoes,
+        allPacientes,
+        allProntuarios,
+        allAgendamentos,
+        allTransacoes,
         adicionarPaciente,
         atualizarPaciente,
         obterPacientePorId,
