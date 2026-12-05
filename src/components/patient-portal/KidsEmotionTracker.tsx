@@ -1,6 +1,7 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { NivelHumor, RegistroEmocao } from '../../types';
-import { Sparkles, Heart, Star, CheckCircle2, Smile, Sparkle, ShieldCheck, Palette } from 'lucide-react';
+import { Sparkles, Heart, Star, Palette, Users, Smile } from 'lucide-react';
+import { TEMAS_KIDS, resolveTheme } from './diaryThemes';
 
 interface KidsEmotionTrackerProps {
   pacienteNome: string;
@@ -14,7 +15,6 @@ interface EmotionOption {
   nivel: NivelHumor;
   nome: string;
   emoji: string;
-  bichinho: string;
   corBg: string;
   corBorda: string;
   descricao: string;
@@ -25,7 +25,6 @@ const KIDS_EMOTIONS: EmotionOption[] = [
     nivel: 5,
     nome: 'Super Feliz',
     emoji: '⭐',
-    bichinho: '🦁 Leãozinho Radiante',
     corBg: 'from-amber-400 to-yellow-300',
     corBorda: 'border-amber-400',
     descricao: 'Muito animado e alegre hoje!',
@@ -34,7 +33,6 @@ const KIDS_EMOTIONS: EmotionOption[] = [
     nivel: 4,
     nome: 'Contente',
     emoji: '😊',
-    bichinho: '🐸 Sapinho Tranquilo',
     corBg: 'from-emerald-400 to-teal-300',
     corBorda: 'border-emerald-400',
     descricao: 'Dia calmo, em paz e relaxado.',
@@ -43,7 +41,6 @@ const KIDS_EMOTIONS: EmotionOption[] = [
     nivel: 3,
     nome: 'Neutro',
     emoji: '😐',
-    bichinho: '🐢 Tartaruguinha Serena',
     corBg: 'from-blue-300 to-cyan-300',
     corBorda: 'border-blue-400',
     descricao: 'Nem triste, nem alegre. Normal.',
@@ -52,7 +49,6 @@ const KIDS_EMOTIONS: EmotionOption[] = [
     nivel: 2,
     nome: 'Chateado',
     emoji: '🌧️',
-    bichinho: '🐻 Ursinho Tristonho',
     corBg: 'from-indigo-400 to-blue-400',
     corBorda: 'border-indigo-400',
     descricao: 'Vontade de ficar no meu cantinho.',
@@ -61,46 +57,60 @@ const KIDS_EMOTIONS: EmotionOption[] = [
     nivel: 1,
     nome: 'Zangado',
     emoji: '🌋',
-    bichinho: '🐲 Dragãozinho Bravo',
     corBg: 'from-rose-500 to-red-500',
-    corBorda: 'border-rose-600',
+    corBorda: 'border-rose-500',
     descricao: 'Muita raiva ou irritação.',
   },
 ];
 
 const MASCOTES = [
-  { id: 'leao', nome: 'Leo o Leão', emoji: '🦁', frase: 'Você é muito corajoso hoje!' },
-  { id: 'sapo', nome: 'Pepe o Sapo', emoji: '🐸', frase: 'Pule de alegria ou respire fundo!' },
-  { id: 'urso', nome: 'Tobi o Urso', emoji: '🐻', frase: 'Um abraço bem fofinho para você!' },
-  { id: 'dragao', nome: 'Pipoca o Dragão', emoji: '🐲', frase: 'Juntos superamos qualquer desafio!' },
-  { id: 'estrela', nome: 'Luna a Estrela', emoji: '⭐', frase: 'Você tem um brilho especial!' },
+  { id: 'leao', nome: 'Leo', emoji: '🦁', frase: 'Você é muito corajoso hoje!' },
+  { id: 'sapo', nome: 'Pepe', emoji: '🐸', frase: 'Respire fundo e pule de alegria!' },
+  { id: 'urso', nome: 'Tobi', emoji: '🐻', frase: 'Um abraço bem fofinho para você!' },
+  { id: 'dragao', nome: 'Pipoca', emoji: '🐲', frase: 'Juntos superamos qualquer desafio!' },
+  { id: 'estrela', nome: 'Luna', emoji: '⭐', frase: 'Você tem um brilho especial!' },
 ];
 
-const TEMAS_KIDS = [
-  { id: 'safari', nome: 'Safári Aventura', bgClass: 'bg-gradient-to-b from-amber-50 to-orange-50 border-amber-200' },
-  { id: 'floresta', nome: 'Bosque Mágico', bgClass: 'bg-gradient-to-b from-emerald-50 to-teal-50 border-emerald-200' },
-  { id: 'galaxia', nome: 'Galáxia Estelar', bgClass: 'bg-gradient-to-b from-indigo-50 to-purple-50 border-indigo-200' },
-  { id: 'reino', nome: 'Reino Encantado', bgClass: 'bg-gradient-to-b from-pink-50 to-rose-50 border-pink-200' },
+const SENSACOES_CORPO_KIDS = [
+  '🦋 Borboletas na barriga',
+  '💓 Coração rápido',
+  '💤 Preguicinha',
+  '🤕 Dor de cabeça',
+  '🧸 Corpo leve',
+  '⚡ Muita energia',
 ];
 
 const ATIVIDADES_LUDICAS = [
-  '🎨 Desenhei ou pintei',
-  '🎮 Joguei no videogame',
-  '⚽ Brinquei com amigos',
-  '📚 Lição da escola',
-  '🌳 Passeio no parque',
+  '🎨 Desenhei',
+  '🎮 Joguei',
+  '⚽ Amigos',
+  '📚 Escola',
+  '🌳 Parque',
   '📺 Desenho na TV',
-  '🧩 Montei quebra-cabeça',
-  '🐾 Brinquei com meu pet',
+  '🧩 Quebra-cabeça',
+  '🐾 Meu pet',
+  '🎵 Música',
+  '📖 Histórias',
 ];
 
 const CONQUISTAS_KIDS = [
   '⭐ Fui corajoso',
-  '⭐ Comi tudinho no almoço',
-  '⭐ Arrumei meus brinquedos',
-  '⭐ Não tive medo de dormir',
-  '⭐ Ajudei meus pais',
-  '⭐ Fiz um amigo novo',
+  '🌬️ Respirei fundo',
+  '🥗 Comi tudinho',
+  '🧸 Arrumei brinquedos',
+  '🛏️ Dormi na minha cama',
+  '🤝 Ajudei em casa',
+  '😄 Fiz amigo novo',
+  '✏️ Terminei a lição',
+];
+
+const COMPANHIAS_KIDS = [
+  '👩 Mamãe',
+  '👨 Papai',
+  '👵 Avós',
+  '🏫 Professora',
+  '👫 Amigos',
+  '🐶 Meu Pet',
 ];
 
 export const KidsEmotionTracker: React.FC<KidsEmotionTrackerProps> = ({
@@ -111,19 +121,30 @@ export const KidsEmotionTracker: React.FC<KidsEmotionTrackerProps> = ({
   onAtualizarPreferencia,
 }) => {
   const [selectedHumor, setSelectedHumor] = useState<NivelHumor | null>(null);
+  const [selectedSensacoes, setSelectedSensacoes] = useState<string[]>([]);
   const [selectedAtividades, setSelectedAtividades] = useState<string[]>([]);
   const [selectedConquistas, setSelectedConquistas] = useState<string[]>([]);
+  const [selectedCompanhias, setSelectedCompanhias] = useState<string[]>([]);
   const [qualidadeSono, setQualidadeSono] = useState<'bom' | 'regular' | 'pessimo'>('bom');
   const [recadinho, setRecadinho] = useState('');
   const [isSubmitted, setIsSubmitted] = useState(false);
 
-  // Estados de Personalização
-  const [temaAtivo, setTemaAtivo] = useState(temaPadrao);
+  const [temaAtivo, setTemaAtivo] = useState(resolveTheme('kids', temaPadrao).id);
   const [mascoteAtivo, setMascoteAtivo] = useState(mascotePadrao);
   const [mostrarPersonalizacao, setMostrarPersonalizacao] = useState(false);
 
+  useEffect(() => {
+    setTemaAtivo(resolveTheme('kids', temaPadrao).id);
+  }, [temaPadrao]);
+
+  useEffect(() => {
+    if (mascotePadrao) {
+      setMascoteAtivo(mascotePadrao);
+    }
+  }, [mascotePadrao]);
+
   const mascoteAtual = MASCOTES.find((m) => m.id === mascoteAtivo) || MASCOTES[0];
-  const temaAtual = TEMAS_KIDS.find((t) => t.id === temaAtivo) || TEMAS_KIDS[0];
+  const temaAtual = resolveTheme('kids', temaAtivo);
 
   const handleTrocarTema = (novoTema: string) => {
     setTemaAtivo(novoTema);
@@ -139,16 +160,11 @@ export const KidsEmotionTracker: React.FC<KidsEmotionTrackerProps> = ({
     }
   };
 
-  const toggleAtividade = (atv: string) => {
-    setSelectedAtividades((prev) =>
-      prev.includes(atv) ? prev.filter((a) => a !== atv) : [...prev, atv]
-    );
-  };
-
-  const toggleConquista = (cq: string) => {
-    setSelectedConquistas((prev) =>
-      prev.includes(cq) ? prev.filter((c) => c !== cq) : [...prev, cq]
-    );
+  const toggleLista = (
+    setter: React.Dispatch<React.SetStateAction<string[]>>,
+    item: string
+  ) => {
+    setter((prev) => (prev.includes(item) ? prev.filter((x) => x !== item) : [...prev, item]));
   };
 
   const handleSubmit = (e: React.FormEvent) => {
@@ -167,6 +183,8 @@ export const KidsEmotionTracker: React.FC<KidsEmotionTrackerProps> = ({
       anotacaoLivre: recadinho.trim() || undefined,
       modoUsado: 'kids',
       atividadesLudicas: selectedAtividades,
+      sensacoesFisicas: selectedSensacoes,
+      companhia: selectedCompanhias,
       mascoteEscolhido: mascoteAtivo,
       temaVisual: temaAtivo,
     });
@@ -176,13 +194,13 @@ export const KidsEmotionTracker: React.FC<KidsEmotionTrackerProps> = ({
 
   if (isSubmitted) {
     return (
-      <div className="bg-gradient-to-b from-amber-100 to-yellow-50 border-2 border-amber-300 rounded-3xl p-8 text-center space-y-4 shadow-xl">
+      <div className={`border-2 rounded-3xl p-6 sm:p-8 text-center space-y-4 shadow-xl transition-all ${temaAtual.cardClass}`}>
         <div className="text-6xl animate-bounce">🎉</div>
         <div className="text-5xl">{mascoteAtual.emoji}</div>
-        <h2 className="text-2xl font-black text-amber-950 tracking-tight">
+        <h2 className="text-2xl font-black tracking-tight">
           Registro Incrível, {pacienteNome.split(' ')[0]}!
         </h2>
-        <p className="text-sm font-semibold text-amber-900 max-w-sm mx-auto">
+        <p className="text-sm font-semibold opacity-85 max-w-sm mx-auto">
           {mascoteAtual.nome} guardou tudinho em segredo para mostrar ao seu terapeuta!
         </p>
         <button
@@ -190,11 +208,13 @@ export const KidsEmotionTracker: React.FC<KidsEmotionTrackerProps> = ({
           onClick={() => {
             setIsSubmitted(false);
             setSelectedHumor(null);
+            setSelectedSensacoes([]);
             setSelectedAtividades([]);
             setSelectedConquistas([]);
+            setSelectedCompanhias([]);
             setRecadinho('');
           }}
-          className="mt-4 px-6 py-2.5 rounded-full bg-amber-500 hover:bg-amber-600 text-white font-black text-sm shadow-md"
+          className={`mt-4 px-6 py-3 rounded-full font-black text-sm shadow-md transition-all ${temaAtual.saveButton}`}
         >
           Registrar Novamente
         </button>
@@ -203,19 +223,19 @@ export const KidsEmotionTracker: React.FC<KidsEmotionTrackerProps> = ({
   }
 
   return (
-    <div className={`p-4 sm:p-6 rounded-3xl border ${temaAtual.bgClass} shadow-md space-y-5 transition-all`}>
+    <div className={`p-4 sm:p-6 rounded-3xl border-2 shadow-xl space-y-5 transition-all duration-300 ${temaAtual.cardClass}`}>
       
-      {/* Topo com Mascote e Personalização */}
-      <div className="flex items-center justify-between">
-        <div className="flex items-center gap-3">
-          <div className="text-4xl p-2 rounded-2xl bg-white/80 shadow-sm border border-amber-200">
+      {/* Topo com Mascote e Botão Personalizar */}
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="flex items-center gap-3 min-w-0">
+          <div className={`text-3xl sm:text-4xl p-2 rounded-2xl shadow-sm border shrink-0 ${temaAtual.panelClass}`}>
             {mascoteAtual.emoji}
           </div>
-          <div>
-            <h2 className="text-lg font-black text-slate-900">
+          <div className="min-w-0">
+            <h2 className="text-base sm:text-lg font-black text-slate-900 truncate">
               Oi, {pacienteNome.split(' ')[0]}!
             </h2>
-            <p className="text-xs font-semibold text-slate-600">
+            <p className="text-xs font-semibold text-slate-700 leading-snug">
               {mascoteAtual.frase}
             </p>
           </div>
@@ -224,35 +244,37 @@ export const KidsEmotionTracker: React.FC<KidsEmotionTrackerProps> = ({
         <button
           type="button"
           onClick={() => setMostrarPersonalizacao(!mostrarPersonalizacao)}
-          className="px-3 py-1.5 rounded-xl bg-white/90 hover:bg-white text-xs font-bold text-slate-700 shadow-sm border border-slate-200 flex items-center gap-1.5 transition-all"
+          className={`min-h-[40px] px-3.5 py-2 rounded-xl text-xs font-bold shadow-sm border flex items-center gap-1.5 transition-all shrink-0 ${
+            mostrarPersonalizacao ? temaAtual.chipActive : temaAtual.chipIdle
+          }`}
         >
-          <Palette className="w-3.5 h-3.5 text-amber-600" />
-          <span>Meu Estilo</span>
+          <Palette className="w-4 h-4" />
+          <span>Personalizar</span>
         </button>
       </div>
 
       {/* Painel Expansível de Personalização Kids */}
       {mostrarPersonalizacao && (
-        <div className="p-4 bg-white/90 rounded-2xl border border-amber-300 shadow-sm space-y-3">
+        <div className={`p-4 rounded-2xl border shadow-sm space-y-4 transition-all ${temaAtual.panelClass}`}>
           <div>
-            <label className="text-xs font-extrabold text-slate-800 block mb-1.5">
+            <label className="text-xs font-extrabold text-slate-800 block mb-2">
               Escolha seu Mascote Amigo:
             </label>
-            <div className="grid grid-cols-5 gap-2">
+            <div className="grid grid-cols-3 sm:grid-cols-5 gap-2">
               {MASCOTES.map((m) => (
                 <button
                   key={m.id}
                   type="button"
                   onClick={() => handleTrocarMascote(m.id)}
-                  className={`p-2 rounded-xl border flex flex-col items-center gap-1 transition-all ${
+                  className={`min-h-[58px] p-2 rounded-xl border flex flex-col items-center justify-center gap-1 transition-all ${
                     mascoteAtivo === m.id
-                      ? 'border-amber-500 bg-amber-100 shadow-sm ring-2 ring-amber-400'
-                      : 'border-slate-200 bg-white hover:bg-slate-50'
+                      ? `${temaAtual.chipActive} ring-2 ${temaAtual.ringColor}`
+                      : temaAtual.chipIdle
                   }`}
                 >
                   <span className="text-2xl">{m.emoji}</span>
-                  <span className="text-[10px] font-bold text-slate-700 truncate w-full text-center">
-                    {m.nome.split(' ')[0]}
+                  <span className="text-[11px] font-bold truncate w-full text-center">
+                    {m.nome}
                   </span>
                 </button>
               ))}
@@ -260,7 +282,7 @@ export const KidsEmotionTracker: React.FC<KidsEmotionTrackerProps> = ({
           </div>
 
           <div>
-            <label className="text-xs font-extrabold text-slate-800 block mb-1.5">
+            <label className="text-xs font-extrabold text-slate-800 block mb-2">
               Escolha o Tema do seu Diário:
             </label>
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
@@ -269,13 +291,23 @@ export const KidsEmotionTracker: React.FC<KidsEmotionTrackerProps> = ({
                   key={t.id}
                   type="button"
                   onClick={() => handleTrocarTema(t.id)}
-                  className={`p-2 rounded-xl text-xs font-bold border transition-all text-center ${
+                  className={`min-h-[44px] p-2.5 rounded-xl text-xs font-bold border transition-all flex items-center justify-center gap-2 ${
                     temaAtivo === t.id
-                      ? 'border-amber-500 bg-amber-500 text-white shadow-sm'
+                      ? `${t.chipActive} ring-2 ${t.ringColor}`
                       : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50'
                   }`}
                 >
-                  {t.nome}
+                  <span className="flex items-center -space-x-1 shrink-0">
+                    <span
+                      className="w-3.5 h-3.5 rounded-full border border-white shadow-xs"
+                      style={{ backgroundColor: t.swatches[0] }}
+                    />
+                    <span
+                      className="w-3.5 h-3.5 rounded-full border border-slate-200 shadow-xs"
+                      style={{ backgroundColor: t.swatches[1] }}
+                    />
+                  </span>
+                  <span>{t.nome}</span>
                 </button>
               ))}
             </div>
@@ -285,11 +317,11 @@ export const KidsEmotionTracker: React.FC<KidsEmotionTrackerProps> = ({
 
       <form onSubmit={handleSubmit} className="space-y-5">
         
-        {/* Pergunta 1: Emoção com Bichinhos */}
+        {/* 1. Como você está se sentindo? */}
         <div className="space-y-2">
           <label className="text-xs font-black uppercase tracking-wider text-slate-800 flex items-center gap-1.5">
             <Heart className="w-4 h-4 text-rose-500" />
-            1. Como você está se sentindo agora?
+            <span>1. Como você está se sentindo agora?</span>
           </label>
           <div className="grid grid-cols-1 sm:grid-cols-5 gap-2">
             {KIDS_EMOTIONS.map((opcao) => (
@@ -297,38 +329,58 @@ export const KidsEmotionTracker: React.FC<KidsEmotionTrackerProps> = ({
                 key={opcao.nivel}
                 type="button"
                 onClick={() => setSelectedHumor(opcao.nivel)}
-                className={`p-3 rounded-2xl border text-center transition-all flex sm:flex-col items-center justify-between sm:justify-center gap-2 ${
+                className={`min-h-[56px] p-3 rounded-2xl border text-center transition-all flex sm:flex-col items-center justify-between sm:justify-center gap-2 ${
                   selectedHumor === opcao.nivel
-                    ? `bg-gradient-to-tr ${opcao.corBg} ${opcao.corBorda} shadow-md scale-105 ring-2 ring-amber-400 font-black text-slate-950`
-                    : 'bg-white/80 border-slate-200 hover:bg-white text-slate-700'
+                    ? `bg-gradient-to-tr ${opcao.corBg} ${opcao.corBorda} shadow-md sm:scale-105 ring-2 ${temaAtual.ringColor} font-black text-slate-950`
+                    : temaAtual.chipIdle
                 }`}
               >
-                <span className="text-3xl">{opcao.emoji}</span>
-                <div className="text-left sm:text-center">
+                <span className="text-3xl shrink-0">{opcao.emoji}</span>
+                <div className="text-left sm:text-center flex-1 sm:flex-initial">
                   <p className="text-xs font-bold leading-tight">{opcao.nome}</p>
-                  <p className="text-[10px] text-slate-600 font-medium sm:hidden">{opcao.descricao}</p>
+                  <p className="text-[11px] opacity-80 font-medium sm:hidden">{opcao.descricao}</p>
                 </div>
               </button>
             ))}
           </div>
         </div>
 
-        {/* Pergunta 2: O que você fez de legal hoje? */}
+        {/* 2. Sensações no corpo (1 toque) */}
         <div className="space-y-2">
           <label className="text-xs font-black uppercase tracking-wider text-slate-800 flex items-center gap-1.5">
-            <Sparkles className="w-4 h-4 text-amber-500" />
-            2. O que você fez hoje? (Selecione o que rolou)
+            <Smile className={`w-4 h-4 ${temaAtual.accentText}`} />
+            <span>2. O que você sentiu no corpo?</span>
           </label>
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+          <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
+            {SENSACOES_CORPO_KIDS.map((item) => (
+              <button
+                key={item}
+                type="button"
+                onClick={() => toggleLista(setSelectedSensacoes, item)}
+                className={`min-h-[44px] px-3 py-2 rounded-xl text-xs font-bold border transition-all text-left flex items-center ${
+                  selectedSensacoes.includes(item) ? temaAtual.chipActive : temaAtual.chipIdle
+                }`}
+              >
+                {item}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        {/* 3. Atividades de Hoje */}
+        <div className="space-y-2">
+          <label className="text-xs font-black uppercase tracking-wider text-slate-800 flex items-center gap-1.5">
+            <Sparkles className={`w-4 h-4 ${temaAtual.accentText}`} />
+            <span>3. O que você fez hoje?</span>
+          </label>
+          <div className="grid grid-cols-2 sm:grid-cols-5 gap-2">
             {ATIVIDADES_LUDICAS.map((atv) => (
               <button
                 key={atv}
                 type="button"
-                onClick={() => toggleAtividade(atv)}
-                className={`p-2.5 rounded-xl text-xs font-bold border transition-all text-left ${
-                  selectedAtividades.includes(atv)
-                    ? 'bg-amber-400 border-amber-500 text-amber-950 shadow-sm'
-                    : 'bg-white/80 border-slate-200 text-slate-700 hover:bg-white'
+                onClick={() => toggleLista(setSelectedAtividades, atv)}
+                className={`min-h-[44px] px-2.5 py-2 rounded-xl text-xs font-bold border transition-all text-left flex items-center ${
+                  selectedAtividades.includes(atv) ? temaAtual.chipActive : temaAtual.chipIdle
                 }`}
               >
                 {atv}
@@ -337,22 +389,22 @@ export const KidsEmotionTracker: React.FC<KidsEmotionTrackerProps> = ({
           </div>
         </div>
 
-        {/* Pergunta 3: Conquistas do Dia */}
+        {/* 4. Vitórias do Dia */}
         <div className="space-y-2">
           <label className="text-xs font-black uppercase tracking-wider text-slate-800 flex items-center gap-1.5">
-            <Star className="w-4 h-4 text-yellow-500" />
-            3. Suas Vitórias do Dia:
+            <Star className="w-4 h-4 text-amber-500" />
+            <span>4. Suas Vitórias do Dia</span>
           </label>
-          <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
             {CONQUISTAS_KIDS.map((cq) => (
               <button
                 key={cq}
                 type="button"
-                onClick={() => toggleConquista(cq)}
-                className={`p-2 rounded-xl text-xs font-bold border transition-all text-left ${
+                onClick={() => toggleLista(setSelectedConquistas, cq)}
+                className={`min-h-[44px] px-2.5 py-2 rounded-xl text-xs font-bold border transition-all text-left flex items-center ${
                   selectedConquistas.includes(cq)
-                    ? 'bg-emerald-400 border-emerald-500 text-emerald-950 shadow-sm'
-                    : 'bg-white/80 border-slate-200 text-slate-700 hover:bg-white'
+                    ? 'bg-emerald-500 border-emerald-600 text-white shadow-sm'
+                    : temaAtual.chipIdle
                 }`}
               >
                 {cq}
@@ -361,41 +413,63 @@ export const KidsEmotionTracker: React.FC<KidsEmotionTrackerProps> = ({
           </div>
         </div>
 
-        {/* Pergunta 4: Como foi a noite de sono? */}
+        {/* 5. Com quem esteve hoje */}
         <div className="space-y-2">
-          <label className="text-xs font-black uppercase tracking-wider text-slate-800">
-            4. Como foi o seu soninho ontem à noite?
+          <label className="text-xs font-black uppercase tracking-wider text-slate-800 flex items-center gap-1.5">
+            <Users className={`w-4 h-4 ${temaAtual.accentText}`} />
+            <span>5. Com quem você ficou hoje?</span>
           </label>
-          <div className="grid grid-cols-3 gap-2">
+          <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
+            {COMPANHIAS_KIDS.map((comp) => (
+              <button
+                key={comp}
+                type="button"
+                onClick={() => toggleLista(setSelectedCompanhias, comp)}
+                className={`min-h-[44px] px-3 py-2 rounded-xl text-xs font-bold border transition-all text-left flex items-center ${
+                  selectedCompanhias.includes(comp) ? temaAtual.chipActive : temaAtual.chipIdle
+                }`}
+              >
+                {comp}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        {/* 6. Sono */}
+        <div className="space-y-2">
+          <label className="text-xs font-black uppercase tracking-wider text-slate-800 block">
+            6. Como foi o seu soninho?
+          </label>
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
             <button
               type="button"
               onClick={() => setQualidadeSono('bom')}
-              className={`p-2.5 rounded-xl text-xs font-bold border text-center transition-all ${
+              className={`min-h-[44px] p-2.5 rounded-xl text-xs font-bold border text-center transition-all ${
                 qualidadeSono === 'bom'
-                  ? 'bg-emerald-400 border-emerald-500 text-emerald-950 shadow-sm'
-                  : 'bg-white/80 border-slate-200 text-slate-700'
+                  ? 'bg-emerald-500 border-emerald-600 text-white shadow-sm'
+                  : temaAtual.chipIdle
               }`}
             >
-              😴 Dormi Super Bem
+              😴 Dormi Bem
             </button>
             <button
               type="button"
               onClick={() => setQualidadeSono('regular')}
-              className={`p-2.5 rounded-xl text-xs font-bold border text-center transition-all ${
+              className={`min-h-[44px] p-2.5 rounded-xl text-xs font-bold border text-center transition-all ${
                 qualidadeSono === 'regular'
-                  ? 'bg-yellow-400 border-yellow-500 text-yellow-950 shadow-sm'
-                  : 'bg-white/80 border-slate-200 text-slate-700'
+                  ? 'bg-amber-400 border-amber-500 text-amber-950 shadow-sm'
+                  : temaAtual.chipIdle
               }`}
             >
-              😐 Acordei Várias Vezes
+              😐 Acordei à Noite
             </button>
             <button
               type="button"
               onClick={() => setQualidadeSono('pessimo')}
-              className={`p-2.5 rounded-xl text-xs font-bold border text-center transition-all ${
+              className={`min-h-[44px] p-2.5 rounded-xl text-xs font-bold border text-center transition-all ${
                 qualidadeSono === 'pessimo'
-                  ? 'bg-rose-400 border-rose-500 text-rose-950 shadow-sm'
-                  : 'bg-white/80 border-slate-200 text-slate-700'
+                  ? 'bg-rose-500 border-rose-600 text-white shadow-sm'
+                  : temaAtual.chipIdle
               }`}
             >
               🌩️ Tive Pesadelo
@@ -403,35 +477,34 @@ export const KidsEmotionTracker: React.FC<KidsEmotionTrackerProps> = ({
           </div>
         </div>
 
-        {/* Recadinho Secreto */}
+        {/* 7. Recadinho opcional */}
         <div className="space-y-1.5">
-          <label className="text-xs font-black uppercase tracking-wider text-slate-800">
-            5. Quer escrever algo para o seu terapeuta?
+          <label className="text-xs font-black uppercase tracking-wider text-slate-800 block">
+            7. Quer escrever algo para o terapeuta?
           </label>
           <textarea
             rows={2}
             value={recadinho}
             onChange={(e) => setRecadinho(e.target.value)}
-            placeholder="Conte algo que aconteceu hoje..."
-            className="w-full px-3 py-2 text-xs bg-white/90 border border-slate-300 rounded-2xl focus:ring-2 focus:ring-amber-500 text-slate-900"
+            placeholder="Conte algo legal ou difícil que aconteceu hoje..."
+            className={`w-full px-3.5 py-2.5 text-sm sm:text-xs border rounded-2xl focus:outline-none focus:ring-2 ${temaAtual.inputClass}`}
           />
         </div>
 
         <button
           type="submit"
           disabled={!selectedHumor}
-          className={`w-full py-3.5 rounded-2xl font-black text-sm transition-all shadow-md flex items-center justify-center gap-2 ${
+          className={`w-full min-h-[48px] py-3.5 rounded-2xl font-black text-sm transition-all shadow-md flex items-center justify-center gap-2 ${
             selectedHumor
-              ? 'bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 text-white shadow-amber-500/20'
-              : 'bg-slate-300 text-slate-500 cursor-not-allowed'
+              ? temaAtual.saveButton
+              : 'bg-slate-300/80 text-slate-500 cursor-not-allowed'
           }`}
         >
           <Sparkles className="w-4 h-4" />
-          <span>Salvar Meu Dia no Diário</span>
+          <span>Salvar Meu Dia</span>
         </button>
 
       </form>
-
     </div>
   );
 };

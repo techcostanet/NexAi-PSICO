@@ -441,8 +441,8 @@ export const EmotionAnalyticsView: React.FC<EmotionAnalyticsViewProps> = ({
                   </div>
                 )}
 
-                {/* Sono e Remédio */}
-                <div className="flex flex-wrap items-center gap-4 text-xs text-slate-500 pt-1">
+                {/* Sono, Medicação e Indicadores Extras */}
+                <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs text-slate-500 pt-1">
                   {item.qualidadeSono && (
                     <span className="flex items-center gap-1">
                       <Moon className="w-3.5 h-3.5 text-indigo-500" />
@@ -455,7 +455,42 @@ export const EmotionAnalyticsView: React.FC<EmotionAnalyticsViewProps> = ({
                       Medicação: <strong>{item.tomouMedicacao ? 'Tomou' : 'Não tomou'}</strong>
                     </span>
                   )}
+                  {item.energiaFisica && (
+                    <span>Energia: <strong>{item.energiaFisica}</strong></span>
+                  )}
+                  {item.alimentacao && (
+                    <span>Alimentação: <strong>{item.alimentacao}</strong></span>
+                  )}
+                  {item.nivelAnsiedade !== undefined && (
+                    <span>Ansiedade: <strong>{item.nivelAnsiedade} de 10</strong></span>
+                  )}
+                  {item.bateriaSocial !== undefined && (
+                    <span>Bateria Social: <strong>{item.bateriaSocial}%</strong></span>
+                  )}
                 </div>
+
+                {/* Sensações ou Sintomas Físicos */}
+                {((item.sensacoesFisicas && item.sensacoesFisicas.length > 0) ||
+                  (item.sintomasFisicos && item.sintomasFisicos.length > 0) ||
+                  (item.companhia && item.companhia.length > 0)) && (
+                  <div className="flex flex-wrap items-center gap-1.5 pt-1 text-[11px]">
+                    {item.sensacoesFisicas?.map((s) => (
+                      <span key={s} className="bg-amber-50 dark:bg-amber-950/40 text-amber-800 dark:text-amber-300 px-2 py-0.5 rounded-lg border border-amber-200 dark:border-amber-800">
+                        {s}
+                      </span>
+                    ))}
+                    {item.sintomasFisicos?.map((s) => (
+                      <span key={s} className="bg-rose-50 dark:bg-rose-950/40 text-rose-800 dark:text-rose-300 px-2 py-0.5 rounded-lg border border-rose-200 dark:border-rose-800">
+                        {s}
+                      </span>
+                    ))}
+                    {item.companhia?.map((c) => (
+                      <span key={c} className="bg-teal-50 dark:bg-teal-950/40 text-teal-800 dark:text-teal-300 px-2 py-0.5 rounded-lg border border-teal-200 dark:border-teal-800">
+                        {c}
+                      </span>
+                    ))}
+                  </div>
+                )}
 
                 {/* Anotação do Paciente */}
                 {item.anotacaoLivre && (

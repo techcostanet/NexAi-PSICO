@@ -27,6 +27,11 @@ export interface RegistroEmocao {
   tempoTela?: string;          // '< 2h', '2-4h', '4-6h', '> 6h'
   focoProdutividade?: string;  // 'Foco Alto', 'Disperso', 'Procrastinei', 'Hiperfoco'
   sintomasFisicos?: string[];  // 'Tensão Muscular', 'Dor de Cabeça', 'Taquicardia', etc.
+  sensacoesFisicas?: string[]; // Kids: 'Borboletas na barriga', 'Coração rápido', etc.
+  companhia?: string[];        // Kids: 'Mamãe', 'Papai', 'Amigos', etc.
+  energiaFisica?: string;      // Teen & Adulto: 'Alta', 'Moderada', 'Baixa', 'Exausto'
+  alimentacao?: string;        // Adulto: 'Regular', 'Desregulada', 'Sem Apetite', 'Compulsão'
+  estiloIdentidade?: string;   // Teen: 'Gamer', 'Lo-Fi', etc.
   atividadesLudicas?: string[];// Kids: 'Brincadeiras', 'Desenho', 'Esportes', etc.
   mascoteEscolhido?: string;   // Kids: 'leao', 'sapo', 'urso', 'dragao', 'estrela'
   temaVisual?: string;         // Identificador do tema visual escolhido

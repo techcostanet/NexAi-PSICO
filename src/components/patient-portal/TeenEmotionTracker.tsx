@@ -1,6 +1,7 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { NivelHumor, RegistroEmocao } from '../../types';
-import { Zap, Moon, BatteryCharging, Check, MessageSquare, Sparkles, Palette, ShieldCheck, Clock } from 'lucide-react';
+import { Zap, Moon, BatteryCharging, MessageSquare, Sparkles, Palette, Clock, Activity, Pill } from 'lucide-react';
+import { TEMAS_TEEN, resolveTheme } from './diaryThemes';
 
 interface TeenEmotionTrackerProps {
   pacienteNome: string;
@@ -10,18 +11,11 @@ interface TeenEmotionTrackerProps {
 }
 
 const TEEN_MOODS: { nivel: NivelHumor; emoji: string; label: string; desc: string; color: string }[] = [
-  { nivel: 5, emoji: '⚡', label: 'No Topo', desc: 'Energia alta, vibe boa e focado', color: 'from-fuchsia-500 to-purple-600' },
-  { nivel: 4, emoji: '✨', label: 'Suave', desc: 'Tranquilo, tudo sob controle', color: 'from-cyan-500 to-blue-600' },
-  { nivel: 3, emoji: '😐', label: 'Automático', desc: 'Nem bem nem mal, apenas vivendo', color: 'from-slate-500 to-zinc-600' },
-  { nivel: 2, emoji: '🌧️', label: 'Desanimado', desc: 'Pesado, ansioso ou frustrado', color: 'from-amber-500 to-orange-600' },
-  { nivel: 1, emoji: '💥', label: 'Esgotado', desc: 'Bateria zerada, crise ou sobrecarga', color: 'from-rose-500 to-red-600' },
-];
-
-const TEMAS_TEEN = [
-  { id: 'cyberpunk', nome: 'Cyberpunk Neon', cardClass: 'bg-slate-950 border-fuchsia-500/40 text-white', accentText: 'text-fuchsia-400' },
-  { id: 'synthwave', nome: 'Synthwave Sunset', cardClass: 'bg-indigo-950 border-cyan-500/40 text-white', accentText: 'text-cyan-400' },
-  { id: 'dark_minimal', nome: 'Dark Minimalist', cardClass: 'bg-zinc-950 border-zinc-800 text-zinc-100', accentText: 'text-emerald-400' },
-  { id: 'matrix', nome: 'Terminal Matrix', cardClass: 'bg-black border-emerald-500/50 text-emerald-300 font-mono', accentText: 'text-emerald-400' },
+  { nivel: 5, emoji: '⚡', label: 'No Topo', desc: 'Energia alta e focado', color: 'from-fuchsia-500 to-purple-600' },
+  { nivel: 4, emoji: '✨', label: 'Suave', desc: 'Tranquilo e sob controle', color: 'from-cyan-500 to-blue-600' },
+  { nivel: 3, emoji: '😐', label: 'Automático', desc: 'Dia neutro e comum', color: 'from-slate-500 to-zinc-600' },
+  { nivel: 2, emoji: '🌧️', label: 'Desanimado', desc: 'Pesado ou frustrado', color: 'from-amber-500 to-orange-600' },
+  { nivel: 1, emoji: '💥', label: 'Esgotado', desc: 'Bateria zerada ou crise', color: 'from-rose-500 to-red-600' },
 ];
 
 const ESTILOS_TEEN = [
@@ -30,6 +24,13 @@ const ESTILOS_TEEN = [
   { id: 'indie', label: '🪐 Indie' },
   { id: 'criativo', label: '🎨 Criativo' },
   { id: 'street', label: '🛹 Street' },
+];
+
+const ENERGIA_TEEN = [
+  '🔋 Alta',
+  '⚖️ Média',
+  '🪫 Baixa',
+  '🛌 Exausto',
 ];
 
 const TEEN_TAGS = [
@@ -42,9 +43,13 @@ const TEEN_TAGS = [
   'Clima pesado em casa',
   'Exercício físico',
   'Insônia de madrugada',
-  'Fome por ansiedade',
+  'Alimentação irregular',
   'Foco excelente hoje',
   'Sentimento de solidão',
+  'Pressão por resultados',
+  'Ansiedade social',
+  'Conquista pessoal',
+  'Tempo para mim',
 ];
 
 export const TeenEmotionTracker: React.FC<TeenEmotionTrackerProps> = ({
@@ -56,19 +61,23 @@ export const TeenEmotionTracker: React.FC<TeenEmotionTrackerProps> = ({
   const [humor, setHumor] = useState<NivelHumor | null>(null);
   const [selectedTags, setSelectedTags] = useState<string[]>([]);
   const [bateriaSocial, setBateriaSocial] = useState<number>(75);
+  const [energiaFisica, setEnergiaFisica] = useState<string>('⚖️ Média');
   const [tempoTela, setTempoTela] = useState<string>('2 a 4h');
-  const [focoProdutividade, setFocoProdutividade] = useState<string>('Equilibrado');
+  const [focoProdutividade, setFocoProdutividade] = useState<string>('Foco Estável');
   const [qualidadeSono, setQualidadeSono] = useState<'bom' | 'regular' | 'pessimo'>('regular');
   const [tomouMedicacao, setTomouMedicacao] = useState<boolean>(true);
   const [desabafo, setDesabafo] = useState('');
   const [isSubmitted, setIsSubmitted] = useState(false);
 
-  // Personalização
-  const [temaAtivo, setTemaAtivo] = useState(temaPadrao);
+  const [temaAtivo, setTemaAtivo] = useState(resolveTheme('teen', temaPadrao).id);
   const [estiloAtivo, setEstiloAtivo] = useState('⚡ Gamer');
   const [mostrarPersonalizacao, setMostrarPersonalizacao] = useState(false);
 
-  const temaObj = TEMAS_TEEN.find((t) => t.id === temaAtivo) || TEMAS_TEEN[0];
+  useEffect(() => {
+    setTemaAtivo(resolveTheme('teen', temaPadrao).id);
+  }, [temaPadrao]);
+
+  const temaObj = resolveTheme('teen', temaAtivo);
 
   const handleTrocarTema = (novoTema: string) => {
     setTemaAtivo(novoTema);
@@ -100,8 +109,10 @@ export const TeenEmotionTracker: React.FC<TeenEmotionTrackerProps> = ({
       anotacaoLivre: desabafo.trim() || undefined,
       modoUsado: 'teen',
       bateriaSocial,
+      energiaFisica,
       tempoTela,
       focoProdutividade,
+      estiloIdentidade: estiloAtivo,
       temaVisual: temaAtivo,
     });
 
@@ -110,44 +121,45 @@ export const TeenEmotionTracker: React.FC<TeenEmotionTrackerProps> = ({
 
   if (isSubmitted) {
     return (
-      <div className={`p-8 rounded-3xl text-center space-y-4 shadow-2xl border ${temaObj.cardClass}`}>
-        <div className="w-16 h-16 bg-gradient-to-tr from-fuchsia-600 to-cyan-500 rounded-2xl flex items-center justify-center mx-auto shadow-lg shadow-fuchsia-500/20">
+      <div className={`p-6 sm:p-8 rounded-3xl text-center space-y-4 shadow-2xl border-2 transition-all ${temaObj.cardClass}`}>
+        <div className={`w-16 h-16 rounded-2xl flex items-center justify-center mx-auto shadow-lg ${temaObj.saveButton}`}>
           <Zap className="w-8 h-8 text-white" />
         </div>
         <h2 className="text-2xl font-black tracking-tight">Check-in Concluído! ⚡</h2>
-        <p className="text-sm text-slate-300 max-w-sm mx-auto">
-          Valeu, {pacienteNome.split(' ')[0]}. Seu momento ficou registrado com total sigilo. Seu terapeuta vai analisar suas oscilações para conversar na próxima sessão.
+        <p className={`text-sm max-w-sm mx-auto ${temaObj.isDark ? 'text-slate-300' : 'text-slate-600'}`}>
+          Valeu, {pacienteNome.split(' ')[0]}. Seu momento ficou registrado com sigilo para o seu terapeuta acompanhar.
         </p>
         <button
+          type="button"
           onClick={() => {
             setIsSubmitted(false);
             setHumor(null);
             setSelectedTags([]);
             setDesabafo('');
           }}
-          className="mt-2 text-xs font-semibold text-cyan-400 hover:text-cyan-300 underline"
+          className={`mt-2 px-5 py-2.5 rounded-xl text-xs font-bold transition-all ${temaObj.saveButton}`}
         >
-          Fazer novo registro
+          Fazer Novo Registro
         </button>
       </div>
     );
   }
 
   return (
-    <div className={`p-4 sm:p-6 rounded-3xl border shadow-xl space-y-6 ${temaObj.cardClass} transition-all`}>
+    <div className={`p-4 sm:p-6 rounded-3xl border-2 shadow-xl space-y-6 transition-all duration-300 ${temaObj.cardClass}`}>
       
       {/* Topo com Vibe e Personalização */}
-      <div className="flex items-center justify-between">
-        <div>
-          <div className="flex items-center gap-2">
-            <span className="text-xs font-black uppercase tracking-wider text-slate-400">
-              Check-in Jovem
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="min-w-0">
+          <div className="flex items-center gap-2 flex-wrap">
+            <span className={`text-[11px] font-black uppercase tracking-wider ${temaObj.isDark ? 'text-slate-400' : 'text-slate-500'}`}>
+              Diário Jovem
             </span>
-            <span className="text-[11px] px-2 py-0.5 rounded-full bg-white/10 font-bold">
+            <span className={`text-[11px] px-2.5 py-0.5 rounded-full font-bold border ${temaObj.headerBadge}`}>
               {estiloAtivo}
             </span>
           </div>
-          <h2 className="text-xl font-black tracking-tight mt-0.5">
+          <h2 className="text-lg sm:text-xl font-black tracking-tight mt-0.5 truncate">
             E aí, {pacienteNome.split(' ')[0]}?
           </h2>
         </div>
@@ -155,41 +167,53 @@ export const TeenEmotionTracker: React.FC<TeenEmotionTrackerProps> = ({
         <button
           type="button"
           onClick={() => setMostrarPersonalizacao(!mostrarPersonalizacao)}
-          className="px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-bold flex items-center gap-1.5 transition-all"
+          className={`min-h-[40px] px-3.5 py-2 rounded-xl border text-xs font-bold flex items-center gap-1.5 transition-all shrink-0 ${
+            mostrarPersonalizacao ? temaObj.chipActive : temaObj.chipIdle
+          }`}
         >
-          <Palette className="w-3.5 h-3.5 text-cyan-400" />
-          <span>Tema & Vibe</span>
+          <Palette className="w-4 h-4" />
+          <span>Personalizar</span>
         </button>
       </div>
 
       {/* Painel Expansível de Temas */}
       {mostrarPersonalizacao && (
-        <div className="p-4 rounded-2xl bg-white/5 border border-white/10 space-y-3">
+        <div className={`p-4 rounded-2xl border space-y-4 transition-all ${temaObj.panelClass}`}>
           <div>
-            <label className="text-xs font-bold text-slate-300 block mb-1.5">
-              Escolha seu Estilo de Interface:
+            <label className={`text-xs font-bold block mb-2 ${temaObj.isDark ? 'text-slate-200' : 'text-slate-700'}`}>
+              Tema da Interface:
             </label>
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+            <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
               {TEMAS_TEEN.map((t) => (
                 <button
                   key={t.id}
                   type="button"
                   onClick={() => handleTrocarTema(t.id)}
-                  className={`p-2 rounded-xl text-xs font-bold border transition-all text-center ${
+                  className={`min-h-[44px] p-2.5 rounded-xl text-xs font-bold border transition-all flex items-center justify-center gap-2 ${
                     temaAtivo === t.id
-                      ? 'border-fuchsia-500 bg-fuchsia-500/20 text-white shadow-sm'
-                      : 'border-white/10 bg-white/5 text-slate-400 hover:text-white'
+                      ? `${t.chipActive} ring-2 ${t.ringColor}`
+                      : temaObj.chipIdle
                   }`}
                 >
-                  {t.nome}
+                  <span className="flex items-center -space-x-1 shrink-0">
+                    <span
+                      className="w-3.5 h-3.5 rounded-full border border-white/70"
+                      style={{ backgroundColor: t.swatches[0] }}
+                    />
+                    <span
+                      className="w-3.5 h-3.5 rounded-full border border-white/40"
+                      style={{ backgroundColor: t.swatches[1] }}
+                    />
+                  </span>
+                  <span className="truncate">{t.nome}</span>
                 </button>
               ))}
             </div>
           </div>
 
           <div>
-            <label className="text-xs font-bold text-slate-300 block mb-1.5">
-              Sua Identidade / Tag:
+            <label className={`text-xs font-bold block mb-2 ${temaObj.isDark ? 'text-slate-200' : 'text-slate-700'}`}>
+              Seu Estilo:
             </label>
             <div className="grid grid-cols-3 sm:grid-cols-5 gap-2">
               {ESTILOS_TEEN.map((est) => (
@@ -197,10 +221,8 @@ export const TeenEmotionTracker: React.FC<TeenEmotionTrackerProps> = ({
                   key={est.id}
                   type="button"
                   onClick={() => setEstiloAtivo(est.label)}
-                  className={`p-1.5 rounded-xl text-xs font-bold border transition-all text-center ${
-                    estiloAtivo === est.label
-                      ? 'border-cyan-500 bg-cyan-500/20 text-cyan-300 shadow-sm'
-                      : 'border-white/10 bg-white/5 text-slate-400 hover:text-white'
+                  className={`min-h-[40px] p-2 rounded-xl text-xs font-bold border transition-all text-center ${
+                    estiloAtivo === est.label ? temaObj.chipActive : temaObj.chipIdle
                   }`}
                 >
                   {est.label}
@@ -211,13 +233,13 @@ export const TeenEmotionTracker: React.FC<TeenEmotionTrackerProps> = ({
         </div>
       )}
 
-      <form onSubmit={handleSubmit} className="space-y-6">
+      <form onSubmit={handleSubmit} className="space-y-5">
         
         {/* 1. Vibe Geral */}
         <div className="space-y-2">
-          <label className="text-xs font-bold uppercase tracking-wider text-slate-300 flex items-center gap-1.5">
-            <Zap className="w-4 h-4 text-cyan-400" />
-            1. Qual é a sua Vibe geral agora?
+          <label className={`text-xs font-bold uppercase tracking-wider flex items-center gap-1.5 ${temaObj.isDark ? 'text-slate-200' : 'text-slate-800'}`}>
+            <Zap className={`w-4 h-4 ${temaObj.accentText}`} />
+            <span>1. Qual é a sua vibe geral agora?</span>
           </label>
           <div className="grid grid-cols-1 sm:grid-cols-5 gap-2">
             {TEEN_MOODS.map((m) => (
@@ -225,66 +247,87 @@ export const TeenEmotionTracker: React.FC<TeenEmotionTrackerProps> = ({
                 key={m.nivel}
                 type="button"
                 onClick={() => setHumor(m.nivel)}
-                className={`p-3 rounded-2xl border text-center transition-all flex sm:flex-col items-center justify-between sm:justify-center gap-2 ${
+                className={`min-h-[54px] p-3 rounded-2xl border text-center transition-all flex sm:flex-col items-center justify-between sm:justify-center gap-2 ${
                   humor === m.nivel
-                    ? `bg-gradient-to-tr ${m.color} border-white shadow-lg text-white scale-105 ring-2 ring-white/50 font-black`
-                    : 'bg-white/5 border-white/10 hover:bg-white/10 text-slate-300'
+                    ? `bg-gradient-to-tr ${m.color} border-white shadow-lg text-white sm:scale-105 ring-2 ${temaObj.ringColor} font-black`
+                    : temaObj.chipIdle
                 }`}
               >
-                <span className="text-2xl">{m.emoji}</span>
-                <div className="text-left sm:text-center">
+                <span className="text-2xl shrink-0">{m.emoji}</span>
+                <div className="text-left sm:text-center flex-1 sm:flex-initial">
                   <p className="text-xs font-bold">{m.label}</p>
-                  <p className="text-[10px] text-white/80 hidden sm:block">{m.desc}</p>
+                  <p className="text-[11px] opacity-80 sm:hidden">{m.desc}</p>
                 </div>
               </button>
             ))}
           </div>
         </div>
 
-        {/* 2. Bateria Social (0 a 100%) */}
-        <div className="space-y-2 p-3.5 rounded-2xl bg-white/5 border border-white/10">
-          <div className="flex items-center justify-between">
-            <label className="text-xs font-bold uppercase tracking-wider text-slate-300 flex items-center gap-1.5">
-              <BatteryCharging className="w-4 h-4 text-emerald-400" />
-              2. Bateria Social:
-            </label>
-            <span className="text-xs font-mono font-bold text-cyan-300">{bateriaSocial}%</span>
+        {/* 2. Bateria Social & Energia Física */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div className={`space-y-2.5 p-3.5 rounded-2xl border ${temaObj.panelClass}`}>
+            <div className="flex items-center justify-between">
+              <label className="text-xs font-bold uppercase tracking-wider flex items-center gap-1.5">
+                <BatteryCharging className={`w-4 h-4 ${temaObj.accentText}`} />
+                <span>2. Bateria Social</span>
+              </label>
+              <span className={`text-xs font-mono font-bold ${temaObj.accentText}`}>{bateriaSocial}%</span>
+            </div>
+            <input
+              type="range"
+              min="0"
+              max="100"
+              step="25"
+              value={bateriaSocial}
+              onChange={(e) => setBateriaSocial(Number(e.target.value))}
+              className="w-full accent-current cursor-pointer"
+            />
+            <div className={`flex justify-between text-[10px] font-semibold px-0.5 ${temaObj.isDark ? 'text-slate-400' : 'text-slate-500'}`}>
+              <span>0%</span>
+              <span>25%</span>
+              <span>50%</span>
+              <span>75%</span>
+              <span>100%</span>
+            </div>
           </div>
-          <input
-            type="range"
-            min="0"
-            max="100"
-            step="25"
-            value={bateriaSocial}
-            onChange={(e) => setBateriaSocial(Number(e.target.value))}
-            className="w-full accent-cyan-400 cursor-pointer"
-          />
-          <div className="flex justify-between text-[10px] text-slate-400 font-semibold px-0.5">
-            <span>Zerada (0%)</span>
-            <span>Pouca (25%)</span>
-            <span>Média (50%)</span>
-            <span>Boa (75%)</span>
-            <span>100% Top</span>
+
+          <div className={`p-3.5 rounded-2xl border space-y-2 ${temaObj.panelClass}`}>
+            <label className="text-xs font-bold uppercase tracking-wider flex items-center gap-1.5">
+              <Activity className={`w-4 h-4 ${temaObj.accentText}`} />
+              <span>Energia Física</span>
+            </label>
+            <div className="grid grid-cols-2 gap-2">
+              {ENERGIA_TEEN.map((en) => (
+                <button
+                  key={en}
+                  type="button"
+                  onClick={() => setEnergiaFisica(en)}
+                  className={`min-h-[40px] p-2 rounded-xl text-xs font-bold border text-center transition-all ${
+                    energiaFisica === en ? temaObj.chipActive : temaObj.chipIdle
+                  }`}
+                >
+                  {en}
+                </button>
+              ))}
+            </div>
           </div>
         </div>
 
         {/* 3. Tempo de Tela & Foco */}
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <div className="p-3.5 rounded-2xl bg-white/5 border border-white/10 space-y-2">
-            <label className="text-xs font-bold text-slate-300 flex items-center gap-1.5">
-              <Clock className="w-3.5 h-3.5 text-fuchsia-400" />
-              Tempo em Telas / Feed:
+          <div className={`p-3.5 rounded-2xl border space-y-2 ${temaObj.panelClass}`}>
+            <label className="text-xs font-bold flex items-center gap-1.5">
+              <Clock className={`w-3.5 h-3.5 ${temaObj.accentText}`} />
+              <span>3. Tempo de Tela</span>
             </label>
-            <div className="grid grid-cols-2 gap-1.5">
+            <div className="grid grid-cols-2 gap-2">
               {['Menos de 2h', '2 a 4h', '4 a 6h', 'Mais de 6h'].map((temp) => (
                 <button
                   key={temp}
                   type="button"
                   onClick={() => setTempoTela(temp)}
-                  className={`p-1.5 rounded-xl text-[11px] font-bold border text-center transition-all ${
-                    tempoTela === temp
-                      ? 'bg-fuchsia-600 border-fuchsia-400 text-white'
-                      : 'bg-white/5 border-white/10 text-slate-400 hover:text-white'
+                  className={`min-h-[40px] p-2 rounded-xl text-xs font-bold border text-center transition-all ${
+                    tempoTela === temp ? temaObj.chipActive : temaObj.chipIdle
                   }`}
                 >
                   {temp}
@@ -293,21 +336,19 @@ export const TeenEmotionTracker: React.FC<TeenEmotionTrackerProps> = ({
             </div>
           </div>
 
-          <div className="p-3.5 rounded-2xl bg-white/5 border border-white/10 space-y-2">
-            <label className="text-xs font-bold text-slate-300 flex items-center gap-1.5">
-              <Sparkles className="w-3.5 h-3.5 text-amber-400" />
-              Foco & Atenção:
+          <div className={`p-3.5 rounded-2xl border space-y-2 ${temaObj.panelClass}`}>
+            <label className="text-xs font-bold flex items-center gap-1.5">
+              <Sparkles className={`w-3.5 h-3.5 ${temaObj.accentText}`} />
+              <span>4. Foco</span>
             </label>
-            <div className="grid grid-cols-2 gap-1.5">
+            <div className="grid grid-cols-2 gap-2">
               {['Hiperfoco', 'Foco Estável', 'Disperso', 'Procrastinação'].map((fc) => (
                 <button
                   key={fc}
                   type="button"
                   onClick={() => setFocoProdutividade(fc)}
-                  className={`p-1.5 rounded-xl text-[11px] font-bold border text-center transition-all ${
-                    focoProdutividade === fc
-                      ? 'bg-amber-600 border-amber-400 text-white'
-                      : 'bg-white/5 border-white/10 text-slate-400 hover:text-white'
+                  className={`min-h-[40px] p-2 rounded-xl text-xs font-bold border text-center transition-all ${
+                    focoProdutividade === fc ? temaObj.chipActive : temaObj.chipIdle
                   }`}
                 >
                   {fc}
@@ -317,28 +358,32 @@ export const TeenEmotionTracker: React.FC<TeenEmotionTrackerProps> = ({
           </div>
         </div>
 
-        {/* 4. Sono & Remédio */}
+        {/* 4. Sono & Medicação */}
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <div className="p-3.5 rounded-2xl bg-white/5 border border-white/10 space-y-2">
-            <label className="text-xs font-bold text-slate-300 flex items-center gap-1.5">
-              <Moon className="w-3.5 h-3.5 text-indigo-400" />
-              Sono da Noite:
+          <div className={`p-3.5 rounded-2xl border space-y-2 ${temaObj.panelClass}`}>
+            <label className="text-xs font-bold flex items-center gap-1.5">
+              <Moon className={`w-3.5 h-3.5 ${temaObj.accentText}`} />
+              <span>5. Sono da Noite</span>
             </label>
             <div className="grid grid-cols-3 gap-1.5">
               <button
                 type="button"
                 onClick={() => setQualidadeSono('bom')}
-                className={`p-1.5 rounded-xl text-xs font-bold border transition-all ${
-                  qualidadeSono === 'bom' ? 'bg-emerald-600 text-white border-emerald-400' : 'bg-white/5 border-white/10 text-slate-400'
+                className={`min-h-[42px] p-2 rounded-xl text-xs font-bold border transition-all ${
+                  qualidadeSono === 'bom'
+                    ? 'bg-emerald-600 text-white border-emerald-400'
+                    : temaObj.chipIdle
                 }`}
               >
-                Dormi Bem
+                Bom
               </button>
               <button
                 type="button"
                 onClick={() => setQualidadeSono('regular')}
-                className={`p-1.5 rounded-xl text-xs font-bold border transition-all ${
-                  qualidadeSono === 'regular' ? 'bg-amber-600 text-white border-amber-400' : 'bg-white/5 border-white/10 text-slate-400'
+                className={`min-h-[42px] p-2 rounded-xl text-xs font-bold border transition-all ${
+                  qualidadeSono === 'regular'
+                    ? 'bg-amber-600 text-white border-amber-400'
+                    : temaObj.chipIdle
                 }`}
               >
                 Agitado
@@ -346,8 +391,10 @@ export const TeenEmotionTracker: React.FC<TeenEmotionTrackerProps> = ({
               <button
                 type="button"
                 onClick={() => setQualidadeSono('pessimo')}
-                className={`p-1.5 rounded-xl text-xs font-bold border transition-all ${
-                  qualidadeSono === 'pessimo' ? 'bg-rose-600 text-white border-rose-400' : 'bg-white/5 border-white/10 text-slate-400'
+                className={`min-h-[42px] p-2 rounded-xl text-xs font-bold border transition-all ${
+                  qualidadeSono === 'pessimo'
+                    ? 'bg-rose-600 text-white border-rose-400'
+                    : temaObj.chipIdle
                 }`}
               >
                 Insônia
@@ -355,16 +402,17 @@ export const TeenEmotionTracker: React.FC<TeenEmotionTrackerProps> = ({
             </div>
           </div>
 
-          <div className="p-3.5 rounded-2xl bg-white/5 border border-white/10 space-y-2">
-            <label className="text-xs font-bold text-slate-300">
-              Tomou a medicação prescrita hoje?
+          <div className={`p-3.5 rounded-2xl border space-y-2 ${temaObj.panelClass}`}>
+            <label className="text-xs font-bold flex items-center gap-1.5">
+              <Pill className={`w-3.5 h-3.5 ${temaObj.accentText}`} />
+              <span>6. Medicação Hoje</span>
             </label>
             <div className="grid grid-cols-2 gap-2">
               <button
                 type="button"
                 onClick={() => setTomouMedicacao(true)}
-                className={`p-1.5 rounded-xl text-xs font-bold border transition-all ${
-                  tomouMedicacao ? 'bg-cyan-600 text-white border-cyan-400' : 'bg-white/5 border-white/10 text-slate-400'
+                className={`min-h-[42px] p-2 rounded-xl text-xs font-bold border transition-all ${
+                  tomouMedicacao ? temaObj.chipActive : temaObj.chipIdle
                 }`}
               >
                 Sim, tomei
@@ -372,8 +420,10 @@ export const TeenEmotionTracker: React.FC<TeenEmotionTrackerProps> = ({
               <button
                 type="button"
                 onClick={() => setTomouMedicacao(false)}
-                className={`p-1.5 rounded-xl text-xs font-bold border transition-all ${
-                  !tomouMedicacao ? 'bg-rose-600 text-white border-rose-400' : 'bg-white/5 border-white/10 text-slate-400'
+                className={`min-h-[42px] p-2 rounded-xl text-xs font-bold border transition-all ${
+                  !tomouMedicacao
+                    ? 'bg-rose-600 text-white border-rose-400'
+                    : temaObj.chipIdle
                 }`}
               >
                 Não tomei
@@ -384,8 +434,8 @@ export const TeenEmotionTracker: React.FC<TeenEmotionTrackerProps> = ({
 
         {/* 5. Tags Rápidas */}
         <div className="space-y-2">
-          <label className="text-xs font-bold uppercase tracking-wider text-slate-300">
-            5. O que marcou o seu dia? (Selecione o que rolou)
+          <label className={`text-xs font-bold uppercase tracking-wider block ${temaObj.isDark ? 'text-slate-200' : 'text-slate-800'}`}>
+            7. O que marcou o seu dia?
           </label>
           <div className="flex flex-wrap gap-2">
             {TEEN_TAGS.map((tag) => (
@@ -393,10 +443,8 @@ export const TeenEmotionTracker: React.FC<TeenEmotionTrackerProps> = ({
                 key={tag}
                 type="button"
                 onClick={() => toggleTag(tag)}
-                className={`px-3 py-1.5 rounded-xl text-xs font-semibold border transition-all ${
-                  selectedTags.includes(tag)
-                    ? 'bg-gradient-to-r from-fuchsia-600 to-purple-600 border-fuchsia-400 text-white shadow-md'
-                    : 'bg-white/5 border-white/10 text-slate-300 hover:bg-white/10'
+                className={`min-h-[38px] px-3 py-1.5 rounded-xl text-xs font-semibold border transition-all ${
+                  selectedTags.includes(tag) ? temaObj.chipActive : temaObj.chipIdle
                 }`}
               >
                 {tag}
@@ -407,34 +455,33 @@ export const TeenEmotionTracker: React.FC<TeenEmotionTrackerProps> = ({
 
         {/* 6. Desabafo em Texto */}
         <div className="space-y-1.5">
-          <label className="text-xs font-bold uppercase tracking-wider text-slate-300 flex items-center gap-1.5">
-            <MessageSquare className="w-3.5 h-3.5 text-cyan-400" />
-            6. Desabafo Livre (Só você e seu terapeuta leem)
+          <label className={`text-xs font-bold uppercase tracking-wider flex items-center gap-1.5 ${temaObj.isDark ? 'text-slate-200' : 'text-slate-800'}`}>
+            <MessageSquare className={`w-3.5 h-3.5 ${temaObj.accentText}`} />
+            <span>8. Desabafo Livre</span>
           </label>
           <textarea
             rows={2}
             value={desabafo}
             onChange={(e) => setDesabafo(e.target.value)}
-            placeholder="Se quiser colocar algo pra fora em palavras, escreva aqui..."
-            className="w-full px-3 py-2 text-xs bg-white/5 border border-white/10 rounded-2xl focus:ring-2 focus:ring-cyan-400 text-white placeholder-slate-500"
+            placeholder="Se quiser escrever algo sobre seu dia, fique à vontade..."
+            className={`w-full px-3.5 py-2.5 text-sm sm:text-xs border rounded-2xl focus:outline-none focus:ring-2 ${temaObj.inputClass}`}
           />
         </div>
 
         <button
           type="submit"
           disabled={!humor}
-          className={`w-full py-3.5 rounded-2xl font-black text-sm transition-all shadow-lg flex items-center justify-center gap-2 ${
+          className={`w-full min-h-[48px] py-3.5 rounded-2xl font-black text-sm transition-all shadow-lg flex items-center justify-center gap-2 ${
             humor
-              ? 'bg-gradient-to-r from-fuchsia-600 via-purple-600 to-cyan-500 text-white shadow-fuchsia-500/30'
-              : 'bg-slate-800 text-slate-500 cursor-not-allowed'
+              ? temaObj.saveButton
+              : 'bg-slate-700/60 text-slate-400 cursor-not-allowed'
           }`}
         >
           <Zap className="w-4 h-4" />
-          <span>Salvar Check-in no Diário</span>
+          <span>Salvar Check-in</span>
         </button>
 
       </form>
-
     </div>
   );
 };
