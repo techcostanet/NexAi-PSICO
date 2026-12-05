@@ -20,6 +20,7 @@ interface SoapEvolutionEditorProps {
   transcricao?: string;
   onSave: (soap: ConteudoClinicoSOAP) => void;
   isSaving?: boolean;
+  isAiGenerated?: boolean;
 }
 
 export const SoapEvolutionEditor: React.FC<SoapEvolutionEditorProps> = ({
@@ -27,6 +28,7 @@ export const SoapEvolutionEditor: React.FC<SoapEvolutionEditorProps> = ({
   transcricao,
   onSave,
   isSaving = false,
+  isAiGenerated = true,
 }) => {
   const [soap, setSoap] = useState<ConteudoClinicoSOAP>(initialSoap);
   const [activeTab, setActiveTab] = useState<'soap' | 'transcricao'>('soap');
@@ -93,7 +95,9 @@ export const SoapEvolutionEditor: React.FC<SoapEvolutionEditorProps> = ({
           )}
         </div>
 
-        <Badge variant="success" dot>IA Google Gemini Concluída</Badge>
+        <Badge variant={isAiGenerated ? 'success' : 'brand'} dot>
+          {isAiGenerated ? 'IA Google Gemini Concluída' : 'Evolução Manual'}
+        </Badge>
       </div>
 
       {activeTab === 'transcricao' && transcricao ? (

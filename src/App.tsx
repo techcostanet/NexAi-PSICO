@@ -119,7 +119,6 @@ export const App: React.FC = () => {
   };
 
   const handleOpenConsultation = (pacienteId?: string) => {
-    if (!modules.consultaIa) return;
     setActiveConsultationPacienteId(pacienteId || selectedPacienteId || undefined);
     setIsConsultationModalOpen(true);
   };
@@ -307,7 +306,7 @@ export const App: React.FC = () => {
         onOpenConsultation={() => handleOpenConsultation()}
       />
 
-      {/* Modal de Consulta IA */}
+      {/* Modal de Consulta Clínica */}
       <ConsultationSessionModal
         isOpen={isConsultationModalOpen}
         onClose={() => setIsConsultationModalOpen(false)}
@@ -315,6 +314,11 @@ export const App: React.FC = () => {
         onFinishedSession={(pacienteId) => {
           setSelectedPacienteId(pacienteId);
           setCurrentView('prontuario_detalhe');
+        }}
+        onOpenPatientPortal={(pacId) => {
+          setIsConsultationModalOpen(false);
+          setSelectedPacienteId(pacId);
+          navigateRoute('portal');
         }}
       />
 

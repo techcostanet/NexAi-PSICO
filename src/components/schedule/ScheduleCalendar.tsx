@@ -429,6 +429,7 @@ export const ScheduleCalendar: React.FC<ScheduleCalendarProps> = ({
                               {/* Ação Atender */}
                               {isProfissionalSaude && onOpenConsultationForPaciente && (
                                 <button
+                                  type="button"
                                   onClick={() => onOpenConsultationForPaciente(agend.pacienteId)}
                                   className="px-2.5 py-1 rounded-lg bg-brand-600 hover:bg-brand-700 text-white text-[11px] font-bold shadow-xs transition-colors"
                                 >
@@ -657,7 +658,7 @@ export const ScheduleCalendar: React.FC<ScheduleCalendarProps> = ({
                         <div
                           key={a.id}
                           onClick={() => onSelectPaciente && onSelectPaciente(a.pacienteId)}
-                          className="p-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700/70 shadow-2xs hover:border-brand-500 cursor-pointer transition-all"
+                          className="p-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700/70 shadow-2xs hover:border-brand-500 cursor-pointer transition-all space-y-1.5"
                         >
                           <div className="flex items-center justify-between text-[10px] font-mono font-bold text-brand-600 dark:text-brand-400">
                             <span>{formatHour(a.dataHoraInicio)}</span>
@@ -666,6 +667,18 @@ export const ScheduleCalendar: React.FC<ScheduleCalendarProps> = ({
                           <div className="text-[11px] font-semibold text-slate-800 dark:text-slate-100 truncate mt-0.5">
                             {a.pacienteNome}
                           </div>
+                          {isProfissionalSaude && onOpenConsultationForPaciente && (
+                            <button
+                              type="button"
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                onOpenConsultationForPaciente(a.pacienteId);
+                              }}
+                              className="w-full py-1 rounded-lg bg-brand-600 hover:bg-brand-700 text-white text-[10px] font-bold transition-colors"
+                            >
+                              Atender
+                            </button>
+                          )}
                         </div>
                       ))
                     )}
@@ -785,6 +798,16 @@ export const ScheduleCalendar: React.FC<ScheduleCalendarProps> = ({
                     <div className="text-xs font-bold text-slate-900 dark:text-white">
                       {a.pacienteNome}
                     </div>
+                    {isProfissionalSaude && onOpenConsultationForPaciente && (
+                      <Button
+                        variant="primary"
+                        size="sm"
+                        onClick={() => onOpenConsultationForPaciente(a.pacienteId)}
+                        className="w-full text-[11px]"
+                      >
+                        Atender
+                      </Button>
+                    )}
                   </Card>
                 ))}
               </div>

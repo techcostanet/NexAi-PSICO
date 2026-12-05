@@ -140,7 +140,7 @@ export const PatientTimeline: React.FC<PatientTimelineProps> = ({
                 Digitalizar
               </Button>
             )}
-            {modules.consultaIa && onOpenConsultation && (
+            {onOpenConsultation && (
               <Button
                 variant="primary"
                 size="sm"
@@ -268,7 +268,11 @@ export const PatientTimeline: React.FC<PatientTimelineProps> = ({
                         <div>
                           <div className="flex items-center gap-2">
                             <span className="text-sm font-bold text-slate-900 dark:text-white">
-                              {isScan ? 'Prontuário Físico Histórico Digitalizado' : 'Evolução Clínica com IA (SOAP)'}
+                              {isScan
+                                ? 'Prontuário Físico Histórico Digitalizado'
+                                : reg.tipoRegistro === 'evolucao_ia'
+                                ? 'Evolução Clínica com IA (SOAP)'
+                                : 'Evolução Clínica (SOAP)'}
                             </span>
                             {isScan ? (
                               <Badge variant="warning">Scan Google Drive</Badge>

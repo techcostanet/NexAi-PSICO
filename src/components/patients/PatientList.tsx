@@ -592,11 +592,11 @@ export const PatientList: React.FC<PatientListProps> = ({
                       </button>
                     )}
 
-                    {modules.consultaIa && isProfissionalSaude && (
+                    {isProfissionalSaude && (
                       <button
                         onClick={() => onOpenConsultationForPaciente(paciente.id)}
                         className="p-1.5 rounded-lg text-slate-500 hover:text-brand-600 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
-                        title="Iniciar Consulta"
+                        title="Iniciar Atendimento"
                       >
                         <Mic className="w-4 h-4" />
                       </button>
