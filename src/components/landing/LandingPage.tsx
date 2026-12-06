@@ -14,6 +14,9 @@ import {
   Stethoscope,
   Brain,
   Target,
+  Mic,
+  Monitor,
+  ListChecks,
 } from 'lucide-react';
 import { Button } from '../ui/Button';
 import { Badge } from '../ui/Badge';
@@ -60,6 +63,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
           <nav className="hidden md:flex items-center gap-6 text-xs font-semibold text-slate-600 dark:text-slate-300">
             <a href="#especialidades" className="hover:text-brand-600 transition-colors">Especialidades</a>
             <a href="#diario" className="hover:text-brand-600 transition-colors">Diário de Emoções</a>
+            <a href="#copiloto" className="hover:text-brand-600 transition-colors">Copiloto IA</a>
             <a href="#recursos" className="hover:text-brand-600 transition-colors">Recursos</a>
             <a href="#planos" className="hover:text-brand-600 transition-colors">Planos</a>
           </nav>
@@ -344,6 +348,135 @@ export const LandingPage: React.FC<LandingPageProps> = ({
               className="text-xs font-bold px-6 shadow-md shadow-brand-500/20"
             >
               <span>Abrir Demonstração do Diário</span>
+            </Button>
+          </div>
+
+        </div>
+      </section>
+
+      {/* 4.5 Diferencial: Copiloto de Atendimento (AI Clinical Scribe) */}
+      <section id="copiloto" className="py-20 bg-gradient-to-b from-slate-50 via-indigo-50/40 to-white dark:from-slate-900 dark:via-indigo-950/20 dark:to-slate-950 border-b border-slate-200/70 dark:border-slate-800">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
+
+          <div className="text-center max-w-3xl mx-auto space-y-4">
+            <Badge variant="brand" size="lg">Copiloto de Atendimento</Badge>
+            <h2 className="text-3xl sm:text-4xl font-extrabold text-slate-900 dark:text-white tracking-tight">
+              Atenção total ao paciente, zero digitação durante a sessão
+            </h2>
+            <p className="text-sm sm:text-base text-slate-600 dark:text-slate-300 leading-relaxed">
+              Seu assistente clínico escuta a conversa no consultório presencial ou no teleatendimento, guarda a transcrição completa e entrega um resumo organizado com tudo que importa para não depender apenas da memória.
+            </p>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+            <div className="p-6 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm hover:shadow-md transition-all space-y-4">
+              <div className="flex items-center gap-2">
+                <div className="w-11 h-11 rounded-2xl bg-indigo-50 dark:bg-indigo-950/60 text-indigo-600 dark:text-indigo-400 flex items-center justify-center">
+                  <Mic className="w-5 h-5" />
+                </div>
+                <div className="w-11 h-11 rounded-2xl bg-sky-50 dark:bg-sky-950/60 text-sky-600 dark:text-sky-400 flex items-center justify-center">
+                  <Monitor className="w-5 h-5" />
+                </div>
+              </div>
+              <div>
+                <h3 className="text-lg font-bold text-slate-900 dark:text-white">
+                  Presencial e Teleatendimento
+                </h3>
+                <p className="text-xs text-slate-500 dark:text-slate-400 mt-1.5 leading-relaxed">
+                  Captação contínua pelo microfone no consultório ou mixando sua voz com o áudio da videochamada online.
+                </p>
+              </div>
+              <ul className="space-y-2 text-xs text-slate-600 dark:text-slate-300 pt-1">
+                <li className="flex items-center gap-2">
+                  <CheckCircle2 className="w-3.5 h-3.5 text-indigo-600 shrink-0" />
+                  <span>Escuta ativa preparada para sessões longas</span>
+                </li>
+                <li className="flex items-center gap-2">
+                  <CheckCircle2 className="w-3.5 h-3.5 text-indigo-600 shrink-0" />
+                  <span>Transcrição ao vivo com identificação das falas</span>
+                </li>
+                <li className="flex items-center gap-2">
+                  <CheckCircle2 className="w-3.5 h-3.5 text-indigo-600 shrink-0" />
+                  <span>Pausa, retomada e revisão livre antes de salvar</span>
+                </li>
+              </ul>
+            </div>
+
+            <div className="p-6 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm hover:shadow-md transition-all space-y-4">
+              <div className="w-12 h-12 rounded-2xl bg-teal-50 dark:bg-teal-950/60 text-teal-600 dark:text-teal-400 flex items-center justify-center">
+                <ListChecks className="w-6 h-6" />
+              </div>
+              <div>
+                <h3 className="text-lg font-bold text-slate-900 dark:text-white">
+                  Resumo em 6 Etapas
+                </h3>
+                <p className="text-xs text-slate-500 dark:text-slate-400 mt-1.5 leading-relaxed">
+                  A conversa transcrita vira um roteiro estruturado cobrindo cada momento importante do encontro.
+                </p>
+              </div>
+              <ul className="space-y-2 text-xs text-slate-600 dark:text-slate-300 pt-1">
+                <li className="flex items-center gap-2">
+                  <CheckCircle2 className="w-3.5 h-3.5 text-teal-600 shrink-0" />
+                  <span>Abertura, queixas, emoções e intervenções</span>
+                </li>
+                <li className="flex items-center gap-2">
+                  <CheckCircle2 className="w-3.5 h-3.5 text-teal-600 shrink-0" />
+                  <span>Combinados práticos, medicações e riscos</span>
+                </li>
+                <li className="flex items-center gap-2">
+                  <CheckCircle2 className="w-3.5 h-3.5 text-teal-600 shrink-0" />
+                  <span>Pontos de atenção para o próximo encontro</span>
+                </li>
+              </ul>
+            </div>
+
+            <div className="p-6 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm hover:shadow-md transition-all space-y-4">
+              <div className="w-12 h-12 rounded-2xl bg-emerald-50 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400 flex items-center justify-center">
+                <ShieldCheck className="w-6 h-6" />
+              </div>
+              <div>
+                <h3 className="text-lg font-bold text-slate-900 dark:text-white">
+                  Padronizado para Cada Área
+                </h3>
+                <p className="text-xs text-slate-500 dark:text-slate-400 mt-1.5 leading-relaxed">
+                  Gera o prontuário técnico fiel ao método de cada profissão com proteção e consentimento LGPD.
+                </p>
+              </div>
+              <ul className="space-y-2 text-xs text-slate-600 dark:text-slate-300 pt-1">
+                <li className="flex items-center gap-2">
+                  <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
+                  <span>Psiquiatria em padrão SOAP e CID clínico</span>
+                </li>
+                <li className="flex items-center gap-2">
+                  <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
+                  <span>Psicologia documental e Terapia funcional</span>
+                </li>
+                <li className="flex items-center gap-2">
+                  <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
+                  <span>Descarte automático do áudio após transcrever</span>
+                </li>
+              </ul>
+            </div>
+          </div>
+
+          <div className="bg-white dark:bg-slate-900 border border-indigo-200/80 dark:border-indigo-900/50 rounded-3xl p-6 sm:p-8 flex flex-col md:flex-row items-center justify-between gap-6 shadow-sm">
+            <div className="space-y-1 text-center md:text-left">
+              <h4 className="text-lg font-bold text-slate-900 dark:text-white">
+                Tenha o registro completo de cada atendimento no prontuário
+              </h4>
+              <p className="text-xs text-slate-500 dark:text-slate-400">
+                Entre em qualquer um dos 3 consultórios modelo para testar o Copiloto de Atendimento em ação.
+              </p>
+            </div>
+
+            <Button
+              variant="primary"
+              size="md"
+              leftIcon={<Sparkles className="w-4 h-4" />}
+              onClick={onGoToLogin}
+              className="text-xs font-bold px-6 shadow-md shadow-brand-500/20"
+            >
+              <span>Testar Copiloto no Sistema</span>
             </Button>
           </div>
 
