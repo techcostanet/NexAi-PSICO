@@ -4,7 +4,7 @@ import { useAuth } from '../../context/AuthContext';
 import { useSaasPlan } from '../../context/SaasPlanContext';
 import { useToast } from '../../context/ToastContext';
 import { Modal } from '../ui/Modal';
-import { AudioConsultationRecorder } from './AudioConsultationRecorder';
+import { AudioConsultationRecorder, RecorderSessionMeta } from './AudioConsultationRecorder';
 import { SoapEvolutionEditor } from './SoapEvolutionEditor';
 import { EmotionAnalyticsView } from '../emotions/EmotionAnalyticsView';
 import { ConteudoClinicoSOAP } from '../../types';
@@ -77,6 +77,11 @@ export const ConsultationSessionModal: React.FC<ConsultationSessionModalProps> =
   const [isAiResult, setIsAiResult] = useState<boolean>(false);
   const [transcricao, setTranscricao] = useState<string | undefined>(undefined);
   const [audioDuracao, setAudioDuracao] = useState<number>(0);
+  const [sessionMeta, setSessionMeta] = useState<RecorderSessionMeta>({
+    modalidade: 'presencial',
+    consentimentoPaciente: false,
+    descartarAudioAposResumo: true,
+  });
   const [isSaving, setIsSaving] = useState(false);
   const [showDiaryDetails, setShowDiaryDetails] = useState(false);
   const [useAudioMode, setUseAudioMode] = useState<boolean>(modules.consultaIa);
@@ -146,7 +151,8 @@ export const ConsultationSessionModal: React.FC<ConsultationSessionModalProps> =
   const handleSOAPGenerated = (
     result: GeminiSOAPResponse,
     _audioBlob: Blob | null,
-    duracaoSegundos: number
+    duracaoSegundos: number,
+    meta: RecorderSessionMeta
   ) => {
     setSoapData({
       subjetivo: result.subjetivo,
@@ -155,15 +161,19 @@ export const ConsultationSessionModal: React.FC<ConsultationSessionModalProps> =
       planoTerapeutico: result.planoTerapeutico,
       medicacoesPrescritas: result.medicacoesPrescritas || [],
       alertasRisco: result.alertasRisco,
+      resumoOrganizado: result.resumoOrganizado,
     });
     setIsAiResult(true);
     setTranscricao(result.transcricaoDetectada);
     setAudioDuracao(duracaoSegundos);
+    setSessionMeta(meta);
     setSoapSyncKey((k) => k + 1);
   };
 
-  const handleSalvarEvolucao = async (finalSoap: ConteudoClinicoSOAP) => {
+  const handleSalvarEvolucao = async (finalSoap: ConteudoClinicoSOAP, transcricaoAtualizada?: string) => {
     if (!selectedPaciente) return;
+
+    const transcricaoFinal = transcricaoAtualizada !== undefined ? transcricaoAtualizada : transcricao;
 
     setIsSaving(true);
     try {
@@ -185,7 +195,10 @@ export const ConsultationSessionModal: React.FC<ConsultationSessionModalProps> =
           ? {
               audioMetadados: {
                 duracaoSegundos: audioDuracao,
-                transcricaoBruta: transcricao,
+                modalidade: sessionMeta.modalidade,
+                consentimentoPaciente: sessionMeta.consentimentoPaciente,
+                descartarAudioAposResumo: sessionMeta.descartarAudioAposResumo,
+                transcricaoBruta: transcricaoFinal,
                 resumoGeradoPorIA: true,
                 aprovadoPeloMedico: true,
                 editadoAposIA: true,
@@ -543,17 +556,20 @@ export const ConsultationSessionModal: React.FC<ConsultationSessionModalProps> =
             <AudioConsultationRecorder
               pacienteNome={selectedPaciente?.nomeCompleto}
               especialidade={currentUser.especialidade || 'Psiquiatria'}
+              specialtyType={specialtyConfig.id}
               onSOAPGenerated={handleSOAPGenerated}
             />
           )}
 
-          {/* 2. Editor Estruturado SOAP */}
+          {/* 2. Editor Estruturado SOAP + Resumo + Transcrição */}
           {soapData && (
             <div className={modules.consultaIa && useAudioMode ? 'pt-4 border-t border-slate-200 dark:border-slate-800' : ''}>
               <SoapEvolutionEditor
                 key={`${selectedPacienteId}-${soapSyncKey}`}
                 initialSoap={soapData}
                 transcricao={transcricao}
+                modalidade={isAiResult ? sessionMeta.modalidade : undefined}
+                duracaoSegundos={isAiResult ? audioDuracao : undefined}
                 onSave={handleSalvarEvolucao}
                 isSaving={isSaving}
                 isAiGenerated={isAiResult}

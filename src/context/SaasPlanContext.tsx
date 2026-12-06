@@ -72,7 +72,7 @@ export const INITIAL_DEMO_TENANTS: SaasTenantConfig[] = [
     modulos: {
       diarioHumor: true,
       scannerFichas: false,
-      consultaIa: false,
+      consultaIa: true,
     },
     dataAssinatura: '2026-01-15',
     statusAssinatura: 'demo',
@@ -91,7 +91,7 @@ export const INITIAL_DEMO_TENANTS: SaasTenantConfig[] = [
     modulos: {
       diarioHumor: true,
       scannerFichas: false,
-      consultaIa: false,
+      consultaIa: true,
     },
     dataAssinatura: '2026-02-04',
     statusAssinatura: 'demo',
@@ -110,7 +110,7 @@ export const INITIAL_DEMO_TENANTS: SaasTenantConfig[] = [
     modulos: {
       diarioHumor: true,
       scannerFichas: false,
-      consultaIa: false,
+      consultaIa: true,
     },
     dataAssinatura: '2026-03-10',
     statusAssinatura: 'demo',
@@ -172,7 +172,7 @@ interface SaasPlanContextType {
   resetSaasAdminData: () => void;
 }
 
-const TENANTS_STORAGE_KEY = 'nexai_saas_tenants_v3';
+const TENANTS_STORAGE_KEY = 'nexai_saas_tenants_v4';
 const ACTIVE_TENANT_STORAGE_KEY = 'nexai_saas_active_tenant_id';
 const PRICES_STORAGE_KEY = 'nexai_saas_catalog_prices_v1';
 const LOGS_STORAGE_KEY = 'nexai_saas_audit_logs_v1';

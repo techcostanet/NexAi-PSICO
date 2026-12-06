@@ -5,8 +5,8 @@ export interface AppVersionInfo {
 }
 
 export const APP_VERSION_INFO: AppVersionInfo = {
-  version: '1.0.20',
-  buildDate: '2026-12-05T15:18:00.000Z',
+  version: '1.0.21',
+  buildDate: '2026-12-06T16:58:00.000Z',
   environment: 'production',
 };
 

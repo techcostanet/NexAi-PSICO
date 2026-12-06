@@ -1,3 +1,5 @@
+export type ModalidadeAtendimento = 'presencial' | 'teleatendimento';
+
 export interface Medicacao {
   nome: string;
   dosagem: string;
@@ -6,17 +8,30 @@ export interface Medicacao {
   usoContinuo?: boolean;
 }
 
+export interface ResumoAtendimentoOrganizado {
+  aberturaContextualizacao: string;       // 1. Abertura, contexto e estado inicial na chegada
+  principaisQueixasRelatos: string;       // 2. Principais relatos, eventos da semana e demandas
+  estadoEmocionalComportamental: string;  // 3. Expressão emocional, humor, sono e respostas observadas
+  intervencoesAbordadas: string;          // 4. Intervenções clínicas, reflexões e técnicas aplicadas
+  encaminhamentosCombinados: string;      // 5. Combinados práticos, condutas e tarefas entre sessões
+  pontosAtencaoProximoEncontro: string;   // 6. Pontos de atenção, acompanhamento e foco do próximo encontro
+}
+
 export interface ConteudoClinicoSOAP {
-  subjetivo: string;        // Relato do paciente, queixa principal, evolução dos sintomas, sono
-  objetivo: string;          // Exame do Estado Mental (EEM), afeto, psicomotricidade, pensamento
-  avaliacao: string;         // Hipótese diagnóstica, CID-10/CID-11 ou DSM-5
-  planoTerapeutico: string;  // Condutas, orientações, encaminhamentos, retorno
+  subjetivo: string;        // Bloco 1 (S / D / A)
+  objetivo: string;         // Bloco 2 (O / O / C)
+  avaliacao: string;        // Bloco 3 (A / I / F)
+  planoTerapeutico: string; // Bloco 4 (P / C / P)
   medicacoesPrescritas: Medicacao[];
-  alertasRisco?: string;     // Risco de suicídio, automutilação, intoxicação
+  alertasRisco?: string;    // Risco de suicídio, automutilação, intoxicação
+  resumoOrganizado?: ResumoAtendimentoOrganizado;
 }
 
 export interface AudioMetadados {
   duracaoSegundos: number;
+  modalidade?: ModalidadeAtendimento;
+  consentimentoPaciente?: boolean;
+  descartarAudioAposResumo?: boolean;
   audioBlobUrl?: string;
   transcricaoBruta?: string;
   resumoGeradoPorIA: boolean;
@@ -44,11 +59,11 @@ export interface ProntuarioRegistro {
   especialidade: 'Psiquiatria' | 'Psicologia' | 'Terapia Comportamental' | 'Clínica Geral';
   dataAtendimento: string; // ISO
   tipoRegistro: 'evolucao_ia' | 'evolucao_manual' | 'scan_historico_drive';
-  
+
   conteudoClinico?: ConteudoClinicoSOAP;
   audioMetadados?: AudioMetadados;
   scanDriveMetadados?: ScanDriveMetadados;
-  
+
   criadoEm: string;
   atualizadoEm: string;
 }

@@ -14,6 +14,10 @@ import {
   Sparkles,
   Heart,
   Pill,
+  Mic,
+  ListChecks,
+  Copy,
+  Check,
 } from 'lucide-react';
 import { useDatabase } from '../../context/DatabaseContext';
 import { useAuth } from '../../context/AuthContext';
@@ -42,6 +46,8 @@ export const PatientTimeline: React.FC<PatientTimelineProps> = ({
   const labels = specialtyConfig.evolucaoLabels;
 
   const [activeTab, setActiveTab] = useState<'prontuarios' | 'emocoes'>('prontuarios');
+  const [copiedId, setCopiedId] = useState<string | null>(null);
+  const [expandedTranscriptIds, setExpandedTranscriptIds] = useState<Record<string, boolean>>({});
   const [expandedIds, setExpandedIds] = useState<Record<string, boolean>>({
     [prontuarios[0]?.id || '']: true, // Primeiro registro aberto por padrão
   });
@@ -269,7 +275,7 @@ export const PatientTimeline: React.FC<PatientTimelineProps> = ({
                         className="flex items-center justify-between cursor-pointer p-1"
                       >
                         <div>
-                          <div className="flex items-center gap-2">
+                          <div className="flex flex-wrap items-center gap-2">
                             <span className="text-sm font-bold text-slate-900 dark:text-white">
                               {isScan
                                 ? 'Prontuário Físico Histórico Digitalizado'
@@ -281,6 +287,18 @@ export const PatientTimeline: React.FC<PatientTimelineProps> = ({
                               <Badge variant="warning">Scan Google Drive</Badge>
                             ) : (
                               <Badge variant="brand">Atendimento Clínico</Badge>
+                            )}
+                            {reg.audioMetadados?.modalidade && (
+                              <Badge variant="info" size="sm">
+                                {reg.audioMetadados.modalidade === 'teleatendimento'
+                                  ? 'Teleatendimento'
+                                  : 'Presencial'}
+                              </Badge>
+                            )}
+                            {reg.audioMetadados?.transcricaoBruta && (
+                              <Badge variant="success" size="sm">
+                                Com Transcrição
+                              </Badge>
                             )}
                           </div>
                           <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
@@ -402,6 +420,100 @@ export const PatientTimeline: React.FC<PatientTimelineProps> = ({
                                   </div>
                                 )}
 
+                              {/* Resumo Organizado por Etapas */}
+                              {reg.conteudoClinico.resumoOrganizado && (
+                                <div className="p-3.5 bg-teal-50/60 dark:bg-teal-950/20 border border-teal-200/80 dark:border-teal-900 rounded-xl space-y-2.5">
+                                  <span className="font-bold text-teal-900 dark:text-teal-200 flex items-center gap-1.5">
+                                    <ListChecks className="w-3.5 h-3.5 text-teal-600" />
+                                    Resumo Organizado do Atendimento:
+                                  </span>
+                                  <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5">
+                                    {[
+                                      { label: '1. Abertura e Contexto', val: reg.conteudoClinico.resumoOrganizado.aberturaContextualizacao },
+                                      { label: '2. Principais Relatos', val: reg.conteudoClinico.resumoOrganizado.principaisQueixasRelatos },
+                                      { label: '3. Estado Emocional', val: reg.conteudoClinico.resumoOrganizado.estadoEmocionalComportamental },
+                                      { label: '4. Intervenções Realizadas', val: reg.conteudoClinico.resumoOrganizado.intervencoesAbordadas },
+                                      { label: '5. Combinados e Condutas', val: reg.conteudoClinico.resumoOrganizado.encaminhamentosCombinados },
+                                      { label: '6. Próximo Encontro', val: reg.conteudoClinico.resumoOrganizado.pontosAtencaoProximoEncontro },
+                                    ]
+                                      .filter((item) => item.val)
+                                      .map((item) => (
+                                        <div
+                                          key={item.label}
+                                          className="p-2.5 rounded-lg bg-white/90 dark:bg-slate-800/80 border border-teal-100 dark:border-teal-900/60"
+                                        >
+                                          <span className="text-[11px] font-bold text-teal-800 dark:text-teal-300 block mb-0.5">
+                                            {item.label}
+                                          </span>
+                                          <p className="text-[11px] text-slate-700 dark:text-slate-300 leading-relaxed whitespace-pre-line">
+                                            {item.val}
+                                          </p>
+                                        </div>
+                                      ))}
+                                  </div>
+                                </div>
+                              )}
+
+                            </div>
+                          )}
+
+                          {/* Transcrição Integral Gravada */}
+                          {!isScan && reg.audioMetadados?.transcricaoBruta && (
+                            <div className="p-3.5 bg-slate-100/80 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 rounded-xl space-y-2 text-xs">
+                              <div className="flex flex-wrap items-center justify-between gap-2">
+                                <span className="font-bold text-slate-800 dark:text-slate-100 flex items-center gap-1.5">
+                                  <Mic className="w-3.5 h-3.5 text-brand-600" />
+                                  Transcrição da Conversa
+                                  {reg.audioMetadados.duracaoSegundos > 0 && (
+                                    <span className="font-normal text-slate-500">
+                                      ({Math.max(1, Math.round(reg.audioMetadados.duracaoSegundos / 60))} min)
+                                    </span>
+                                  )}
+                                </span>
+                                <div className="flex items-center gap-2">
+                                  <button
+                                    type="button"
+                                    onClick={() => {
+                                      navigator.clipboard.writeText(reg.audioMetadados?.transcricaoBruta || '');
+                                      setCopiedId(reg.id);
+                                      setTimeout(() => setCopiedId(null), 2000);
+                                    }}
+                                    className="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-[11px] font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-50"
+                                  >
+                                    {copiedId === reg.id ? (
+                                      <>
+                                        <Check className="w-3 h-3 text-emerald-600" />
+                                        Copiado
+                                      </>
+                                    ) : (
+                                      <>
+                                        <Copy className="w-3 h-3" />
+                                        Copiar
+                                      </>
+                                    )}
+                                  </button>
+                                  <button
+                                    type="button"
+                                    onClick={() =>
+                                      setExpandedTranscriptIds((prev) => ({
+                                        ...prev,
+                                        [reg.id]: !prev[reg.id],
+                                      }))
+                                    }
+                                    className="text-[11px] font-bold text-brand-600 dark:text-brand-400 hover:underline"
+                                  >
+                                    {expandedTranscriptIds[reg.id] ? 'Recolher texto' : 'Ver transcrição completa'}
+                                  </button>
+                                </div>
+                              </div>
+
+                              <p
+                                className={`text-[11px] font-mono text-slate-700 dark:text-slate-300 leading-relaxed whitespace-pre-line ${
+                                  expandedTranscriptIds[reg.id] ? '' : 'line-clamp-3'
+                                }`}
+                              >
+                                {reg.audioMetadados.transcricaoBruta}
+                              </p>
                             </div>
                           )}
 
