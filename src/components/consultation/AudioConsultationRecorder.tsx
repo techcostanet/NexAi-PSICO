@@ -112,6 +112,8 @@ export const AudioConsultationRecorder: React.FC<AudioConsultationRecorderProps>
   });
   const [interimText, setInterimText] = useState<string>('');
   const [speechSupported, setSpeechSupported] = useState<boolean>(false);
+  const [micPermission, setMicPermission] = useState<'prompt' | 'granted' | 'denied' | 'unknown'>('unknown');
+  const [micErrorDetail, setMicErrorDetail] = useState<string | null>(null);
   const [teleAudioCapturado, setTeleAudioCapturado] = useState<boolean>(false);
   const [isProcessingAI, setIsProcessingAI] = useState(false);
 
@@ -176,6 +178,19 @@ export const AudioConsultationRecorder: React.FC<AudioConsultationRecorderProps>
   useEffect(() => {
     const SpeechRec = (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition;
     setSpeechSupported(Boolean(SpeechRec));
+
+    if (navigator.permissions?.query) {
+      navigator.permissions
+        .query({ name: 'microphone' as PermissionName })
+        .then((status) => {
+          setMicPermission(status.state as 'prompt' | 'granted' | 'denied');
+          status.onchange = () => {
+            setMicPermission(status.state as 'prompt' | 'granted' | 'denied');
+            if (status.state === 'granted') setMicErrorDetail(null);
+          };
+        })
+        .catch(() => setMicPermission('unknown'));
+    }
   }, []);
 
   // Carrega rascunho se trocar de paciente
@@ -284,7 +299,12 @@ export const AudioConsultationRecorder: React.FC<AudioConsultationRecorderProps>
 
   const spawnSegmentRecorder = (stream: MediaStream, modalidadeAtual: ModalidadeAtendimento) => {
     const mimeType = getSupportedMimeType();
-    const recorder = mimeType ? new MediaRecorder(stream, { mimeType }) : new MediaRecorder(stream);
+    let recorder: MediaRecorder;
+    try {
+      recorder = mimeType ? new MediaRecorder(stream, { mimeType }) : new MediaRecorder(stream);
+    } catch {
+      recorder = new MediaRecorder(stream);
+    }
     mediaRecorderRef.current = recorder;
     segmentChunksRef.current = [];
 
@@ -329,6 +349,67 @@ export const AudioConsultationRecorder: React.FC<AudioConsultationRecorderProps>
     recorder.start();
   };
 
+  // Solicitar / testar permissão nativa do navegador (exibe popup no canto superior esquerdo)
+  const requestMicrophoneStream = async (): Promise<MediaStream> => {
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+      throw new Error('UNSUPPORTED_CONTEXT');
+    }
+    try {
+      return await navigator.mediaDevices.getUserMedia({ audio: true });
+    } catch (firstErr: any) {
+      if (firstErr?.name === 'OverconstrainedError') {
+        return await navigator.mediaDevices.getUserMedia({ audio: true });
+      }
+      throw firstErr;
+    }
+  };
+
+  const handleRequestMicPermission = async () => {
+    setMicErrorDetail(null);
+    try {
+      const testStream = await requestMicrophoneStream();
+      testStream.getTracks().forEach((t) => t.stop());
+      setMicPermission('granted');
+      showToast('Microfone autorizado', 'Permissão concedida pelo navegador. Já pode iniciar a escuta.', 'success');
+    } catch (err: any) {
+      handleMicError(err);
+    }
+  };
+
+  const handleMicError = (err: any) => {
+    const name = err?.name || '';
+    const msg = err?.message || '';
+    if (msg === 'UNSUPPORTED_CONTEXT') {
+      const detail = 'Navegador sem suporte ou acesso fora de HTTPS seguro.';
+      setMicErrorDetail(detail);
+      showToast('Acesso HTTPS necessário', detail, 'warning');
+      return;
+    }
+    if (name === 'NotFoundError' || name === 'DevicesNotFoundError') {
+      const detail = 'Nenhum microfone encontrado neste aparelho. Conecte um fone ou microfone e tente novamente.';
+      setMicErrorDetail(detail);
+      showToast('Microfone não detectado', detail, 'warning');
+      return;
+    }
+    if (name === 'NotReadableError' || name === 'TrackStartError') {
+      const detail = 'O microfone está ocupado ou bloqueado pelo sistema. Feche outros apps usando áudio e tente de novo.';
+      setMicErrorDetail(detail);
+      showToast('Microfone ocupado', detail, 'warning');
+      return;
+    }
+    if (name === 'NotAllowedError' || name === 'PermissionDeniedError') {
+      setMicPermission('denied');
+      const detail =
+        'Permissão bloqueada no navegador ou sistema. Clique no ícone ao lado do endereço (canto superior esquerdo) e mude Microfone para Permitir.';
+      setMicErrorDetail(detail);
+      showToast('Permissão de microfone bloqueada', detail, 'warning');
+      return;
+    }
+    const detail = `Falha ao abrir áudio (${name || 'erro desconhecido'}). Verifique as permissões do navegador.`;
+    setMicErrorDetail(detail);
+    showToast('Erro no áudio', detail, 'warning');
+  };
+
   // Iniciar Gravação (Presencial, Teleatendimento Sala Nativa ou Chamada Externa)
   const startRecording = async () => {
     if (!consentimentoPaciente) {
@@ -340,14 +421,19 @@ export const AudioConsultationRecorder: React.FC<AudioConsultationRecorderProps>
       return;
     }
 
+    setMicErrorDetail(null);
+
+    let micStream: MediaStream;
     try {
-      const micStream = await navigator.mediaDevices.getUserMedia({
-        audio: {
-          echoCancellation: true,
-          noiseSuppression: true,
-          autoGainControl: true,
-        },
-      });
+      micStream = await requestMicrophoneStream();
+      setMicPermission('granted');
+    } catch (err) {
+      console.error('Erro ao obter permissão do microfone:', err);
+      handleMicError(err);
+      return;
+    }
+
+    try {
       activeStreamsRef.current.push(micStream);
 
       let streamParaGravar: MediaStream = micStream;
@@ -461,10 +547,12 @@ export const AudioConsultationRecorder: React.FC<AudioConsultationRecorderProps>
           'info'
         );
       }
-    } catch (err) {
-      console.error('Erro ao iniciar captação:', err);
+    } catch (err: any) {
+      console.error('Erro ao iniciar gravação de áudio:', err);
       cleanupMediaStreams();
-      showToast('Microfone indisponível', 'Permita o acesso ao microfone no navegador.', 'warning');
+      const detail = `Não foi possível iniciar o gravador (${err?.name || 'erro de áudio'}). Tente alternar para Presencial ou recarregar a página.`;
+      setMicErrorDetail(detail);
+      showToast('Falha ao iniciar gravador', detail, 'warning');
     }
   };
 
@@ -751,17 +839,42 @@ export const AudioConsultationRecorder: React.FC<AudioConsultationRecorderProps>
           <span>
             Tempo padrão: <strong className="text-slate-700 dark:text-slate-200">{targetMinutes} min</strong>
           </span>
-          {onRequestOpenFocusMode && (
-            <button
-              type="button"
-              onClick={onRequestOpenFocusMode}
-              className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-900 hover:bg-slate-800 text-slate-100 text-[11px] font-semibold transition"
-            >
-              <Moon className="w-3.5 h-3.5 text-cyan-400" />
-              <span>Tela Foco Escura</span>
-            </button>
-          )}
+          <div className="flex flex-wrap items-center gap-2">
+            {micPermission !== 'granted' && (
+              <button
+                type="button"
+                onClick={handleRequestMicPermission}
+                className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-brand-50 hover:bg-brand-100 text-brand-700 border border-brand-200 text-[11px] font-semibold transition"
+              >
+                <Mic className="w-3.5 h-3.5" />
+                <span>{micPermission === 'denied' ? 'Como Liberar Microfone' : 'Permitir Microfone'}</span>
+              </button>
+            )}
+            {onRequestOpenFocusMode && (
+              <button
+                type="button"
+                onClick={onRequestOpenFocusMode}
+                className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-900 hover:bg-slate-800 text-slate-100 text-[11px] font-semibold transition"
+              >
+                <Moon className="w-3.5 h-3.5 text-cyan-400" />
+                <span>Tela Foco Escura</span>
+              </button>
+            )}
+          </div>
         </div>
+
+        {(micErrorDetail || micPermission === 'denied') && (
+          <div className="w-full p-3 rounded-xl bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800 text-xs text-amber-900 dark:text-amber-200 flex items-start gap-2 text-left">
+            <AlertCircle className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
+            <div>
+              <strong className="block">Microfone precisa de permissão no navegador</strong>
+              <span>
+                {micErrorDetail ||
+                  'Clique no ícone ao lado do endereço do site (canto superior esquerdo), mude Microfone para Permitir e recarregue.'}
+              </span>
+            </div>
+          </div>
+        )}
 
         <div className="text-center">
           <div className="text-3xl font-mono font-bold text-slate-800 dark:text-white tracking-wider">
