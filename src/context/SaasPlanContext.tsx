@@ -22,6 +22,7 @@ export interface SaasTenantConfig {
   modulos: SaasModulesState;
   dataAssinatura: string;
   statusAssinatura: SaasTenantStatus;
+  duracaoPadraoSessaoMinutos?: number;
   modoDemo?: boolean;
   observacoes?: string;
 }
@@ -76,6 +77,7 @@ export const INITIAL_DEMO_TENANTS: SaasTenantConfig[] = [
     },
     dataAssinatura: '2026-01-15',
     statusAssinatura: 'demo',
+    duracaoPadraoSessaoMinutos: 50,
     modoDemo: true,
     observacoes: 'Profissional Demo de Psiquiatria Médica com 15 pacientes completos.',
   },
@@ -95,6 +97,7 @@ export const INITIAL_DEMO_TENANTS: SaasTenantConfig[] = [
     },
     dataAssinatura: '2026-02-04',
     statusAssinatura: 'demo',
+    duracaoPadraoSessaoMinutos: 50,
     modoDemo: true,
     observacoes: 'Profissional Demo de Psicologia Clínica com 15 pacientes completos.',
   },
@@ -114,6 +117,7 @@ export const INITIAL_DEMO_TENANTS: SaasTenantConfig[] = [
     },
     dataAssinatura: '2026-03-10',
     statusAssinatura: 'demo',
+    duracaoPadraoSessaoMinutos: 50,
     modoDemo: true,
     observacoes: 'Profissional Demo de Terapia Comportamental com 15 pacientes completos.',
   },

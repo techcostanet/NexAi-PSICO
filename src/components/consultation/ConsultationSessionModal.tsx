@@ -1,11 +1,12 @@
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useEffect, useMemo, useRef } from 'react';
 import { useDatabase } from '../../context/DatabaseContext';
 import { useAuth } from '../../context/AuthContext';
 import { useSaasPlan } from '../../context/SaasPlanContext';
 import { useToast } from '../../context/ToastContext';
 import { Modal } from '../ui/Modal';
-import { AudioConsultationRecorder, RecorderSessionMeta } from './AudioConsultationRecorder';
+import { AudioConsultationRecorder, RecorderSessionMeta, RecorderLiveState } from './AudioConsultationRecorder';
 import { SoapEvolutionEditor } from './SoapEvolutionEditor';
+import { SessionFocusOverlay } from './SessionFocusOverlay';
 import { EmotionAnalyticsView } from '../emotions/EmotionAnalyticsView';
 import { TeleatendimentoRoom } from '../telehealth/TeleatendimentoRoom';
 import { ConteudoClinicoSOAP } from '../../types';
@@ -24,6 +25,7 @@ import {
   Sparkles,
   FileEdit,
   Mic,
+  Clock,
 } from 'lucide-react';
 
 interface ConsultationSessionModalProps {
@@ -67,9 +69,12 @@ export const ConsultationSessionModal: React.FC<ConsultationSessionModalProps> =
     obterEmocoesDoPaciente,
     atualizarStatusAgendamento,
   } = useDatabase();
-  const { currentUser, specialtyConfig } = useAuth();
-  const { modules } = useSaasPlan();
+  const { currentUser, specialtyConfig, professionalProfile } = useAuth();
+  const { modules, config: saasConfig } = useSaasPlan();
   const { showToast } = useToast();
+
+  const targetSessionMinutes =
+    professionalProfile.duracaoSessaoMinutos || saasConfig.duracaoPadraoSessaoMinutos || 50;
 
   const [selectedPacienteId, setSelectedPacienteId] = useState<string>(
     initialPacienteId || (pacientes.length > 0 ? pacientes[0].id : '')
@@ -90,6 +95,19 @@ export const ConsultationSessionModal: React.FC<ConsultationSessionModalProps> =
   const [useAudioMode, setUseAudioMode] = useState<boolean>(modules.consultaIa);
   const [isVideoRoomOpen, setIsVideoRoomOpen] = useState(false);
   const [remoteAudioStream, setRemoteAudioStream] = useState<MediaStream | null>(null);
+  const [isFocusOverlayOpen, setIsFocusOverlayOpen] = useState(false);
+  const [wakeLockActive, setWakeLockActive] = useState(false);
+  const [sessionClockSeconds, setSessionClockSeconds] = useState(0);
+  const [recorderLiveState, setRecorderLiveState] = useState<RecorderLiveState>({
+    isRecording: false,
+    isPaused: false,
+    elapsedSeconds: 0,
+    blocosTranscritos: 0,
+  });
+
+  const sessionStartMsRef = useRef<number>(Date.now());
+  const wakeLockSentinelRef = useRef<any>(null);
+  const recorderControlsRef = useRef<{ togglePause: () => void; stopRecording: () => void } | null>(null);
 
   // Sincroniza paciente e modo sempre que o modal abrir ou o ID inicial mudar
   useEffect(() => {
@@ -99,6 +117,10 @@ export const ConsultationSessionModal: React.FC<ConsultationSessionModalProps> =
       setShowDiaryDetails(false);
       setIsVideoRoomOpen(false);
       setRemoteAudioStream(null);
+      setIsFocusOverlayOpen(false);
+      setRecorderLiveState({ isRecording: false, isPaused: false, elapsedSeconds: 0, blocosTranscritos: 0 });
+      sessionStartMsRef.current = Date.now();
+      setSessionClockSeconds(0);
       setTranscricao(undefined);
       setAudioDuracao(0);
       setUseAudioMode(modules.consultaIa);
@@ -107,6 +129,65 @@ export const ConsultationSessionModal: React.FC<ConsultationSessionModalProps> =
       setSoapSyncKey((k) => k + 1);
     }
   }, [isOpen, initialPacienteId, modules.consultaIa]);
+
+  // Cronômetro geral da sessão por timestamp real quando não estiver gravando
+  useEffect(() => {
+    if (!isOpen) return;
+    const interval = setInterval(() => {
+      setSessionClockSeconds(Math.floor((Date.now() - sessionStartMsRef.current) / 1000));
+    }, 1000);
+    return () => clearInterval(interval);
+  }, [isOpen]);
+
+  // Screen Wake Lock API para evitar que celular, tablet ou notebook desligue a tela na sessão
+  useEffect(() => {
+    const shouldKeepAwake = isOpen && (recorderLiveState.isRecording || isFocusOverlayOpen);
+
+    const releaseWakeLock = async () => {
+      if (wakeLockSentinelRef.current) {
+        try {
+          await wakeLockSentinelRef.current.release();
+        } catch {
+          // ignore
+        }
+        wakeLockSentinelRef.current = null;
+      }
+      setWakeLockActive(false);
+    };
+
+    const requestWakeLock = async () => {
+      if (!shouldKeepAwake) {
+        await releaseWakeLock();
+        return;
+      }
+      const navAny = navigator as any;
+      if (!navAny.wakeLock?.request) return;
+      try {
+        const sentinel = await navAny.wakeLock.request('screen');
+        wakeLockSentinelRef.current = sentinel;
+        setWakeLockActive(true);
+        sentinel.addEventListener?.('release', () => {
+          setWakeLockActive(false);
+        });
+      } catch {
+        setWakeLockActive(false);
+      }
+    };
+
+    requestWakeLock();
+
+    const handleVisibility = () => {
+      if (document.visibilityState === 'visible' && shouldKeepAwake) {
+        requestWakeLock();
+      }
+    };
+    document.addEventListener('visibilitychange', handleVisibility);
+
+    return () => {
+      document.removeEventListener('visibilitychange', handleVisibility);
+      releaseWakeLock();
+    };
+  }, [isOpen, recorderLiveState.isRecording, isFocusOverlayOpen]);
 
   const selectedPaciente = pacientes.find((p) => p.id === selectedPacienteId);
   const emocoesPaciente = useMemo(
@@ -343,8 +424,46 @@ export const ConsultationSessionModal: React.FC<ConsultationSessionModalProps> =
               </div>
             </div>
 
-            {/* Alternar entre Áudio IA e Manual (quando módulo Consulta IA estiver ativo) */}
-            {modules.consultaIa && (
+            {/* Cronômetro Regressivo e Atalho Tela Escura */}
+            <div className="flex flex-wrap items-center gap-2">
+              {(() => {
+                const elapsed =
+                  recorderLiveState.isRecording || recorderLiveState.elapsedSeconds > 0
+                    ? recorderLiveState.elapsedSeconds
+                    : sessionClockSeconds;
+                const rem = targetSessionMinutes * 60 - elapsed;
+                const abs = Math.abs(rem);
+                const mm = Math.floor(abs / 60).toString().padStart(2, '0');
+                const ss = (abs % 60).toString().padStart(2, '0');
+                const timeText = `${rem < 0 ? '+' : ''}${mm}:${ss}`;
+                const badgeStyle =
+                  rem < 0
+                    ? 'bg-rose-100 text-rose-800 border-rose-200 dark:bg-rose-950/50 dark:text-rose-300 dark:border-rose-800'
+                    : rem <= 300
+                    ? 'bg-amber-100 text-amber-800 border-amber-200 dark:bg-amber-950/50 dark:text-amber-300 dark:border-amber-800'
+                    : 'bg-white text-slate-700 border-slate-200 dark:bg-slate-900 dark:text-slate-200 dark:border-slate-700';
+
+                return (
+                  <>
+                    <div className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl border text-xs font-mono font-bold ${badgeStyle}`}>
+                      <Clock className="w-3.5 h-3.5" />
+                      <span>{timeText}</span>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => setIsFocusOverlayOpen(true)}
+                      className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold transition"
+                      title="Abrir tela escura de foco"
+                    >
+                      <Moon className="w-3.5 h-3.5 text-cyan-400" />
+                      <span>Tela Escura</span>
+                    </button>
+                  </>
+                );
+              })()}
+
+              {/* Alternar entre Áudio IA e Manual (quando módulo Consulta IA estiver ativo) */}
+              {modules.consultaIa && (
               <div className="flex items-center gap-1 bg-white dark:bg-slate-900 p-1 rounded-xl border border-slate-200 dark:border-slate-700 self-start sm:self-center">
                 <button
                   type="button"
@@ -381,7 +500,8 @@ export const ConsultationSessionModal: React.FC<ConsultationSessionModalProps> =
                   <span>Manual</span>
                 </button>
               </div>
-            )}
+              )}
+            </div>
           </div>
 
           {/* RESUMO DO DIÁRIO DO PACIENTE */}
@@ -582,6 +702,11 @@ export const ConsultationSessionModal: React.FC<ConsultationSessionModalProps> =
               specialtyType={specialtyConfig.id}
               remoteAudioStream={remoteAudioStream}
               videoRoomOpen={isVideoRoomOpen}
+              targetMinutes={targetSessionMinutes}
+              autoOpenFocusMode={Boolean(professionalProfile.abrirTelaFocoAutomatica)}
+              controlsRef={recorderControlsRef}
+              onRecorderStateChange={setRecorderLiveState}
+              onRequestOpenFocusMode={() => setIsFocusOverlayOpen(true)}
               onToggleVideoRoom={setIsVideoRoomOpen}
               onOpenApiSettings={onOpenApiSettings}
               onSOAPGenerated={handleSOAPGenerated}
@@ -605,6 +730,25 @@ export const ConsultationSessionModal: React.FC<ConsultationSessionModalProps> =
           )}
         </div>
       )}
+
+      {/* Tela Foco Escura com Cronômetro Regressivo Gigante */}
+      <SessionFocusOverlay
+        isOpen={isFocusOverlayOpen}
+        onClose={() => setIsFocusOverlayOpen(false)}
+        pacienteNome={selectedPaciente?.nomeCompleto}
+        targetMinutes={targetSessionMinutes}
+        elapsedSeconds={
+          recorderLiveState.isRecording || recorderLiveState.elapsedSeconds > 0
+            ? recorderLiveState.elapsedSeconds
+            : sessionClockSeconds
+        }
+        isRecording={recorderLiveState.isRecording}
+        isPaused={recorderLiveState.isPaused}
+        wakeLockActive={wakeLockActive}
+        blocosProcessados={recorderLiveState.blocosTranscritos}
+        onTogglePause={() => recorderControlsRef.current?.togglePause()}
+        onStopAndSummarize={() => recorderControlsRef.current?.stopRecording()}
+      />
     </Modal>
   );
 };

@@ -14,6 +14,7 @@ import {
   MessageSquareText,
   KeyRound,
   Video,
+  Moon,
 } from 'lucide-react';
 import { Button } from '../ui/Button';
 import { Badge } from '../ui/Badge';
@@ -34,6 +35,13 @@ export interface RecorderSessionMeta {
   descartarAudioAposResumo: boolean;
 }
 
+export interface RecorderLiveState {
+  isRecording: boolean;
+  isPaused: boolean;
+  elapsedSeconds: number;
+  blocosTranscritos: number;
+}
+
 interface AudioConsultationRecorderProps {
   pacienteId?: string;
   pacienteNome?: string;
@@ -41,6 +49,11 @@ interface AudioConsultationRecorderProps {
   specialtyType?: SpecialtyType;
   remoteAudioStream?: MediaStream | null;
   videoRoomOpen?: boolean;
+  targetMinutes?: number;
+  autoOpenFocusMode?: boolean;
+  controlsRef?: React.MutableRefObject<{ togglePause: () => void; stopRecording: () => void } | null>;
+  onRecorderStateChange?: (state: RecorderLiveState) => void;
+  onRequestOpenFocusMode?: () => void;
   onToggleVideoRoom?: (open: boolean) => void;
   onOpenApiSettings?: () => void;
   onSOAPGenerated: (
@@ -71,6 +84,11 @@ export const AudioConsultationRecorder: React.FC<AudioConsultationRecorderProps>
   specialtyType,
   remoteAudioStream,
   videoRoomOpen = false,
+  targetMinutes = 50,
+  autoOpenFocusMode = false,
+  controlsRef,
+  onRecorderStateChange,
+  onRequestOpenFocusMode,
   onToggleVideoRoom,
   onOpenApiSettings,
   onSOAPGenerated,
@@ -112,8 +130,48 @@ export const AudioConsultationRecorder: React.FC<AudioConsultationRecorderProps>
   const shouldKeepListeningRef = useRef<boolean>(false);
   const isRotatingRef = useRef<boolean>(false);
   const isRecordingRef = useRef<boolean>(false);
+  const isPausedRef = useRef<boolean>(false);
+  const segmentStartTimestampRef = useRef<number>(0);
+  const accumulatedMsRef = useRef<number>(0);
 
   const hasGeminiKey = Boolean(getGeminiApiKey()?.trim());
+
+  const getCurrentElapsedSeconds = () => {
+    const runningMs =
+      isRecordingRef.current && !isPausedRef.current && segmentStartTimestampRef.current > 0
+        ? Date.now() - segmentStartTimestampRef.current
+        : 0;
+    return Math.floor((accumulatedMsRef.current + runningMs) / 1000);
+  };
+
+  useEffect(() => {
+    if (onRecorderStateChange) {
+      onRecorderStateChange({
+        isRecording,
+        isPaused,
+        elapsedSeconds: seconds,
+        blocosTranscritos,
+      });
+    }
+  }, [isRecording, isPaused, seconds, blocosTranscritos]);
+
+  useEffect(() => {
+    const handleVisibilityCheck = () => {
+      if (document.visibilityState === 'visible' && isRecordingRef.current) {
+        setSeconds(getCurrentElapsedSeconds());
+        if (!isPausedRef.current && mediaRecorderRef.current?.state === 'inactive') {
+          showToast(
+            'Gravação pausada pelo dispositivo',
+            'O bloqueio de tela interrompeu o microfone. Os blocos anteriores estão salvos no rascunho.',
+            'warning'
+          );
+          stopRecording();
+        }
+      }
+    };
+    document.addEventListener('visibilitychange', handleVisibilityCheck);
+    return () => document.removeEventListener('visibilitychange', handleVisibilityCheck);
+  }, []);
 
   useEffect(() => {
     const SpeechRec = (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition;
@@ -365,8 +423,11 @@ export const AudioConsultationRecorder: React.FC<AudioConsultationRecorderProps>
       masterStreamRef.current = streamParaGravar;
       geminiSegmentsTranscriptRef.current = [];
       segmentCounterRef.current = 0;
+      accumulatedMsRef.current = 0;
+      segmentStartTimestampRef.current = Date.now();
       setBlocosTranscritos(0);
       isRecordingRef.current = true;
+      isPausedRef.current = false;
       isRotatingRef.current = false;
 
       spawnSegmentRecorder(streamParaGravar, modalidade);
@@ -377,8 +438,12 @@ export const AudioConsultationRecorder: React.FC<AudioConsultationRecorderProps>
       setSeconds(0);
 
       timerIntervalRef.current = setInterval(() => {
-        setSeconds((prev) => prev + 1);
+        setSeconds(getCurrentElapsedSeconds());
       }, 1000);
+
+      if (autoOpenFocusMode && onRequestOpenFocusMode) {
+        onRequestOpenFocusMode();
+      }
 
       // Rotação automática a cada 90s gerando blocos independentes válidos para sessões longas
       rotationIntervalRef.current = setInterval(() => {
@@ -407,14 +472,22 @@ export const AudioConsultationRecorder: React.FC<AudioConsultationRecorderProps>
     const rec = mediaRecorderRef.current;
     if (!rec) return;
 
-    if (isPaused) {
+    if (isPausedRef.current) {
       if (rec.state === 'paused') rec.resume();
+      segmentStartTimestampRef.current = Date.now();
+      isPausedRef.current = false;
       timerIntervalRef.current = setInterval(() => {
-        setSeconds((prev) => prev + 1);
+        setSeconds(getCurrentElapsedSeconds());
       }, 1000);
       startSpeechRecognition();
       setIsPaused(false);
     } else {
+      if (segmentStartTimestampRef.current > 0) {
+        accumulatedMsRef.current += Date.now() - segmentStartTimestampRef.current;
+        segmentStartTimestampRef.current = 0;
+      }
+      isPausedRef.current = true;
+      setSeconds(getCurrentElapsedSeconds());
       if (rec.state === 'recording') rec.pause();
       if (timerIntervalRef.current) clearInterval(timerIntervalRef.current);
       shouldKeepListeningRef.current = false;
@@ -430,8 +503,16 @@ export const AudioConsultationRecorder: React.FC<AudioConsultationRecorderProps>
   };
 
   const stopRecording = () => {
-    if (isRecording) {
+    if (isRecordingRef.current) {
+      if (!isPausedRef.current && segmentStartTimestampRef.current > 0) {
+        accumulatedMsRef.current += Date.now() - segmentStartTimestampRef.current;
+      }
+      segmentStartTimestampRef.current = 0;
+      const finalElapsed = Math.floor(accumulatedMsRef.current / 1000);
+      setSeconds(finalElapsed);
+
       isRecordingRef.current = false;
+      isPausedRef.current = false;
       isRotatingRef.current = false;
       if (timerIntervalRef.current) clearInterval(timerIntervalRef.current);
       if (rotationIntervalRef.current) clearInterval(rotationIntervalRef.current);
@@ -454,6 +535,10 @@ export const AudioConsultationRecorder: React.FC<AudioConsultationRecorderProps>
       );
     }
   };
+
+  if (controlsRef) {
+    controlsRef.current = { togglePause, stopRecording };
+  }
 
   const resetAudio = () => {
     cleanupMediaStreams();
@@ -662,6 +747,22 @@ export const AudioConsultationRecorder: React.FC<AudioConsultationRecorderProps>
 
       {/* Console Central */}
       <div className="bg-white dark:bg-slate-800/80 rounded-2xl border border-slate-200 dark:border-slate-700 p-5 flex flex-col items-center justify-center space-y-4 shadow-sm">
+        <div className="w-full flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-500">
+          <span>
+            Tempo padrão: <strong className="text-slate-700 dark:text-slate-200">{targetMinutes} min</strong>
+          </span>
+          {onRequestOpenFocusMode && (
+            <button
+              type="button"
+              onClick={onRequestOpenFocusMode}
+              className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-900 hover:bg-slate-800 text-slate-100 text-[11px] font-semibold transition"
+            >
+              <Moon className="w-3.5 h-3.5 text-cyan-400" />
+              <span>Tela Foco Escura</span>
+            </button>
+          )}
+        </div>
+
         <div className="text-center">
           <div className="text-3xl font-mono font-bold text-slate-800 dark:text-white tracking-wider">
             {formatTime(seconds)}

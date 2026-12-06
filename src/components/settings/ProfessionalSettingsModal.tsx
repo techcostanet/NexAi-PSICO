@@ -266,6 +266,61 @@ export const ProfessionalSettingsModal: React.FC<ProfessionalSettingsModalProps>
               </div>
             </div>
 
+            {/* Tempo Padrão do Atendimento e Tela Foco Escura */}
+            <div className="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 space-y-3">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <label className="text-xs font-bold text-slate-800 dark:text-slate-100 block">
+                    Tempo Padrão do Atendimento (Cronômetro)
+                  </label>
+                  <p className="text-[11px] text-slate-500 dark:text-slate-400">
+                    Define a contagem regressiva ao iniciar cada consulta ou sessão
+                  </p>
+                </div>
+                <div className="flex items-center gap-1.5">
+                  {[30, 45, 50, 60].map((min) => (
+                    <button
+                      key={min}
+                      type="button"
+                      onClick={() => setFormData({ ...formData, duracaoSessaoMinutos: min })}
+                      className={`px-2.5 py-1 rounded-lg text-xs font-bold border transition ${
+                        (formData.duracaoSessaoMinutos || 50) === min
+                          ? 'bg-brand-600 border-brand-600 text-white'
+                          : 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300'
+                      }`}
+                    >
+                      {min}m
+                    </button>
+                  ))}
+                  <input
+                    type="number"
+                    min="5"
+                    max="180"
+                    value={formData.duracaoSessaoMinutos ?? 50}
+                    onChange={(e) =>
+                      setFormData({
+                        ...formData,
+                        duracaoSessaoMinutos: Math.max(5, Math.min(180, Number(e.target.value) || 50)),
+                      })
+                    }
+                    className="w-16 px-2 py-1 text-xs font-bold text-center bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg"
+                  />
+                </div>
+              </div>
+
+              <label className="flex items-center gap-2 text-xs text-slate-700 dark:text-slate-200 cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={Boolean(formData.abrirTelaFocoAutomatica)}
+                  onChange={(e) =>
+                    setFormData({ ...formData, abrirTelaFocoAutomatica: e.target.checked })
+                  }
+                  className="rounded text-brand-600 focus:ring-brand-500"
+                />
+                <span>Abrir Tela Foco Escura automaticamente ao iniciar escuta com Copiloto</span>
+              </label>
+            </div>
+
             <div className="pt-3 border-t border-slate-100 dark:border-slate-800 flex justify-end">
               <Button type="submit" variant="primary" size="sm">
                 Salvar

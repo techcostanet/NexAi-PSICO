@@ -113,6 +113,7 @@ export const SaasAdminDashboard: React.FC<SaasAdminDashboardProps> = ({ onBackTo
   const [formCnpj, setFormCnpj] = useState('');
   const [formSpecialty, setFormSpecialty] = useState<SpecialtyType>('psicologia');
   const [formStatus, setFormStatus] = useState<SaasTenantStatus>('ativo');
+  const [formDuracaoSessao, setFormDuracaoSessao] = useState<number>(50);
   const [formObs, setFormObs] = useState('');
   const [formModulos, setFormModulos] = useState<SaasModulesState>({
     diarioHumor: true,
@@ -158,6 +159,7 @@ export const SaasAdminDashboard: React.FC<SaasAdminDashboardProps> = ({ onBackTo
         nome: tenant.responsavelNome || tenant.nomeClinica,
         email: tenant.responsavelEmail || 'contato@nexai.com',
         nomeConsultorio: tenant.nomeClinica,
+        duracaoSessaoMinutos: tenant.duracaoPadraoSessaoMinutos || 50,
       });
     }
     onBackToClinic();
@@ -171,6 +173,7 @@ export const SaasAdminDashboard: React.FC<SaasAdminDashboardProps> = ({ onBackTo
     setFormCnpj('');
     setFormSpecialty('psicologia');
     setFormStatus('ativo');
+    setFormDuracaoSessao(50);
     setFormObs('');
     setFormModulos({ diarioHumor: true, scannerFichas: false, consultaIa: false });
     setShowTenantModal(true);
@@ -184,6 +187,7 @@ export const SaasAdminDashboard: React.FC<SaasAdminDashboardProps> = ({ onBackTo
     setFormCnpj(tenant.cnpj);
     setFormSpecialty(tenant.especialidadeContratada);
     setFormStatus(tenant.statusAssinatura);
+    setFormDuracaoSessao(tenant.duracaoPadraoSessaoMinutos || 50);
     setFormObs(tenant.observacoes || '');
     setFormModulos({ ...tenant.modulos });
     setShowTenantModal(true);
@@ -201,6 +205,7 @@ export const SaasAdminDashboard: React.FC<SaasAdminDashboardProps> = ({ onBackTo
         cnpj: formCnpj.trim() || '00.000.000/0001-00',
         especialidadeContratada: formSpecialty,
         statusAssinatura: formStatus,
+        duracaoPadraoSessaoMinutos: formDuracaoSessao,
         observacoes: formObs.trim(),
         modulos: formModulos,
       });
@@ -213,6 +218,7 @@ export const SaasAdminDashboard: React.FC<SaasAdminDashboardProps> = ({ onBackTo
         cnpj: formCnpj.trim() || '00.000.000/0001-00',
         especialidadeContratada: formSpecialty,
         statusAssinatura: formStatus,
+        duracaoPadraoSessaoMinutos: formDuracaoSessao,
         observacoes: formObs.trim(),
         modulos: formModulos,
       });
@@ -1492,6 +1498,19 @@ export const SaasAdminDashboard: React.FC<SaasAdminDashboardProps> = ({ onBackTo
                     <option value="suspenso">Suspenso</option>
                     <option value="cancelado">Cancelado</option>
                   </select>
+                </div>
+                <div className="sm:col-span-2">
+                  <label className="block text-xs text-slate-400 mb-1">
+                    Tempo Padrão do Atendimento (minutos)
+                  </label>
+                  <input
+                    type="number"
+                    min="5"
+                    max="180"
+                    value={formDuracaoSessao}
+                    onChange={(e) => setFormDuracaoSessao(Math.max(5, Number(e.target.value) || 50))}
+                    className="w-full px-3 py-2 bg-slate-950 border border-slate-700 rounded-lg text-sm text-white outline-none focus:border-indigo-500"
+                  />
                 </div>
               </div>
 

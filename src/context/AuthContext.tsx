@@ -11,6 +11,8 @@ export interface ProfessionalProfile {
   nomeConsultorio: string;
   email: string;
   telefone: string;
+  duracaoSessaoMinutos?: number;
+  abrirTelaFocoAutomatica?: boolean;
 }
 
 export const DEMO_PROFESSIONALS: Record<SpecialtyType, ProfessionalProfile> = {
@@ -23,6 +25,8 @@ export const DEMO_PROFESSIONALS: Record<SpecialtyType, ProfessionalProfile> = {
     nomeConsultorio: 'Consultório de Psiquiatria Integrada',
     email: 'roberto.silveira@nexai.com',
     telefone: '+55 11 98765-4321',
+    duracaoSessaoMinutos: 50,
+    abrirTelaFocoAutomatica: false,
   },
   psicologia: {
     id: 'usr_psico_1',
@@ -33,6 +37,8 @@ export const DEMO_PROFESSIONALS: Record<SpecialtyType, ProfessionalProfile> = {
     nomeConsultorio: 'Espaço Mente Serena Psicologia',
     email: 'camila.nogueira@nexai.com',
     telefone: '+55 11 97654-3210',
+    duracaoSessaoMinutos: 50,
+    abrirTelaFocoAutomatica: false,
   },
   terapia: {
     id: 'usr_terap_1',
@@ -43,6 +49,8 @@ export const DEMO_PROFESSIONALS: Record<SpecialtyType, ProfessionalProfile> = {
     nomeConsultorio: 'Núcleo Comportamento e Equilíbrio',
     email: 'rafael.costa@nexai.com',
     telefone: '+55 11 96543-2109',
+    duracaoSessaoMinutos: 50,
+    abrirTelaFocoAutomatica: false,
   },
 };
 
