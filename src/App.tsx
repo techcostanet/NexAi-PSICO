@@ -18,16 +18,20 @@ import { ProfessionalSettingsModal } from './components/settings/ProfessionalSet
 import { PatientPortalContainer } from './components/patient-portal/PatientPortalContainer';
 import { SaasAdminLogin } from './components/saas-admin/SaasAdminLogin';
 import { SaasAdminDashboard } from './components/saas-admin/SaasAdminDashboard';
+import { PatientTeleconsultationPage } from './components/telehealth/PatientTeleconsultationPage';
 import { ArrowLeft } from 'lucide-react';
 import { Button } from './components/ui/Button';
 import { SpecialtyType } from './types';
 
-type AppRoute = 'landing' | 'login' | 'psico' | 'admin' | 'portal';
+type AppRoute = 'landing' | 'login' | 'psico' | 'admin' | 'portal' | 'tele';
 
 const resolveInitialRoute = (): AppRoute => {
   const path = window.location.pathname.toLowerCase().replace(/\/+$/, '') || '/';
   const params = new URLSearchParams(window.location.search);
 
+  if (path === '/tele' || params.get('sala')) {
+    return 'tele';
+  }
   if (path === '/admin' || params.get('admin') === 'saas' || params.get('master') === 'true') {
     return 'admin';
   }
@@ -58,6 +62,7 @@ export const App: React.FC = () => {
   // Modais de Ação Rápida
   const [isConsultationModalOpen, setIsConsultationModalOpen] = useState(false);
   const [isSettingsModalOpen, setIsSettingsModalOpen] = useState(false);
+  const [settingsDefaultTab, setSettingsDefaultTab] = useState<'perfil' | 'cores' | 'google'>('perfil');
   const [activeConsultationPacienteId, setActiveConsultationPacienteId] = useState<string | undefined>(undefined);
 
   // Função central de navegação entre rotas com atualização da URL do navegador
@@ -68,6 +73,7 @@ export const App: React.FC = () => {
       psico: '/psico',
       admin: '/admin',
       portal: '/portal',
+      tele: '/tele',
     };
 
     const targetPath = routePaths[targetRoute];
@@ -202,7 +208,12 @@ export const App: React.FC = () => {
     );
   }
 
-  // 4. Rota Portal (/portal) -> DIÁRIO DO PACIENTE PWA
+  // 4. Rota Teleatendimento (/tele) -> SALA DO PACIENTE
+  if (route === 'tele') {
+    return <PatientTeleconsultationPage />;
+  }
+
+  // 4b. Rota Portal (/portal) -> DIÁRIO DO PACIENTE PWA
   if (route === 'portal') {
     return (
       <PatientPortalContainer
@@ -242,7 +253,10 @@ export const App: React.FC = () => {
       <Header
         onOpenScanner={() => handleOpenScanner()}
         onOpenConsultation={() => handleOpenConsultation()}
-        onOpenSettings={() => setIsSettingsModalOpen(true)}
+        onOpenSettings={() => {
+          setSettingsDefaultTab('perfil');
+          setIsSettingsModalOpen(true);
+        }}
         onNavigate={(view) => {
           if (view === 'portal_paciente') {
             navigateRoute('portal');
@@ -357,6 +371,11 @@ export const App: React.FC = () => {
         isOpen={isConsultationModalOpen}
         onClose={() => setIsConsultationModalOpen(false)}
         initialPacienteId={activeConsultationPacienteId}
+        onOpenApiSettings={() => {
+          setIsConsultationModalOpen(false);
+          setSettingsDefaultTab('google');
+          setIsSettingsModalOpen(true);
+        }}
         onFinishedSession={(pacienteId) => {
           setSelectedPacienteId(pacienteId);
           setCurrentView('prontuario_detalhe');
@@ -372,6 +391,7 @@ export const App: React.FC = () => {
       <ProfessionalSettingsModal
         isOpen={isSettingsModalOpen}
         onClose={() => setIsSettingsModalOpen(false)}
+        defaultTab={settingsDefaultTab}
       />
 
     </div>

@@ -12,6 +12,8 @@ import {
   ShieldCheck,
   Radio,
   MessageSquareText,
+  KeyRound,
+  Video,
 } from 'lucide-react';
 import { Button } from '../ui/Button';
 import { Badge } from '../ui/Badge';
@@ -33,9 +35,14 @@ export interface RecorderSessionMeta {
 }
 
 interface AudioConsultationRecorderProps {
+  pacienteId?: string;
   pacienteNome?: string;
   especialidade?: string;
   specialtyType?: SpecialtyType;
+  remoteAudioStream?: MediaStream | null;
+  videoRoomOpen?: boolean;
+  onToggleVideoRoom?: (open: boolean) => void;
+  onOpenApiSettings?: () => void;
   onSOAPGenerated: (
     soap: GeminiSOAPResponse,
     audioBlob: Blob | null,
@@ -43,6 +50,8 @@ interface AudioConsultationRecorderProps {
     meta: RecorderSessionMeta
   ) => void;
 }
+
+const SEGMENT_DURATION_MS = 90000; // Blocos independentes de 1m30s com cabeçalho íntegro
 
 function getSupportedMimeType(): string | undefined {
   if (typeof MediaRecorder === 'undefined') return undefined;
@@ -56,13 +65,19 @@ function getSupportedMimeType(): string | undefined {
 }
 
 export const AudioConsultationRecorder: React.FC<AudioConsultationRecorderProps> = ({
+  pacienteId,
   pacienteNome = 'Paciente',
   especialidade = 'Psiquiatria',
   specialtyType,
+  remoteAudioStream,
+  videoRoomOpen = false,
+  onToggleVideoRoom,
+  onOpenApiSettings,
   onSOAPGenerated,
 }) => {
   const { showToast } = useToast();
   const cfg = getSpecialtyConfig(specialtyType);
+  const draftKey = `nexai_copiloto_rascunho_${pacienteId || 'geral'}`;
 
   const [modalidade, setModalidade] = useState<ModalidadeAtendimento>('presencial');
   const [consentimentoPaciente, setConsentimentoPaciente] = useState<boolean>(false);
@@ -71,31 +86,67 @@ export const AudioConsultationRecorder: React.FC<AudioConsultationRecorderProps>
   const [isRecording, setIsRecording] = useState(false);
   const [isPaused, setIsPaused] = useState(false);
   const [seconds, setSeconds] = useState(0);
+  const [blocosTranscritos, setBlocosTranscritos] = useState(0);
   const [audioBlob, setAudioBlob] = useState<Blob | null>(null);
   const [audioUrl, setAudioUrl] = useState<string | null>(null);
-  const [transcricaoAoVivo, setTranscricaoAoVivo] = useState<string>('');
+  const [transcricaoAoVivo, setTranscricaoAoVivo] = useState<string>(() => {
+    return sessionStorage.getItem(`nexai_copiloto_rascunho_${pacienteId || 'geral'}`) || '';
+  });
   const [interimText, setInterimText] = useState<string>('');
   const [speechSupported, setSpeechSupported] = useState<boolean>(false);
   const [teleAudioCapturado, setTeleAudioCapturado] = useState<boolean>(false);
   const [isProcessingAI, setIsProcessingAI] = useState(false);
 
+  const masterStreamRef = useRef<MediaStream | null>(null);
   const mediaRecorderRef = useRef<MediaRecorder | null>(null);
-  const audioChunksRef = useRef<Blob[]>([]);
-  const geminiChunksTranscriptRef = useRef<string[]>([]);
-  const chunkCounterRef = useRef<number>(0);
+  const segmentChunksRef = useRef<Blob[]>([]);
+  const geminiSegmentsTranscriptRef = useRef<string[]>([]);
+  const lastRecordedSegmentBlobRef = useRef<Blob | null>(null);
+  const segmentCounterRef = useRef<number>(0);
+
   const timerIntervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
+  const rotationIntervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
   const activeStreamsRef = useRef<MediaStream[]>([]);
   const audioContextRef = useRef<AudioContext | null>(null);
   const recognitionRef = useRef<any>(null);
   const shouldKeepListeningRef = useRef<boolean>(false);
+  const isRotatingRef = useRef<boolean>(false);
+  const isRecordingRef = useRef<boolean>(false);
+
+  const hasGeminiKey = Boolean(getGeminiApiKey()?.trim());
 
   useEffect(() => {
     const SpeechRec = (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition;
     setSpeechSupported(Boolean(SpeechRec));
   }, []);
 
+  // Carrega rascunho se trocar de paciente
+  useEffect(() => {
+    const saved = sessionStorage.getItem(draftKey) || '';
+    setTranscricaoAoVivo(saved);
+  }, [draftKey]);
+
+  // Auto-salva transcrição em rascunho durante a sessão para evitar perda
+  useEffect(() => {
+    if (transcricaoAoVivo.trim()) {
+      sessionStorage.setItem(draftKey, transcricaoAoVivo);
+    }
+  }, [transcricaoAoVivo, draftKey]);
+
+  // Atualiza status quando a Sala de Vídeo WebRTC conecta a voz remota
+  useEffect(() => {
+    if (remoteAudioStream && remoteAudioStream.getAudioTracks().length > 0) {
+      setModalidade('teleatendimento');
+      setTeleAudioCapturado(true);
+    }
+  }, [remoteAudioStream]);
+
   const cleanupMediaStreams = () => {
     shouldKeepListeningRef.current = false;
+    isRecordingRef.current = false;
+    if (timerIntervalRef.current) clearInterval(timerIntervalRef.current);
+    if (rotationIntervalRef.current) clearInterval(rotationIntervalRef.current);
+
     if (recognitionRef.current) {
       try {
         recognitionRef.current.stop();
@@ -108,6 +159,8 @@ export const AudioConsultationRecorder: React.FC<AudioConsultationRecorderProps>
       stream.getTracks().forEach((track) => track.stop());
     });
     activeStreamsRef.current = [];
+    masterStreamRef.current = null;
+
     if (audioContextRef.current) {
       audioContextRef.current.close().catch(() => undefined);
       audioContextRef.current = null;
@@ -116,7 +169,6 @@ export const AudioConsultationRecorder: React.FC<AudioConsultationRecorderProps>
 
   useEffect(() => {
     return () => {
-      if (timerIntervalRef.current) clearInterval(timerIntervalRef.current);
       cleanupMediaStreams();
     };
   }, []);
@@ -150,7 +202,7 @@ export const AudioConsultationRecorder: React.FC<AudioConsultationRecorderProps>
       };
 
       recognition.onerror = () => {
-        // Reconexão silenciosa controlada no onend se ainda gravando
+        // Reconexão tratada no onend
       };
 
       recognition.onend = () => {
@@ -168,11 +220,58 @@ export const AudioConsultationRecorder: React.FC<AudioConsultationRecorderProps>
       recognitionRef.current = recognition;
       shouldKeepListeningRef.current = true;
     } catch {
-      // Navegador bloqueou SpeechRecognition; segue com gravação em áudio
+      // fallback via blocos Gemini
     }
   };
 
-  // Iniciar Gravação (Presencial ou Teleatendimento)
+  const spawnSegmentRecorder = (stream: MediaStream, modalidadeAtual: ModalidadeAtendimento) => {
+    const mimeType = getSupportedMimeType();
+    const recorder = mimeType ? new MediaRecorder(stream, { mimeType }) : new MediaRecorder(stream);
+    mediaRecorderRef.current = recorder;
+    segmentChunksRef.current = [];
+
+    recorder.ondataavailable = (event) => {
+      if (event.data && event.data.size > 0) {
+        segmentChunksRef.current.push(event.data);
+      }
+    };
+
+    recorder.onstop = () => {
+      const finalType = recorder.mimeType || mimeType || 'audio/webm';
+      const segmentBlob = new Blob(segmentChunksRef.current, { type: finalType });
+      lastRecordedSegmentBlobRef.current = segmentBlob;
+
+      segmentCounterRef.current += 1;
+      const idx = segmentCounterRef.current;
+      const temGemini = Boolean(getGeminiApiKey()?.trim());
+
+      // Cada bloco encerrado possui cabeçalho próprio íntegro -> transcreve com Gemini sem perda!
+      if (temGemini && segmentBlob.size > 3000) {
+        transcreverAudioChunkComGemini(segmentBlob, cfg.id, modalidadeAtual, idx).then((chunkTxt) => {
+          if (chunkTxt) {
+            geminiSegmentsTranscriptRef.current.push(chunkTxt);
+            setBlocosTranscritos((n) => n + 1);
+            if (!speechSupported) {
+              setTranscricaoAoVivo((prev) => (prev ? `${prev}\n${chunkTxt}` : chunkTxt));
+            }
+          }
+        });
+      }
+
+      if (isRotatingRef.current && isRecordingRef.current && masterStreamRef.current) {
+        isRotatingRef.current = false;
+        spawnSegmentRecorder(masterStreamRef.current, modalidadeAtual);
+      } else if (!isRecordingRef.current) {
+        setAudioBlob(segmentBlob);
+        setAudioUrl(URL.createObjectURL(segmentBlob));
+        cleanupMediaStreams();
+      }
+    };
+
+    recorder.start();
+  };
+
+  // Iniciar Gravação (Presencial, Teleatendimento Sala Nativa ou Chamada Externa)
   const startRecording = async () => {
     if (!consentimentoPaciente) {
       showToast(
@@ -196,101 +295,81 @@ export const AudioConsultationRecorder: React.FC<AudioConsultationRecorderProps>
       let streamParaGravar: MediaStream = micStream;
       let capturouChamada = false;
 
-      if (modalidade === 'teleatendimento' && navigator.mediaDevices.getDisplayMedia) {
-        try {
-          const displayStream = await navigator.mediaDevices.getDisplayMedia({
-            video: true,
-            audio: true,
-          });
-          activeStreamsRef.current.push(displayStream);
+      if (modalidade === 'teleatendimento') {
+        // 1. Prioridade: Stream WebRTC nativo da Sala de Vídeo integrada (funciona em PC e Celular!)
+        if (remoteAudioStream && remoteAudioStream.getAudioTracks().length > 0) {
+          const AudioCtx = window.AudioContext || (window as any).webkitAudioContext;
+          const audioCtx = new AudioCtx();
+          audioContextRef.current = audioCtx;
+          const destination = audioCtx.createMediaStreamDestination();
 
-          const displayAudioTracks = displayStream.getAudioTracks();
-          if (displayAudioTracks.length > 0) {
-            const AudioCtx = window.AudioContext || (window as any).webkitAudioContext;
-            const audioCtx = new AudioCtx();
-            audioContextRef.current = audioCtx;
-            const destination = audioCtx.createMediaStreamDestination();
+          audioCtx.createMediaStreamSource(micStream).connect(destination);
+          audioCtx.createMediaStreamSource(new MediaStream(remoteAudioStream.getAudioTracks())).connect(destination);
 
-            const micSource = audioCtx.createMediaStreamSource(micStream);
-            micSource.connect(destination);
+          streamParaGravar = destination.stream;
+          capturouChamada = true;
+          setTeleAudioCapturado(true);
+          showToast(
+            'Sala integrada conectada ao Copiloto',
+            'Captando sua voz e o áudio remoto com fone ou viva-voz.',
+            'success'
+          );
+        } else if (navigator.mediaDevices.getDisplayMedia) {
+          // 2. Alternativa: Chamada externa em outra aba no computador
+          try {
+            const displayStream = await navigator.mediaDevices.getDisplayMedia({
+              video: true,
+              audio: true,
+            });
+            activeStreamsRef.current.push(displayStream);
+            const displayAudioTracks = displayStream.getAudioTracks();
 
-            const callAudioOnlyStream = new MediaStream(displayAudioTracks);
-            const callSource = audioCtx.createMediaStreamSource(callAudioOnlyStream);
-            callSource.connect(destination);
+            if (displayAudioTracks.length > 0) {
+              const AudioCtx = window.AudioContext || (window as any).webkitAudioContext;
+              const audioCtx = new AudioCtx();
+              audioContextRef.current = audioCtx;
+              const destination = audioCtx.createMediaStreamDestination();
 
-            streamParaGravar = destination.stream;
-            capturouChamada = true;
-            setTeleAudioCapturado(true);
-            showToast(
-              'Teleatendimento conectado',
-              'Captando seu microfone e o áudio da chamada juntos.',
-              'success'
-            );
-          } else {
+              audioCtx.createMediaStreamSource(micStream).connect(destination);
+              audioCtx.createMediaStreamSource(new MediaStream(displayAudioTracks)).connect(destination);
+
+              streamParaGravar = destination.stream;
+              capturouChamada = true;
+              setTeleAudioCapturado(true);
+              showToast(
+                'Chamada externa conectada',
+                'Captando seu microfone e o áudio da guia compartilhada.',
+                'success'
+              );
+            } else {
+              setTeleAudioCapturado(false);
+              showToast(
+                'Áudio da guia não selecionado',
+                'Seguindo pelo microfone. Prefira a Sala de Vídeo NexAi ou marque áudio da guia.',
+                'warning'
+              );
+            }
+          } catch {
             setTeleAudioCapturado(false);
             showToast(
-              'Áudio da aba não marcado',
-              'Seguindo com o microfone. Marque "Compartilhar áudio da guia" se usar fone de ouvido.',
-              'warning'
+              'Captura externa cancelada',
+              'Seguindo com microfone. Use a Sala de Vídeo NexAi para captar os dois lados.',
+              'info'
             );
           }
-        } catch {
-          setTeleAudioCapturado(false);
-          showToast(
-            'Captura de aba cancelada',
-            'Seguindo com captação pelo microfone. Prefira áudio em viva-voz para ouvir os dois lados.',
-            'info'
-          );
         }
       } else {
         setTeleAudioCapturado(false);
       }
 
-      const mimeType = getSupportedMimeType();
-      const mediaRecorder = mimeType
-        ? new MediaRecorder(streamParaGravar, { mimeType })
-        : new MediaRecorder(streamParaGravar);
+      masterStreamRef.current = streamParaGravar;
+      geminiSegmentsTranscriptRef.current = [];
+      segmentCounterRef.current = 0;
+      setBlocosTranscritos(0);
+      isRecordingRef.current = true;
+      isRotatingRef.current = false;
 
-      mediaRecorderRef.current = mediaRecorder;
-      audioChunksRef.current = [];
-      geminiChunksTranscriptRef.current = [];
-      chunkCounterRef.current = 0;
-
-      const hasGeminiKey = Boolean(getGeminiApiKey()?.trim());
-
-      mediaRecorder.ondataavailable = (event) => {
-        if (event.data && event.data.size > 0) {
-          audioChunksRef.current.push(event.data);
-          chunkCounterRef.current += 1;
-          const idx = chunkCounterRef.current;
-          // Para sessões longas com API Gemini ativa, transcreve blocos de 60s incrementalmente
-          if (hasGeminiKey && event.data.size > 3000) {
-            transcreverAudioChunkComGemini(event.data, cfg.id, modalidade, idx).then((chunkTxt) => {
-              if (chunkTxt) {
-                geminiChunksTranscriptRef.current.push(chunkTxt);
-                setTranscricaoAoVivo((prev) => {
-                  // Se SpeechRecognition não estiver ativo no navegador, exibe blocos do Gemini em tempo real
-                  if (!speechSupported) {
-                    return prev ? `${prev}\n${chunkTxt}` : chunkTxt;
-                  }
-                  return prev;
-                });
-              }
-            });
-          }
-        }
-      };
-
-      mediaRecorder.onstop = () => {
-        const finalType = mediaRecorder.mimeType || mimeType || 'audio/webm';
-        const finalBlob = new Blob(audioChunksRef.current, { type: finalType });
-        setAudioBlob(finalBlob);
-        setAudioUrl(URL.createObjectURL(finalBlob));
-        cleanupMediaStreams();
-      };
-
-      // Blocos de 60s evitam sobrecarga em sessões de 45–60 min
-      mediaRecorder.start(60000);
+      spawnSegmentRecorder(streamParaGravar, modalidade);
       startSpeechRecognition();
 
       setIsRecording(true);
@@ -301,33 +380,42 @@ export const AudioConsultationRecorder: React.FC<AudioConsultationRecorderProps>
         setSeconds((prev) => prev + 1);
       }, 1000);
 
+      // Rotação automática a cada 90s gerando blocos independentes válidos para sessões longas
+      rotationIntervalRef.current = setInterval(() => {
+        const rec = mediaRecorderRef.current;
+        if (rec && rec.state === 'recording') {
+          isRotatingRef.current = true;
+          rec.stop();
+        }
+      }, SEGMENT_DURATION_MS);
+
       if (!capturouChamada && modalidade === 'presencial') {
         showToast(
           'Escuta presencial iniciada',
-          'A conversa está sendo ouvida e transcrita continuamente.',
+          'A conversa está sendo ouvida e transcrita em blocos contínuos.',
           'info'
         );
       }
     } catch (err) {
       console.error('Erro ao iniciar captação:', err);
       cleanupMediaStreams();
-      showToast('Microfone indisponível', 'Permita o acesso ao microfone nas configurações do navegador.', 'warning');
+      showToast('Microfone indisponível', 'Permita o acesso ao microfone no navegador.', 'warning');
     }
   };
 
-  // Pausar ou Retomar
   const togglePause = () => {
-    if (!mediaRecorderRef.current) return;
+    const rec = mediaRecorderRef.current;
+    if (!rec) return;
 
     if (isPaused) {
-      mediaRecorderRef.current.resume();
+      if (rec.state === 'paused') rec.resume();
       timerIntervalRef.current = setInterval(() => {
         setSeconds((prev) => prev + 1);
       }, 1000);
       startSpeechRecognition();
       setIsPaused(false);
     } else {
-      mediaRecorderRef.current.pause();
+      if (rec.state === 'recording') rec.pause();
       if (timerIntervalRef.current) clearInterval(timerIntervalRef.current);
       shouldKeepListeningRef.current = false;
       if (recognitionRef.current) {
@@ -341,31 +429,40 @@ export const AudioConsultationRecorder: React.FC<AudioConsultationRecorderProps>
     }
   };
 
-  // Concluir Gravação
   const stopRecording = () => {
-    if (mediaRecorderRef.current && isRecording) {
+    if (isRecording) {
+      isRecordingRef.current = false;
+      isRotatingRef.current = false;
       if (timerIntervalRef.current) clearInterval(timerIntervalRef.current);
+      if (rotationIntervalRef.current) clearInterval(rotationIntervalRef.current);
       shouldKeepListeningRef.current = false;
-      mediaRecorderRef.current.stop();
+
+      const rec = mediaRecorderRef.current;
+      if (rec && rec.state !== 'inactive') {
+        rec.stop();
+      } else {
+        cleanupMediaStreams();
+      }
+
       setIsRecording(false);
       setIsPaused(false);
       setInterimText('');
       showToast(
         'Captação concluída',
-        'Clique em "Gerar Resumo e Evolução" para organizar todo o atendimento.',
+        'Clique em "Gerar Resumo e Evolução" para estruturar o prontuário.',
         'success'
       );
     }
   };
 
-  // Resetar
   const resetAudio = () => {
     cleanupMediaStreams();
-    if (timerIntervalRef.current) clearInterval(timerIntervalRef.current);
+    sessionStorage.removeItem(draftKey);
     setAudioBlob(null);
     setAudioUrl(null);
     setTranscricaoAoVivo('');
     setInterimText('');
+    setBlocosTranscritos(0);
     setSeconds(0);
     setTeleAudioCapturado(false);
     setIsRecording(false);
@@ -394,15 +491,17 @@ export const AudioConsultationRecorder: React.FC<AudioConsultationRecorderProps>
   const handleGenerateSummary = async (simulateDemo = false) => {
     setIsProcessingAI(true);
     try {
-      const combinedTranscript =
-        !simulateDemo
-          ? [transcricaoAoVivo.trim(), geminiChunksTranscriptRef.current.join('\n').trim()]
-              .filter(Boolean)
-              .join('\n')
-          : undefined;
+      const geminiChunksText = geminiSegmentsTranscriptRef.current.join('\n').trim();
+      const liveText = transcricaoAoVivo.trim();
+
+      const combinedTranscript = !simulateDemo
+        ? geminiChunksText && liveText && !geminiChunksText.includes(liveText)
+          ? `${liveText}\n\n[Transcrição Detalhada IA]:\n${geminiChunksText}`
+          : geminiChunksText || liveText
+        : undefined;
 
       const soapResult = await processarAudioComGemini(
-        simulateDemo ? null : audioBlob,
+        simulateDemo ? null : audioBlob || lastRecordedSegmentBlobRef.current,
         pacienteNome,
         cfg.id || especialidade,
         {
@@ -417,6 +516,8 @@ export const AudioConsultationRecorder: React.FC<AudioConsultationRecorderProps>
         setAudioUrl(null);
       }
 
+      sessionStorage.removeItem(draftKey);
+
       onSOAPGenerated(soapResult, descartarAudioAposResumo ? null : audioBlob, seconds || 1800, {
         modalidade,
         consentimentoPaciente: simulateDemo ? true : consentimentoPaciente,
@@ -425,7 +526,7 @@ export const AudioConsultationRecorder: React.FC<AudioConsultationRecorderProps>
 
       showToast(
         'Resumo e evolução gerados',
-        `Conteúdo organizado para ${cfg.nomePlano}. Revise antes de salvar.`,
+        `Conteúdo organizado para ${cfg.nomePlano}. Revise antes de assinar.`,
         'success'
       );
     } catch (err) {
@@ -440,7 +541,7 @@ export const AudioConsultationRecorder: React.FC<AudioConsultationRecorderProps>
 
   return (
     <Card className="bg-gradient-to-br from-white to-brand-50/30 dark:from-slate-900 dark:to-brand-950/20 border-brand-200 dark:border-brand-900/50 p-5 sm:p-6 space-y-4">
-      {/* Cabeçalho do Módulo de Escuta */}
+      {/* Cabeçalho do Copiloto */}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-2.5">
           <div className="w-9 h-9 rounded-xl bg-brand-100 dark:bg-brand-900/50 text-brand-700 dark:text-brand-300 flex items-center justify-center shrink-0">
@@ -448,24 +549,39 @@ export const AudioConsultationRecorder: React.FC<AudioConsultationRecorderProps>
           </div>
           <div>
             <h3 className="text-sm font-bold text-slate-900 dark:text-white">
-              Escuta Contínua e Transcrição Clínica
+              Copiloto de Atendimento Clínico
             </h3>
             <p className="text-[11px] text-slate-500 dark:text-slate-400">
-              Adaptado para {cfg.nomePlano} • Gera transcrição integral e resumo em 6 etapas
+              {cfg.nomePlano} • Blocos contínuos de 90s + resumo completo em 6 etapas
             </p>
           </div>
         </div>
-        <Badge variant="brand" dot>
-          {cfg.nomeArea}
-        </Badge>
+        <div className="flex items-center gap-2">
+          <Badge variant={hasGeminiKey ? 'success' : 'warning'} dot>
+            {hasGeminiKey ? 'Gemini Ativo' : 'Chave Própria Pendente'}
+          </Badge>
+          {!hasGeminiKey && onOpenApiSettings && (
+            <button
+              type="button"
+              onClick={onOpenApiSettings}
+              className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-amber-100 hover:bg-amber-200 text-amber-900 text-[11px] font-bold transition"
+            >
+              <KeyRound className="w-3 h-3" />
+              Configurar Chave
+            </button>
+          )}
+        </div>
       </div>
 
-      {/* Seletor de Modalidade (Presencial vs Teleatendimento) */}
+      {/* Seletor de Modalidade (Presencial ou Teleatendimento) */}
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
         <button
           type="button"
           disabled={isRecording}
-          onClick={() => setModalidade('presencial')}
+          onClick={() => {
+            setModalidade('presencial');
+            if (videoRoomOpen && onToggleVideoRoom) onToggleVideoRoom(false);
+          }}
           className={`p-3 rounded-xl border text-left transition-all flex items-start gap-2.5 ${
             modalidade === 'presencial'
               ? 'bg-brand-50 dark:bg-brand-950/40 border-brand-500 ring-1 ring-brand-500/30'
@@ -476,32 +592,49 @@ export const AudioConsultationRecorder: React.FC<AudioConsultationRecorderProps>
           <div>
             <span className="text-xs font-bold text-slate-900 dark:text-white block">Presencial</span>
             <span className="text-[11px] text-slate-500 dark:text-slate-400">
-              Capta toda a conversa da sala pelo microfone do consultório
+              Capta toda a conversa da sala pelo microfone
             </span>
           </div>
         </button>
 
-        <button
-          type="button"
-          disabled={isRecording}
-          onClick={() => setModalidade('teleatendimento')}
-          className={`p-3 rounded-xl border text-left transition-all flex items-start gap-2.5 ${
+        <div
+          className={`p-3 rounded-xl border transition-all flex flex-col justify-between gap-2 ${
             modalidade === 'teleatendimento'
               ? 'bg-brand-50 dark:bg-brand-950/40 border-brand-500 ring-1 ring-brand-500/30'
-              : 'bg-white dark:bg-slate-800/60 border-slate-200 dark:border-slate-700 opacity-75 hover:opacity-100'
-          } ${isRecording ? 'cursor-not-allowed' : ''}`}
+              : 'bg-white dark:bg-slate-800/60 border-slate-200 dark:border-slate-700'
+          }`}
         >
-          <Monitor className={`w-4 h-4 mt-0.5 shrink-0 ${modalidade === 'teleatendimento' ? 'text-brand-600' : 'text-slate-400'}`} />
-          <div>
-            <span className="text-xs font-bold text-slate-900 dark:text-white block">Teleatendimento</span>
-            <span className="text-[11px] text-slate-500 dark:text-slate-400">
-              Mixa sua voz com o áudio da guia de videochamada
-            </span>
-          </div>
-        </button>
+          <button
+            type="button"
+            disabled={isRecording}
+            onClick={() => setModalidade('teleatendimento')}
+            className={`text-left flex items-start gap-2.5 w-full ${isRecording ? 'cursor-not-allowed' : ''}`}
+          >
+            <Monitor className={`w-4 h-4 mt-0.5 shrink-0 ${modalidade === 'teleatendimento' ? 'text-brand-600' : 'text-slate-400'}`} />
+            <div>
+              <span className="text-xs font-bold text-slate-900 dark:text-white block">Teleatendimento</span>
+              <span className="text-[11px] text-slate-500 dark:text-slate-400">
+                Sala integrada PWA ou chamada externa no navegador
+              </span>
+            </div>
+          </button>
+
+          {modalidade === 'teleatendimento' && onToggleVideoRoom && (
+            <Button
+              type="button"
+              size="sm"
+              variant={videoRoomOpen ? 'outline' : 'primary'}
+              onClick={() => onToggleVideoRoom(!videoRoomOpen)}
+              leftIcon={<Video className="w-3.5 h-3.5" />}
+              className="text-[11px] h-7 w-full"
+            >
+              {videoRoomOpen ? 'Recolher Sala de Vídeo' : 'Abrir Sala de Vídeo NexAi'}
+            </Button>
+          )}
+        </div>
       </div>
 
-      {/* Consentimento LGPD e Política de Privacidade */}
+      {/* Consentimento LGPD */}
       <div className="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 space-y-2">
         <label className="flex items-start gap-2.5 cursor-pointer text-xs text-slate-700 dark:text-slate-200">
           <input
@@ -512,7 +645,7 @@ export const AudioConsultationRecorder: React.FC<AudioConsultationRecorderProps>
             className="mt-0.5 w-4 h-4 rounded border-slate-300 text-brand-600 focus:ring-brand-500"
           />
           <span>
-            <strong>Consentimento registrado:</strong> O {cfg.termoAtendidoSingular.toLowerCase()} foi informado e autorizou a transcrição desta conversa para composição do prontuário.
+            <strong>Consentimento registrado:</strong> O {cfg.termoAtendidoSingular.toLowerCase()} foi informado e autorizou a transcrição desta conversa para registro no prontuário.
           </span>
         </label>
 
@@ -523,11 +656,11 @@ export const AudioConsultationRecorder: React.FC<AudioConsultationRecorderProps>
             onChange={(e) => setDescartarAudioAposResumo(e.target.checked)}
             className="w-3.5 h-3.5 rounded border-slate-300 text-brand-600 focus:ring-brand-500"
           />
-          <span>Descartar arquivo de áudio após concluir a transcrição (manter somente texto e resumo)</span>
+          <span>Descartar áudio após transcrever (manter somente texto e resumo organizado)</span>
         </label>
       </div>
 
-      {/* Console Central do Gravador */}
+      {/* Console Central */}
       <div className="bg-white dark:bg-slate-800/80 rounded-2xl border border-slate-200 dark:border-slate-700 p-5 flex flex-col items-center justify-center space-y-4 shadow-sm">
         <div className="text-center">
           <div className="text-3xl font-mono font-bold text-slate-800 dark:text-white tracking-wider">
@@ -538,15 +671,14 @@ export const AudioConsultationRecorder: React.FC<AudioConsultationRecorderProps>
               ? isPaused
                 ? 'Escuta pausada'
                 : modalidade === 'teleatendimento' && teleAudioCapturado
-                ? 'Ouvindo chamada online e microfone em tempo real'
-                : 'Ouvindo atendimento continuamente e transcrevendo'
+                ? `Ouvindo teleatendimento e microfone • ${blocosTranscritos} bloco(s) processado(s)`
+                : `Ouvindo continuamente em blocos de 90s • ${blocosTranscritos} bloco(s) processado(s)`
               : readyToProcess
-              ? 'Atendimento capturado. Revise ou gere o resumo organizado abaixo'
+              ? 'Conversa capturada. Gere o resumo organizado abaixo'
               : 'Marque o consentimento e clique no microfone para iniciar'}
           </span>
         </div>
 
-        {/* Animação de Onda Sonora */}
         {isRecording && !isPaused && (
           <div className="flex items-center gap-1.5 h-8 py-1">
             {[40, 75, 90, 50, 85, 100, 60, 95, 45, 80, 65, 30].map((height, i) => (
@@ -562,7 +694,6 @@ export const AudioConsultationRecorder: React.FC<AudioConsultationRecorderProps>
           </div>
         )}
 
-        {/* Player opcional caso usuário opte por reter áudio */}
         {audioUrl && !isRecording && !descartarAudioAposResumo && (
           <div className="w-full max-w-md bg-slate-50 dark:bg-slate-900 p-3 rounded-xl flex items-center gap-3 border border-slate-200 dark:border-slate-800">
             <Volume2 className="w-5 h-5 text-brand-600 flex-shrink-0" />
@@ -570,7 +701,6 @@ export const AudioConsultationRecorder: React.FC<AudioConsultationRecorderProps>
           </div>
         )}
 
-        {/* Controles */}
         <div className="flex flex-wrap items-center justify-center gap-3 pt-1">
           {!isRecording && !readyToProcess && (
             <button
@@ -651,7 +781,7 @@ export const AudioConsultationRecorder: React.FC<AudioConsultationRecorderProps>
         </div>
       </div>
 
-      {/* Área de Transcrição em Tempo Real e Editável */}
+      {/* Transcrição Contínua Editável */}
       {(isRecording || transcricaoAoVivo || interimText) && (
         <div className="rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 p-4 space-y-2.5">
           <div className="flex flex-wrap items-center justify-between gap-2">
@@ -691,16 +821,14 @@ export const AudioConsultationRecorder: React.FC<AudioConsultationRecorderProps>
             onChange={(e) => setTranscricaoAoVivo(e.target.value)}
             placeholder={
               speechSupported
-                ? 'A transcrição das falas aparecerá aqui automaticamente durante o atendimento. Você também pode editar ou digitar trechos...'
-                : 'Captação de áudio em blocos de 60 segundos ativa. Você pode anotar falas aqui ou processar ao concluir.'
+                ? 'A transcrição aparece aqui automaticamente enquanto vocês conversam...'
+                : 'Captação em blocos de 90 segundos ativa. O texto aparecerá ao processar os blocos.'
             }
             className="w-full px-3 py-2 text-xs font-mono leading-relaxed bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl text-slate-800 dark:text-slate-200 focus:ring-2 focus:ring-brand-500 outline-none"
           />
 
           {interimText && (
-            <p className="text-[11px] text-slate-400 italic truncate">
-              Captando: {interimText}
-            </p>
+            <p className="text-[11px] text-slate-400 italic truncate">Captando: {interimText}</p>
           )}
         </div>
       )}
@@ -713,8 +841,8 @@ export const AudioConsultationRecorder: React.FC<AudioConsultationRecorderProps>
         )}
         <span>
           {modalidade === 'teleatendimento'
-            ? 'No teleatendimento, ao abrir a janela de compartilhamento do navegador, selecione a guia da chamada e marque a opção de compartilhar áudio.'
-            : 'Os trechos são capturados em blocos contínuos e transformados em resumo estruturado para conferência antes de gravar no prontuário.'}
+            ? 'Abra a Sala de Vídeo NexAi acima para captar você e o atendido mesmo no celular ou com fone de ouvido.'
+            : 'Os trechos são fechados em blocos seguros de 90 segundos e salvos em rascunho automático até o fechamento do prontuário.'}
         </span>
       </div>
     </Card>

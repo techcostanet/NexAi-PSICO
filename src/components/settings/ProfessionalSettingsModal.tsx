@@ -398,6 +398,31 @@ export const ProfessionalSettingsModal: React.FC<ProfessionalSettingsModalProps>
                   <span>{geminiTestResult.mensagem}</span>
                 </div>
               )}
+
+              {/* Tutorial Rápido para o Profissional Criar Sua Própria Chave Gemini */}
+              <div className="p-3 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 space-y-2">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <span className="text-[11px] font-bold text-slate-800 dark:text-slate-100">
+                    Como gerar sua Chave API gratuita em 1 minuto
+                  </span>
+                  <a
+                    href="https://aistudio.google.com/apikey"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1 text-[11px] font-bold text-brand-600 dark:text-brand-400 hover:underline"
+                  >
+                    Abrir Google AI Studio
+                  </a>
+                </div>
+                <ol className="text-[11px] text-slate-600 dark:text-slate-300 space-y-1 list-decimal list-inside">
+                  <li>Entre no Google AI Studio com sua conta Google pessoal ou do consultório.</li>
+                  <li>Clique em <strong>Create API key</strong> e copie o código iniciado por <span className="font-mono">AIzaSy...</span>.</li>
+                  <li>Cole no campo acima, clique em <strong>Testar</strong> e depois em <strong>Salvar Configurações</strong>.</li>
+                </ol>
+                <p className="text-[10px] text-slate-400">
+                  O consumo da IA utiliza diretamente a sua conta Google configurada neste dispositivo.
+                </p>
+              </div>
             </div>
 
             {/* 2. Google Drive */}

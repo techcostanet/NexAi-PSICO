@@ -7,6 +7,7 @@ import { Modal } from '../ui/Modal';
 import { AudioConsultationRecorder, RecorderSessionMeta } from './AudioConsultationRecorder';
 import { SoapEvolutionEditor } from './SoapEvolutionEditor';
 import { EmotionAnalyticsView } from '../emotions/EmotionAnalyticsView';
+import { TeleatendimentoRoom } from '../telehealth/TeleatendimentoRoom';
 import { ConteudoClinicoSOAP } from '../../types';
 import { GeminiSOAPResponse } from '../../services/geminiService';
 import { Badge } from '../ui/Badge';
@@ -31,6 +32,7 @@ interface ConsultationSessionModalProps {
   initialPacienteId?: string;
   onFinishedSession?: (pacienteId: string) => void;
   onOpenPatientPortal?: (pacienteId: string) => void;
+  onOpenApiSettings?: () => void;
 }
 
 const EMPTY_SOAP: ConteudoClinicoSOAP = {
@@ -56,6 +58,7 @@ export const ConsultationSessionModal: React.FC<ConsultationSessionModalProps> =
   initialPacienteId,
   onFinishedSession,
   onOpenPatientPortal,
+  onOpenApiSettings,
 }) => {
   const {
     pacientes,
@@ -85,6 +88,8 @@ export const ConsultationSessionModal: React.FC<ConsultationSessionModalProps> =
   const [isSaving, setIsSaving] = useState(false);
   const [showDiaryDetails, setShowDiaryDetails] = useState(false);
   const [useAudioMode, setUseAudioMode] = useState<boolean>(modules.consultaIa);
+  const [isVideoRoomOpen, setIsVideoRoomOpen] = useState(false);
+  const [remoteAudioStream, setRemoteAudioStream] = useState<MediaStream | null>(null);
 
   // Sincroniza paciente e modo sempre que o modal abrir ou o ID inicial mudar
   useEffect(() => {
@@ -92,6 +97,8 @@ export const ConsultationSessionModal: React.FC<ConsultationSessionModalProps> =
       const targetId = initialPacienteId || (pacientes.length > 0 ? pacientes[0].id : '');
       setSelectedPacienteId(targetId);
       setShowDiaryDetails(false);
+      setIsVideoRoomOpen(false);
+      setRemoteAudioStream(null);
       setTranscricao(undefined);
       setAudioDuracao(0);
       setUseAudioMode(modules.consultaIa);
@@ -551,12 +558,32 @@ export const ConsultationSessionModal: React.FC<ConsultationSessionModalProps> =
             </div>
           )}
 
+          {/* Sala de Teleatendimento WebRTC Integrada (Opção 2) */}
+          {modules.consultaIa && useAudioMode && isVideoRoomOpen && (
+            <TeleatendimentoRoom
+              pacienteNome={selectedPaciente?.nomeCompleto}
+              pacienteTelefone={selectedPaciente?.telefone}
+              profissionalNome={currentUser.nome}
+              specialtyConfig={specialtyConfig}
+              onRemoteStreamChange={setRemoteAudioStream}
+              onClose={() => {
+                setIsVideoRoomOpen(false);
+                setRemoteAudioStream(null);
+              }}
+            />
+          )}
+
           {/* 1. Gravador & IA (quando módulo Consulta IA ativo e selecionado modo áudio) */}
           {modules.consultaIa && useAudioMode && (
             <AudioConsultationRecorder
+              pacienteId={selectedPaciente?.id}
               pacienteNome={selectedPaciente?.nomeCompleto}
               especialidade={currentUser.especialidade || 'Psiquiatria'}
               specialtyType={specialtyConfig.id}
+              remoteAudioStream={remoteAudioStream}
+              videoRoomOpen={isVideoRoomOpen}
+              onToggleVideoRoom={setIsVideoRoomOpen}
+              onOpenApiSettings={onOpenApiSettings}
               onSOAPGenerated={handleSOAPGenerated}
             />
           )}
