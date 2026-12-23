@@ -26,6 +26,8 @@ import {
   FileEdit,
   Mic,
   Clock,
+  Play,
+  Pause,
 } from 'lucide-react';
 
 interface ConsultationSessionModalProps {
@@ -77,7 +79,7 @@ export const ConsultationSessionModal: React.FC<ConsultationSessionModalProps> =
     professionalProfile.duracaoSessaoMinutos || saasConfig.duracaoPadraoSessaoMinutos || 50;
 
   const [selectedPacienteId, setSelectedPacienteId] = useState<string>(
-    initialPacienteId || (pacientes.length > 0 ? pacientes[0].id : '')
+    initialPacienteId || ''
   );
 
   const [soapData, setSoapData] = useState<ConteudoClinicoSOAP | null>(null);
@@ -97,6 +99,7 @@ export const ConsultationSessionModal: React.FC<ConsultationSessionModalProps> =
   const [remoteAudioStream, setRemoteAudioStream] = useState<MediaStream | null>(null);
   const [isFocusOverlayOpen, setIsFocusOverlayOpen] = useState(false);
   const [wakeLockActive, setWakeLockActive] = useState(false);
+  const [isManualTimerRunning, setIsManualTimerRunning] = useState(false);
   const [sessionClockSeconds, setSessionClockSeconds] = useState(0);
   const [recorderLiveState, setRecorderLiveState] = useState<RecorderLiveState>({
     isRecording: false,
@@ -105,22 +108,44 @@ export const ConsultationSessionModal: React.FC<ConsultationSessionModalProps> =
     blocosTranscritos: 0,
   });
 
-  const sessionStartMsRef = useRef<number>(Date.now());
+  const manualAccumulatedMsRef = useRef<number>(0);
+  const manualStartedAtRef = useRef<number>(0);
   const wakeLockSentinelRef = useRef<any>(null);
   const recorderControlsRef = useRef<{ togglePause: () => void; stopRecording: () => void } | null>(null);
+
+  const resetManualTimer = () => {
+    manualAccumulatedMsRef.current = 0;
+    manualStartedAtRef.current = 0;
+    setIsManualTimerRunning(false);
+    setSessionClockSeconds(0);
+  };
+
+  const handleToggleManualTimer = () => {
+    if (!selectedPacienteId) return;
+    if (isManualTimerRunning) {
+      if (manualStartedAtRef.current > 0) {
+        manualAccumulatedMsRef.current += Date.now() - manualStartedAtRef.current;
+        manualStartedAtRef.current = 0;
+      }
+      setSessionClockSeconds(Math.floor(manualAccumulatedMsRef.current / 1000));
+      setIsManualTimerRunning(false);
+    } else {
+      manualStartedAtRef.current = Date.now();
+      setIsManualTimerRunning(true);
+    }
+  };
 
   // Sincroniza paciente e modo sempre que o modal abrir ou o ID inicial mudar
   useEffect(() => {
     if (isOpen) {
-      const targetId = initialPacienteId || (pacientes.length > 0 ? pacientes[0].id : '');
+      const targetId = initialPacienteId || '';
       setSelectedPacienteId(targetId);
       setShowDiaryDetails(false);
       setIsVideoRoomOpen(false);
       setRemoteAudioStream(null);
       setIsFocusOverlayOpen(false);
       setRecorderLiveState({ isRecording: false, isPaused: false, elapsedSeconds: 0, blocosTranscritos: 0 });
-      sessionStartMsRef.current = Date.now();
-      setSessionClockSeconds(0);
+      resetManualTimer();
       setTranscricao(undefined);
       setAudioDuracao(0);
       setUseAudioMode(modules.consultaIa);
@@ -130,18 +155,20 @@ export const ConsultationSessionModal: React.FC<ConsultationSessionModalProps> =
     }
   }, [isOpen, initialPacienteId, modules.consultaIa]);
 
-  // Cronômetro geral da sessão por timestamp real quando não estiver gravando
+  // Cronômetro manual da sessão por timestamp real (só avança após clicar em Iniciar)
   useEffect(() => {
-    if (!isOpen) return;
+    if (!isOpen || !isManualTimerRunning || recorderLiveState.isRecording) return;
     const interval = setInterval(() => {
-      setSessionClockSeconds(Math.floor((Date.now() - sessionStartMsRef.current) / 1000));
+      const runningMs = manualStartedAtRef.current > 0 ? Date.now() - manualStartedAtRef.current : 0;
+      setSessionClockSeconds(Math.floor((manualAccumulatedMsRef.current + runningMs) / 1000));
     }, 1000);
     return () => clearInterval(interval);
-  }, [isOpen]);
+  }, [isOpen, isManualTimerRunning, recorderLiveState.isRecording]);
 
   // Screen Wake Lock API para evitar que celular, tablet ou notebook desligue a tela na sessão
   useEffect(() => {
-    const shouldKeepAwake = isOpen && (recorderLiveState.isRecording || isFocusOverlayOpen);
+    const shouldKeepAwake =
+      isOpen && (recorderLiveState.isRecording || isManualTimerRunning || isFocusOverlayOpen);
 
     const releaseWakeLock = async () => {
       if (wakeLockSentinelRef.current) {
@@ -187,7 +214,7 @@ export const ConsultationSessionModal: React.FC<ConsultationSessionModalProps> =
       document.removeEventListener('visibilitychange', handleVisibility);
       releaseWakeLock();
     };
-  }, [isOpen, recorderLiveState.isRecording, isFocusOverlayOpen]);
+  }, [isOpen, recorderLiveState.isRecording, isManualTimerRunning, isFocusOverlayOpen]);
 
   const selectedPaciente = pacientes.find((p) => p.id === selectedPacienteId);
   const emocoesPaciente = useMemo(
@@ -408,6 +435,9 @@ export const ConsultationSessionModal: React.FC<ConsultationSessionModalProps> =
                   value={selectedPacienteId}
                   onChange={(e) => {
                     setSelectedPacienteId(e.target.value);
+                    resetManualTimer();
+                    setIsVideoRoomOpen(false);
+                    setRemoteAudioStream(null);
                     setSoapData(useAudioMode ? null : { ...EMPTY_SOAP });
                     setIsAiResult(false);
                     setTranscricao(undefined);
@@ -415,6 +445,9 @@ export const ConsultationSessionModal: React.FC<ConsultationSessionModalProps> =
                   }}
                   className="mt-0.5 px-2.5 py-1 text-sm bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-600 rounded-xl font-bold text-slate-900 dark:text-white"
                 >
+                  <option value="">
+                    Selecione {specialtyConfig.termoAtendidoSingular.toLowerCase()}...
+                  </option>
                   {pacientes.map((p) => (
                     <option key={p.id} value={p.id}>
                       {p.nomeCompleto} ({p.cpf})
@@ -449,10 +482,27 @@ export const ConsultationSessionModal: React.FC<ConsultationSessionModalProps> =
                       <Clock className="w-3.5 h-3.5" />
                       <span>{timeText}</span>
                     </div>
+                    {!recorderLiveState.isRecording && (
+                      <button
+                        type="button"
+                        disabled={!selectedPaciente}
+                        onClick={handleToggleManualTimer}
+                        className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-xs font-bold transition disabled:opacity-40 disabled:cursor-not-allowed ${
+                          isManualTimerRunning
+                            ? 'bg-amber-100 hover:bg-amber-200 text-amber-900 border border-amber-200 dark:bg-amber-950/50 dark:text-amber-300 dark:border-amber-800'
+                            : 'bg-emerald-600 hover:bg-emerald-500 text-white'
+                        }`}
+                        title={isManualTimerRunning ? 'Pausar cronômetro' : 'Iniciar cronômetro'}
+                      >
+                        {isManualTimerRunning ? <Pause className="w-3.5 h-3.5" /> : <Play className="w-3.5 h-3.5" />}
+                        <span>{isManualTimerRunning ? 'Pausar' : 'Iniciar'}</span>
+                      </button>
+                    )}
                     <button
                       type="button"
+                      disabled={!selectedPaciente}
                       onClick={() => setIsFocusOverlayOpen(true)}
-                      className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold transition"
+                      className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold transition disabled:opacity-40 disabled:cursor-not-allowed"
                       title="Abrir tela escura de foco"
                     >
                       <Moon className="w-3.5 h-3.5 text-cyan-400" />
@@ -678,8 +728,23 @@ export const ConsultationSessionModal: React.FC<ConsultationSessionModalProps> =
             </div>
           )}
 
+          {/* Estado vazio quando nenhum paciente/cliente foi selecionado */}
+          {!selectedPaciente && (
+            <div className="p-8 rounded-2xl border border-dashed border-slate-300 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-800/40 text-center space-y-2">
+              <div className="w-12 h-12 rounded-2xl bg-brand-100 dark:bg-brand-900/40 text-brand-600 dark:text-brand-300 flex items-center justify-center mx-auto">
+                <User className="w-6 h-6" />
+              </div>
+              <h4 className="text-sm font-bold text-slate-900 dark:text-white">
+                Selecione {specialtyConfig.termoAtendidoSingular.toLowerCase()} para começar
+              </h4>
+              <p className="text-xs text-slate-500 dark:text-slate-400 max-w-md mx-auto">
+                Escolha o nome acima. O cronômetro e o Copiloto só iniciam quando você clicar em <strong>Iniciar</strong> ou no botão de gravação.
+              </p>
+            </div>
+          )}
+
           {/* Sala de Teleatendimento WebRTC Integrada (Opção 2) */}
-          {modules.consultaIa && useAudioMode && isVideoRoomOpen && (
+          {selectedPaciente && modules.consultaIa && useAudioMode && isVideoRoomOpen && (
             <TeleatendimentoRoom
               pacienteNome={selectedPaciente?.nomeCompleto}
               pacienteTelefone={selectedPaciente?.telefone}
@@ -694,7 +759,7 @@ export const ConsultationSessionModal: React.FC<ConsultationSessionModalProps> =
           )}
 
           {/* 1. Gravador & IA (quando módulo Consulta IA ativo e selecionado modo áudio) */}
-          {modules.consultaIa && useAudioMode && (
+          {selectedPaciente && modules.consultaIa && useAudioMode && (
             <AudioConsultationRecorder
               pacienteId={selectedPaciente?.id}
               pacienteNome={selectedPaciente?.nomeCompleto}
@@ -714,7 +779,7 @@ export const ConsultationSessionModal: React.FC<ConsultationSessionModalProps> =
           )}
 
           {/* 2. Editor Estruturado SOAP + Resumo + Transcrição */}
-          {soapData && (
+          {selectedPaciente && soapData && (
             <div className={modules.consultaIa && useAudioMode ? 'pt-4 border-t border-slate-200 dark:border-slate-800' : ''}>
               <SoapEvolutionEditor
                 key={`${selectedPacienteId}-${soapSyncKey}`}

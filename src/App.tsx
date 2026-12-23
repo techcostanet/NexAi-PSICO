@@ -12,6 +12,7 @@ import { ScheduleCalendar } from './components/schedule/ScheduleCalendar';
 import { PatientList } from './components/patients/PatientList';
 import { PhysicalChartScanner } from './components/scanner/PhysicalChartScanner';
 import { PatientTimeline } from './components/consultation/PatientTimeline';
+import { CopilotConsultationHub } from './components/consultation/CopilotConsultationHub';
 import { FinancialDashboard } from './components/financial/FinancialDashboard';
 import { ConsultationSessionModal } from './components/consultation/ConsultationSessionModal';
 import { ProfessionalSettingsModal } from './components/settings/ProfessionalSettingsModal';
@@ -117,6 +118,9 @@ export const App: React.FC = () => {
   // Redireciona caso o usuário tente acessar uma tela cujo módulo foi desativado no SaaS
   useEffect(() => {
     if (currentView === 'scanner' && !modules.scannerFichas) {
+      setCurrentView('dashboard');
+    }
+    if (currentView === 'consulta' && !modules.consultaIa) {
       setCurrentView('dashboard');
     }
     if (route === 'portal' && !modules.diarioHumor) {
@@ -319,6 +323,18 @@ export const App: React.FC = () => {
                 } else {
                   setCurrentView('pacientes');
                 }
+              }}
+            />
+          )}
+
+          {/* 4b. Central do Copiloto IA */}
+          {currentView === 'consulta' && modules.consultaIa && (
+            <CopilotConsultationHub
+              onOpenConsultation={(pacId) => handleOpenConsultation(pacId)}
+              onSelectPaciente={handleSelectPaciente}
+              onOpenApiSettings={() => {
+                setSettingsDefaultTab('google');
+                setIsSettingsModalOpen(true);
               }}
             />
           )}

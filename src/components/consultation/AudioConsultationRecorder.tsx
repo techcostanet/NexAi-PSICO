@@ -6,7 +6,6 @@ import {
   Pause,
   Sparkles,
   RefreshCw,
-  Volume2,
   AlertCircle,
   Monitor,
   ShieldCheck,
@@ -99,14 +98,12 @@ export const AudioConsultationRecorder: React.FC<AudioConsultationRecorderProps>
 
   const [modalidade, setModalidade] = useState<ModalidadeAtendimento>('presencial');
   const [consentimentoPaciente, setConsentimentoPaciente] = useState<boolean>(false);
-  const [descartarAudioAposResumo, setDescartarAudioAposResumo] = useState<boolean>(true);
 
   const [isRecording, setIsRecording] = useState(false);
   const [isPaused, setIsPaused] = useState(false);
   const [seconds, setSeconds] = useState(0);
   const [blocosTranscritos, setBlocosTranscritos] = useState(0);
   const [audioBlob, setAudioBlob] = useState<Blob | null>(null);
-  const [audioUrl, setAudioUrl] = useState<string | null>(null);
   const [transcricaoAoVivo, setTranscricaoAoVivo] = useState<string>(() => {
     return sessionStorage.getItem(`nexai_copiloto_rascunho_${pacienteId || 'geral'}`) || '';
   });
@@ -341,7 +338,6 @@ export const AudioConsultationRecorder: React.FC<AudioConsultationRecorderProps>
         spawnSegmentRecorder(masterStreamRef.current, modalidadeAtual);
       } else if (!isRecordingRef.current) {
         setAudioBlob(segmentBlob);
-        setAudioUrl(URL.createObjectURL(segmentBlob));
         cleanupMediaStreams();
       }
     };
@@ -632,7 +628,6 @@ export const AudioConsultationRecorder: React.FC<AudioConsultationRecorderProps>
     cleanupMediaStreams();
     sessionStorage.removeItem(draftKey);
     setAudioBlob(null);
-    setAudioUrl(null);
     setTranscricaoAoVivo('');
     setInterimText('');
     setBlocosTranscritos(0);
@@ -684,17 +679,14 @@ export const AudioConsultationRecorder: React.FC<AudioConsultationRecorderProps>
         }
       );
 
-      if (descartarAudioAposResumo) {
-        setAudioBlob(null);
-        setAudioUrl(null);
-      }
+      setAudioBlob(null);
 
       sessionStorage.removeItem(draftKey);
 
-      onSOAPGenerated(soapResult, descartarAudioAposResumo ? null : audioBlob, seconds || 1800, {
+      onSOAPGenerated(soapResult, null, seconds || 1800, {
         modalidade,
         consentimentoPaciente: simulateDemo ? true : consentimentoPaciente,
-        descartarAudioAposResumo,
+        descartarAudioAposResumo: true,
       });
 
       showToast(
@@ -822,15 +814,10 @@ export const AudioConsultationRecorder: React.FC<AudioConsultationRecorderProps>
           </span>
         </label>
 
-        <label className="flex items-center gap-2.5 cursor-pointer text-[11px] text-slate-500 dark:text-slate-400 pl-0.5">
-          <input
-            type="checkbox"
-            checked={descartarAudioAposResumo}
-            onChange={(e) => setDescartarAudioAposResumo(e.target.checked)}
-            className="w-3.5 h-3.5 rounded border-slate-300 text-brand-600 focus:ring-brand-500"
-          />
-          <span>Descartar áudio após transcrever (manter somente texto e resumo organizado)</span>
-        </label>
+        <p className="text-[11px] text-slate-500 dark:text-slate-400 pl-0.5 flex items-center gap-1.5">
+          <ShieldCheck className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
+          <span>Sigilo garantido: o áudio é descartado automaticamente após gerar a transcrição completa e o resumo.</span>
+        </p>
       </div>
 
       {/* Console Central */}
@@ -905,13 +892,6 @@ export const AudioConsultationRecorder: React.FC<AudioConsultationRecorderProps>
                 }}
               />
             ))}
-          </div>
-        )}
-
-        {audioUrl && !isRecording && !descartarAudioAposResumo && (
-          <div className="w-full max-w-md bg-slate-50 dark:bg-slate-900 p-3 rounded-xl flex items-center gap-3 border border-slate-200 dark:border-slate-800">
-            <Volume2 className="w-5 h-5 text-brand-600 flex-shrink-0" />
-            <audio src={audioUrl} controls className="w-full h-8" />
           </div>
         )}
 
