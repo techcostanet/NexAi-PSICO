@@ -61,17 +61,16 @@ export const ClinicLogin: React.FC<ClinicLoginProps> = ({ onLoginSuccess }) => {
               NexAi<span className="text-brand-600 dark:text-brand-400 font-extrabold">-PSICO</span>
             </h1>
 
-            {/* Número da Versão Debaixo do Nome do Sistema */}
-            <div className="flex items-center justify-center gap-1.5 pt-0.5">
-              <span 
-                className="text-[11px] font-mono font-bold px-2 py-0.5 rounded-full bg-brand-50 dark:bg-brand-950/60 text-brand-700 dark:text-brand-300 border border-brand-200 dark:border-brand-800 shadow-2xs" 
+            {/* Subtítulo e Número da Versão Empilhados */}
+            <div className="flex flex-col items-center justify-center gap-1.5 pt-0.5">
+              <span className="text-xs text-slate-500 dark:text-slate-400 font-medium">
+                Acesso ao Consultório Clínico
+              </span>
+              <span
+                className="text-[11px] font-mono font-bold px-2 py-0.5 rounded-full bg-brand-50 dark:bg-brand-950/60 text-brand-700 dark:text-brand-300 border border-brand-200 dark:border-brand-800 shadow-2xs"
                 title={`Versão ativa do sistema: v${APP_VERSION}`}
               >
                 v{APP_VERSION}
-              </span>
-              <span className="text-xs text-slate-400 dark:text-slate-600">•</span>
-              <span className="text-xs text-slate-500 dark:text-slate-400 font-medium">
-                Acesso ao Consultório Clínico
               </span>
             </div>
           </div>
