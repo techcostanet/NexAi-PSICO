@@ -332,10 +332,6 @@ export const App: React.FC = () => {
             <CopilotConsultationHub
               onOpenConsultation={(pacId) => handleOpenConsultation(pacId)}
               onSelectPaciente={handleSelectPaciente}
-              onOpenApiSettings={() => {
-                setSettingsDefaultTab('google');
-                setIsSettingsModalOpen(true);
-              }}
             />
           )}
 
@@ -387,11 +383,6 @@ export const App: React.FC = () => {
         isOpen={isConsultationModalOpen}
         onClose={() => setIsConsultationModalOpen(false)}
         initialPacienteId={activeConsultationPacienteId}
-        onOpenApiSettings={() => {
-          setIsConsultationModalOpen(false);
-          setSettingsDefaultTab('google');
-          setIsSettingsModalOpen(true);
-        }}
         onFinishedSession={(pacienteId) => {
           setSelectedPacienteId(pacienteId);
           setCurrentView('prontuario_detalhe');

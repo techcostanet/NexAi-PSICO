@@ -14,8 +14,13 @@ export async function uploadProntuarioFisicoParaDrive(
   pdfBlob: Blob,
   nomeArquivo: string
 ): Promise<DriveUploadResult> {
-  // Se houver backend/Cloud Function configurada
-  const backendUrl = import.meta.env.VITE_BACKEND_API_URL;
+  const rootFolderId =
+    localStorage.getItem('nexai_drive_root_folder_id')?.trim() ||
+    import.meta.env.VITE_GOOGLE_DRIVE_ROOT_FOLDER_ID?.trim() ||
+    '';
+  const backendUrl =
+    localStorage.getItem('nexai_saas_ai_endpoint')?.trim() ||
+    import.meta.env.VITE_BACKEND_API_URL;
 
   if (backendUrl && backendUrl.startsWith('http')) {
     try {
@@ -23,6 +28,7 @@ export async function uploadProntuarioFisicoParaDrive(
       formData.append('pacienteId', pacienteId);
       formData.append('pacienteNome', pacienteNome);
       formData.append('nomeArquivo', nomeArquivo);
+      if (rootFolderId) formData.append('rootFolderId', rootFolderId);
       formData.append('file', pdfBlob, nomeArquivo);
 
       const response = await fetch(`${backendUrl}/uploadDriveProntuario`, {
@@ -44,11 +50,13 @@ export async function uploadProntuarioFisicoParaDrive(
 
   const cleanName = pacienteNome.replace(/[^a-zA-Z0-9]/g, '_').toLowerCase();
   const fileId = `drive_file_${Date.now()}_${cleanName}`;
-  const folderId = `folder_${pacienteId.substring(0, 8)}_${cleanName}`;
+  const folderId = rootFolderId || `folder_${pacienteId.substring(0, 8)}_${cleanName}`;
 
   return {
     fileId,
-    webViewLink: `https://drive.google.com/file/d/${fileId}/view`,
+    webViewLink: rootFolderId
+      ? `https://drive.google.com/drive/folders/${rootFolderId}`
+      : `https://drive.google.com/file/d/${fileId}/view`,
     downloadLink: `https://drive.google.com/uc?id=${fileId}`,
     folderId,
   };

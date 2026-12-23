@@ -91,8 +91,47 @@ Retorne APENAS um JSON válido com esta estrutura exata:
 `.trim();
 }
 
+export const SAAS_AI_ENDPOINT_KEY = 'nexai_saas_ai_endpoint';
+export const SAAS_MASTER_GEMINI_KEY = 'nexai_saas_master_gemini_key';
+
+export interface SaasAiStatus {
+  ativo: boolean;
+  modo: 'cloud_function' | 'chave_plataforma' | 'indisponivel';
+  label: string;
+}
+
+export function getSaasAiEndpoint(): string {
+  const saved = localStorage.getItem(SAAS_AI_ENDPOINT_KEY)?.trim() || '';
+  const envUrl = (import.meta.env.VITE_BACKEND_API_URL || '').trim();
+  const candidate = saved || envUrl;
+  if (!candidate || !/^https?:\/\//i.test(candidate)) return '';
+  // Ignora localhost quando a aplicação estiver rodando em domínio público
+  if (
+    typeof window !== 'undefined' &&
+    !/localhost|127\.0\.0\.1/i.test(window.location.hostname) &&
+    /localhost|127\.0\.0\.1/i.test(candidate)
+  ) {
+    return '';
+  }
+  return candidate.replace(/\/+$/, '');
+}
+
 export function getGeminiApiKey(): string | undefined {
-  return localStorage.getItem('nexai_gemini_api_key') || import.meta.env.VITE_GEMINI_API_KEY || undefined;
+  return (
+    localStorage.getItem(SAAS_MASTER_GEMINI_KEY)?.trim() ||
+    import.meta.env.VITE_GEMINI_API_KEY?.trim() ||
+    undefined
+  );
+}
+
+export function getSaasAiStatus(): SaasAiStatus {
+  if (getSaasAiEndpoint()) {
+    return { ativo: true, modo: 'cloud_function', label: 'Cloud Function Ativa' };
+  }
+  if (getGeminiApiKey()) {
+    return { ativo: true, modo: 'chave_plataforma', label: 'IA da Plataforma Ativa' };
+  }
+  return { ativo: false, modo: 'indisponivel', label: 'IA em Standby' };
 }
 
 function getRequestAuth(apiKeyOrToken: string): { urlParam: string; headers: Record<string, string> } {
@@ -209,13 +248,41 @@ export async function transcreverAudioChunkComGemini(
   modalidade: ModalidadeAtendimento,
   trechoNumero: number
 ): Promise<string | null> {
+  if (audioBlob.size < 1500) return null;
+
+  const base64Audio = await blobToBase64(audioBlob);
+  const mimeType = audioBlob.type || 'audio/webm';
+
+  // Prioridade 1: Backend centralizado do SaaS (Cloud Function com chave paga protegida)
+  const endpoint = getSaasAiEndpoint();
+  if (endpoint) {
+    try {
+      const resp = await fetch(`${endpoint}/transcreverTrechoConsulta`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          audioBase64: base64Audio,
+          mimeType,
+          specialty,
+          modalidade,
+          trechoNumero,
+        }),
+      });
+      if (resp.ok) {
+        const data = await resp.json();
+        if (data.transcricao) return String(data.transcricao).trim();
+      }
+    } catch (err) {
+      console.warn('Cloud Function de transcrição indisponível, tentando chave central:', err);
+    }
+  }
+
+  // Prioridade 2: Chave centralizada da plataforma SaaS
   const apiKey = getGeminiApiKey();
-  if (!apiKey || apiKey.trim() === '' || audioBlob.size < 1500) return null;
+  if (!apiKey || apiKey.trim() === '') return null;
 
   const cfg = getSpecialtyConfig(specialty);
   const { urlParam, headers } = getRequestAuth(apiKey);
-  const base64Audio = await blobToBase64(audioBlob);
-  const mimeType = audioBlob.type || 'audio/webm';
 
   for (const modelo of GEMINI_MODELS) {
     try {
@@ -438,13 +505,51 @@ export async function processarAudioComGemini(
   const specialty = resolveSpecialtyType(especialidade);
   const modalidade = options.modalidade || 'presencial';
   const transcricaoPrevia = options.transcricaoPrevia?.trim();
+  const hasAudioValido = Boolean(audioBlob && audioBlob.size > 1500 && audioBlob.size < 14 * 1024 * 1024);
+
+  // Prioridade 1: Backend centralizado do SaaS (Cloud Function com conta paga protegida)
+  const endpoint = getSaasAiEndpoint();
+  if (endpoint && (transcricaoPrevia || hasAudioValido)) {
+    try {
+      const base64Audio = hasAudioValido && audioBlob ? await blobToBase64(audioBlob) : undefined;
+      const resp = await fetch(`${endpoint}/gerarResumoConsulta`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          audioBase64: base64Audio,
+          mimeType: audioBlob?.type || 'audio/webm',
+          transcricaoPrevia,
+          pacienteNome,
+          specialty,
+          modalidade,
+        }),
+      });
+      if (resp.ok) {
+        const parsed = (await resp.json()) as GeminiSOAPResponse;
+        if (specialty !== 'psiquiatria') {
+          parsed.medicacoesPrescritas = [];
+        }
+        if (
+          transcricaoPrevia &&
+          (!parsed.transcricaoDetectada || parsed.transcricaoDetectada.length < transcricaoPrevia.length * 0.5)
+        ) {
+          parsed.transcricaoDetectada = transcricaoPrevia;
+        }
+        parsed.processadoPor = 'gemini';
+        return parsed;
+      }
+    } catch (err) {
+      console.warn('Cloud Function de resumo indisponível, tentando chave central:', err);
+    }
+  }
+
+  // Prioridade 2: Chave centralizada da plataforma SaaS
   const apiKey = getGeminiApiKey();
 
   const promptPrincipal = buildClinicalPrompt(specialty, modalidade, pacienteNome);
 
   if (apiKey && apiKey.trim() !== '') {
     const { urlParam, headers } = getRequestAuth(apiKey);
-    const hasAudioValido = Boolean(audioBlob && audioBlob.size > 1500 && audioBlob.size < 14 * 1024 * 1024);
 
     for (const modelo of GEMINI_MODELS) {
       try {

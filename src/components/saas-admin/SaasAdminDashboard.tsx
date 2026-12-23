@@ -45,6 +45,14 @@ import { useDatabase } from '../../context/DatabaseContext';
 import { SPECIALTY_CONFIGS } from '../../config/specialtyConfig';
 import { SpecialtyType } from '../../types';
 import { APP_VERSION } from '../../version';
+import {
+  getSaasAiEndpoint,
+  getSaasAiStatus,
+  getGeminiApiKey,
+  testarConexaoGemini,
+  SAAS_AI_ENDPOINT_KEY,
+  SAAS_MASTER_GEMINI_KEY,
+} from '../../services/geminiService';
 
 interface SaasAdminDashboardProps {
   onBackToClinic: () => void;
@@ -123,6 +131,77 @@ export const SaasAdminDashboard: React.FC<SaasAdminDashboardProps> = ({ onBackTo
 
   // Edição de preços do catálogo
   const [draftPrices, setDraftPrices] = useState(catalogPrices);
+
+  // Motor Gemini IA centralizado do SaaS (conta paga do dono do sistema)
+  const [saasAiEndpoint, setSaasAiEndpoint] = useState<string>(() => getSaasAiEndpoint());
+  const [saasMasterKey, setSaasMasterKey] = useState<string>(
+    () => localStorage.getItem(SAAS_MASTER_GEMINI_KEY) || ''
+  );
+  const [isTestingAi, setIsTestingAi] = useState(false);
+  const [aiTestResult, setAiTestResult] = useState<{ sucesso: boolean; mensagem: string } | null>(null);
+  const saasAiStatus = getSaasAiStatus();
+
+  const handleSaveSaasAiConfig = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (saasAiEndpoint.trim()) {
+      localStorage.setItem(SAAS_AI_ENDPOINT_KEY, saasAiEndpoint.trim().replace(/\/+$/, ''));
+    } else {
+      localStorage.removeItem(SAAS_AI_ENDPOINT_KEY);
+    }
+    if (saasMasterKey.trim()) {
+      localStorage.setItem(SAAS_MASTER_GEMINI_KEY, saasMasterKey.trim());
+    } else {
+      localStorage.removeItem(SAAS_MASTER_GEMINI_KEY);
+    }
+    setAiTestResult(null);
+    registrarAuditLog(
+      'Motor Gemini IA atualizado',
+      'Plataforma SaaS',
+      saasAiEndpoint.trim() ? 'Endpoint Cloud Function configurado' : 'Configuração central atualizada',
+      'sistema'
+    );
+    notify('Configuração da IA do SaaS salva');
+  };
+
+  const handleTestSaasAi = async () => {
+    setIsTestingAi(true);
+    setAiTestResult(null);
+    const keyToTest = saasMasterKey.trim() || getGeminiApiKey() || '';
+    if (saasAiEndpoint.trim()) {
+      try {
+        const resp = await fetch(`${saasAiEndpoint.trim().replace(/\/+$/, '')}/gerarResumoConsulta`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            transcricaoPrevia: 'Teste de conectividade do motor central NexAi.',
+            pacienteNome: 'Teste Sistema',
+            specialty: 'psiquiatria',
+            modalidade: 'presencial',
+          }),
+        });
+        if (resp.ok) {
+          setAiTestResult({
+            sucesso: true,
+            mensagem: 'Cloud Function do SaaS respondeu corretamente com Gemini.',
+          });
+          setIsTestingAi(false);
+          return;
+        }
+      } catch {
+        // segue para teste da chave se informada
+      }
+    }
+    if (keyToTest) {
+      const res = await testarConexaoGemini(keyToTest);
+      setAiTestResult(res);
+    } else {
+      setAiTestResult({
+        sucesso: false,
+        mensagem: 'Informe a URL da Cloud Function publicada ou uma chave Gemini da plataforma.',
+      });
+    }
+    setIsTestingAi(false);
+  };
 
   const notify = (msg: string) => {
     setFeedbackMsg(msg);
@@ -1379,7 +1458,80 @@ export const SaasAdminDashboard: React.FC<SaasAdminDashboardProps> = ({ onBackTo
               </Card>
             </div>
 
-            <div className="lg:col-span-2">
+            <div className="lg:col-span-2 space-y-6">
+              <Card className="p-6 bg-slate-900 border-slate-800 space-y-4">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div className="flex items-center gap-2">
+                    <Sparkles className="w-4 h-4 text-cyan-400" />
+                    <div>
+                      <h3 className="text-base font-bold text-white">Motor Gemini IA do SaaS</h3>
+                      <p className="text-xs text-slate-400">
+                        Conta central paga usada automaticamente por todos os profissionais
+                      </p>
+                    </div>
+                  </div>
+                  <Badge variant={saasAiStatus.ativo ? 'success' : 'warning'} dot>
+                    {saasAiStatus.label}
+                  </Badge>
+                </div>
+
+                <form onSubmit={handleSaveSaasAiConfig} className="space-y-3">
+                  <div>
+                    <label className="block text-xs text-slate-400 mb-1">
+                      URL da Cloud Function (Produção)
+                    </label>
+                    <input
+                      type="url"
+                      value={saasAiEndpoint}
+                      onChange={(e) => setSaasAiEndpoint(e.target.value)}
+                      placeholder="https://us-central1-nexai-psico.cloudfunctions.net"
+                      className="w-full px-3 py-2 bg-slate-950 border border-slate-700 rounded-lg text-xs font-mono text-white outline-none focus:border-cyan-500"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-xs text-slate-400 mb-1">
+                      Chave API Gemini do SaaS (Override opcional)
+                    </label>
+                    <input
+                      type="password"
+                      value={saasMasterKey}
+                      onChange={(e) => setSaasMasterKey(e.target.value)}
+                      placeholder="AIzaSy... (em branco usa variável do servidor)"
+                      className="w-full px-3 py-2 bg-slate-950 border border-slate-700 rounded-lg text-xs font-mono text-white outline-none focus:border-cyan-500"
+                    />
+                  </div>
+
+                  {aiTestResult && (
+                    <div
+                      className={`p-2.5 rounded-lg text-xs border ${
+                        aiTestResult.sucesso
+                          ? 'bg-emerald-950/50 border-emerald-700/60 text-emerald-300'
+                          : 'bg-rose-950/50 border-rose-700/60 text-rose-300'
+                      }`}
+                    >
+                      {aiTestResult.mensagem}
+                    </div>
+                  )}
+
+                  <div className="flex flex-wrap items-center justify-end gap-2 pt-1">
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      onClick={handleTestSaasAi}
+                      isLoading={isTestingAi}
+                      className="border-slate-700 text-slate-200 hover:bg-slate-800"
+                    >
+                      Testar Conexão
+                    </Button>
+                    <Button type="submit" size="sm" className="bg-indigo-600 hover:bg-indigo-500">
+                      <Save className="w-3.5 h-3.5 mr-1.5" />
+                      Salvar Configuração IA
+                    </Button>
+                  </div>
+                </form>
+              </Card>
+
               <Card className="p-6 bg-slate-900 border-slate-800">
                 <div className="flex items-center justify-between mb-4">
                   <h3 className="text-base font-bold text-white">Registro de Auditoria</h3>

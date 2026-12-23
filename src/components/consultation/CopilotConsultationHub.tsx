@@ -3,7 +3,6 @@ import {
   Mic,
   Calendar,
   FileText,
-  KeyRound,
   ArrowRight,
   Clock,
   Sparkles,
@@ -11,7 +10,7 @@ import {
 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { useDatabase } from '../../context/DatabaseContext';
-import { getGeminiApiKey } from '../../services/geminiService';
+import { getSaasAiStatus } from '../../services/geminiService';
 import { Card } from '../ui/Card';
 import { Button } from '../ui/Button';
 import { Badge } from '../ui/Badge';
@@ -19,7 +18,6 @@ import { Badge } from '../ui/Badge';
 interface CopilotConsultationHubProps {
   onOpenConsultation: (pacienteId: string) => void;
   onSelectPaciente: (pacienteId: string) => void;
-  onOpenApiSettings: () => void;
 }
 
 const STATUS_LABEL: Record<string, { label: string; variant: 'brand' | 'success' | 'warning' | 'info' | 'neutral' }> = {
@@ -32,13 +30,12 @@ const STATUS_LABEL: Record<string, { label: string; variant: 'brand' | 'success'
 export const CopilotConsultationHub: React.FC<CopilotConsultationHubProps> = ({
   onOpenConsultation,
   onSelectPaciente,
-  onOpenApiSettings,
 }) => {
   const { specialtyConfig } = useAuth();
   const { pacientes, agendamentos, prontuarios } = useDatabase();
   const [pacienteSelecionado, setPacienteSelecionado] = useState<string>('');
 
-  const hasGeminiKey = Boolean(getGeminiApiKey()?.trim());
+  const aiStatus = getSaasAiStatus();
 
   const agendaDestaque = useMemo(() => {
     const hojeStr = new Date().toISOString().split('T')[0];
@@ -88,20 +85,9 @@ export const CopilotConsultationHub: React.FC<CopilotConsultationHubProps> = ({
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
-          <Badge variant={hasGeminiKey ? 'success' : 'warning'} dot>
-            {hasGeminiKey ? 'Gemini Configurado' : 'Chave Pendente'}
+          <Badge variant={aiStatus.ativo ? 'success' : 'info'} dot>
+            {aiStatus.ativo ? 'Copiloto IA Ativo' : 'Escuta Local Ativa'}
           </Badge>
-          {!hasGeminiKey && (
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              leftIcon={<KeyRound className="w-3.5 h-3.5" />}
-              onClick={onOpenApiSettings}
-            >
-              Configurar Chave
-            </Button>
-          )}
         </div>
       </div>
 

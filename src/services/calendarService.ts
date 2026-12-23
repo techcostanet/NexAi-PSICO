@@ -3,7 +3,7 @@ import { Agendamento } from '../types';
 /**
  * Gera link dinâmico para envio de confirmação/lembrete no WhatsApp
  */
-export function gerarLinkWhatsAppLembrete(agendamento: Agendamento, nomeClinica: string = 'NexAi Clínica de Psiquiatria & Psicologia'): string {
+export function gerarLinkWhatsAppLembrete(agendamento: Agendamento, nomeClinica: string = 'NexAi Clínica'): string {
   // Limpa caracteres do telefone
   const telefoneNumeros = agendamento.pacienteTelefone.replace(/\D/g, '');
   const dataFormatada = new Date(agendamento.dataHoraInicio).toLocaleDateString('pt-BR', {
@@ -44,7 +44,9 @@ export function gerarUrlGoogleCalendarWeb(agendamento: Agendamento): string {
   const details = encodeURIComponent(
     `Paciente: ${agendamento.pacienteNome}\nTelefone: ${agendamento.pacienteTelefone}\nTipo: ${agendamento.tipoConsulta}\nProfissional: ${agendamento.profissionalNome}\nNotas: ${agendamento.notasRecepcao || 'Nenhuma'}`
   );
-  const location = encodeURIComponent(agendamento.modalidade === 'presencial' ? 'NexAi Clínica de Psiquiatria' : agendamento.googleMeetLink || 'Google Meet');
+  const location = encodeURIComponent(agendamento.modalidade === 'presencial' ? 'Consultório Presencial' : agendamento.googleMeetLink || 'Teleatendimento');
+  const calendarEmail = localStorage.getItem('nexai_calendar_email')?.trim() || '';
+  const addGuestParam = calendarEmail ? `&add=${encodeURIComponent(calendarEmail)}` : '';
 
-  return `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${title}&dates=${inicio}/${fim}&details=${details}&location=${location}`;
+  return `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${title}&dates=${inicio}/${fim}&details=${details}&location=${location}${addGuestParam}`;
 }

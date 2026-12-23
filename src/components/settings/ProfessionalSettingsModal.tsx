@@ -6,18 +6,14 @@ import { useToast } from '../../context/ToastContext';
 import { useAuth, ProfessionalProfile } from '../../context/AuthContext';
 import { SPECIALTY_CONFIGS } from '../../config/specialtyConfig';
 import { useTheme, ThemeColorId } from '../../context/ThemeContext';
-import { testarConexaoGemini } from '../../services/geminiService';
 import {
   User,
   Palette,
-  Sparkles,
   FolderSync,
   Calendar,
-  Key,
-  CheckCircle2,
-  AlertCircle,
   Check,
   Shield,
+  ExternalLink,
 } from 'lucide-react';
 
 interface ProfessionalSettingsModalProps {
@@ -41,23 +37,30 @@ export const ProfessionalSettingsModal: React.FC<ProfessionalSettingsModalProps>
   // Formulário de Dados Cadastrais
   const [formData, setFormData] = useState<ProfessionalProfile>(professionalProfile);
 
-  // Estados do Google
-  const [geminiKey, setGeminiKey] = useState<string>('');
+  // Estados das Integrações Google do Consultório (Agenda e Drive)
   const [driveFolderId, setDriveFolderId] = useState<string>('');
   const [calendarEmail, setCalendarEmail] = useState<string>('');
-  const [isTestingGemini, setIsTestingGemini] = useState(false);
-  const [geminiTestResult, setGeminiTestResult] = useState<{ sucesso: boolean; mensagem: string } | null>(null);
+  const [calendarAutoSync, setCalendarAutoSync] = useState<boolean>(true);
 
   useEffect(() => {
     if (isOpen) {
       setFormData(professionalProfile);
-      setGeminiKey(localStorage.getItem('nexai_gemini_api_key') || import.meta.env.VITE_GEMINI_API_KEY || '');
-      setDriveFolderId(localStorage.getItem('nexai_drive_root_folder_id') || import.meta.env.VITE_GOOGLE_DRIVE_ROOT_FOLDER_ID || '');
-      setCalendarEmail(localStorage.getItem('nexai_calendar_email') || 'consultorio.nexai@gmail.com');
-      setGeminiTestResult(null);
+      setDriveFolderId(
+        localStorage.getItem('nexai_drive_root_folder_id') ||
+          import.meta.env.VITE_GOOGLE_DRIVE_ROOT_FOLDER_ID ||
+          ''
+      );
+      setCalendarEmail(localStorage.getItem('nexai_calendar_email') || '');
+      setCalendarAutoSync(localStorage.getItem('nexai_calendar_auto_sync') !== 'false');
       if (defaultTab) setActiveTab(defaultTab);
     }
   }, [isOpen, professionalProfile, defaultTab]);
+
+  const extrairIdPastaDrive = (valor: string): string => {
+    const trimmed = valor.trim();
+    const match = trimmed.match(/folders\/([a-zA-Z0-9_-]+)/);
+    return match ? match[1] : trimmed;
+  };
 
   const handleSalvarPerfil = (e: React.FormEvent) => {
     e.preventDefault();
@@ -66,29 +69,22 @@ export const ProfessionalSettingsModal: React.FC<ProfessionalSettingsModalProps>
   };
 
   const handleSalvarGoogle = () => {
-    if (geminiKey) {
-      localStorage.setItem('nexai_gemini_api_key', geminiKey.trim());
+    const cleanFolderId = extrairIdPastaDrive(driveFolderId);
+    if (cleanFolderId) {
+      localStorage.setItem('nexai_drive_root_folder_id', cleanFolderId);
+      setDriveFolderId(cleanFolderId);
     } else {
-      localStorage.removeItem('nexai_gemini_api_key');
+      localStorage.removeItem('nexai_drive_root_folder_id');
     }
 
-    if (driveFolderId) {
-      localStorage.setItem('nexai_drive_root_folder_id', driveFolderId.trim());
-    }
-
-    if (calendarEmail) {
+    if (calendarEmail.trim()) {
       localStorage.setItem('nexai_calendar_email', calendarEmail.trim());
+    } else {
+      localStorage.removeItem('nexai_calendar_email');
     }
 
-    showToast('Configurações Salvas!', 'As integrações Google foram atualizadas.', 'success');
-  };
-
-  const handleTestarGemini = async () => {
-    setIsTestingGemini(true);
-    setGeminiTestResult(null);
-    const res = await testarConexaoGemini(geminiKey);
-    setGeminiTestResult(res);
-    setIsTestingGemini(false);
+    localStorage.setItem('nexai_calendar_auto_sync', calendarAutoSync ? 'true' : 'false');
+    showToast('Configurações Salvas!', 'Google Agenda e Google Drive atualizados.', 'success');
   };
 
   return (
@@ -137,7 +133,7 @@ export const ProfessionalSettingsModal: React.FC<ProfessionalSettingsModalProps>
                 : 'text-slate-600 dark:text-slate-400 hover:text-slate-900'
             }`}
           >
-            <Sparkles className="w-4 h-4" />
+            <Calendar className="w-4 h-4" />
             <span>Google</span>
           </button>
         </div>
@@ -371,100 +367,69 @@ export const ProfessionalSettingsModal: React.FC<ProfessionalSettingsModalProps>
           </div>
         )}
 
-        {/* ABA 3: INTEGRAÇÕES GOOGLE */}
+        {/* ABA 3: INTEGRAÇÕES GOOGLE (AGENDA E DRIVE DO PROFISSIONAL) */}
         {activeTab === 'google' && (
           <div className="space-y-4">
-            
-            {/* 1. Google Gemini Flash AI */}
+            {/* 1. Google Agenda */}
             <div className="p-4 bg-slate-50 dark:bg-slate-800/60 rounded-2xl border border-slate-200 dark:border-slate-700 space-y-3">
-              <div className="flex items-center justify-between">
+              <div className="flex items-center justify-between gap-2">
                 <div className="flex items-center gap-2">
-                  <div className="p-1.5 bg-brand-500/10 text-brand-600 rounded-lg">
-                    <Sparkles className="w-4 h-4" />
+                  <div className="p-1.5 bg-blue-500/10 text-blue-600 rounded-lg">
+                    <Calendar className="w-4 h-4" />
                   </div>
                   <div>
                     <h4 className="text-xs font-bold text-slate-900 dark:text-white">
-                      Google Gemini AI
+                      Google Agenda
                     </h4>
                     <p className="text-[10px] text-slate-500">
-                      Estruturação SOAP e Transcrição Clínica
+                      Sincronize a agenda do sistema com a sua agenda Google
                     </p>
                   </div>
                 </div>
-                <Badge variant={geminiKey ? 'success' : 'neutral'}>
-                  {geminiKey ? 'Ativo' : 'Pendente'}
+                <Badge variant={calendarEmail.trim() ? 'success' : 'neutral'}>
+                  {calendarEmail.trim() ? 'Conectado' : 'Pendente'}
                 </Badge>
               </div>
 
               <div className="space-y-1">
                 <label className="text-[11px] font-semibold text-slate-600 dark:text-slate-400">
-                  Chave API Gemini
+                  E-mail da Conta Google
                 </label>
-                <div className="flex gap-2">
-                  <input
-                    type="password"
-                    value={geminiKey}
-                    onChange={(e) => setGeminiKey(e.target.value)}
-                    placeholder="AIzaSy..."
-                    className="flex-1 px-3 py-1.5 text-xs bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl font-mono"
-                  />
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    onClick={handleTestarGemini}
-                    disabled={isTestingGemini || !geminiKey}
-                  >
-                    {isTestingGemini ? 'Testando...' : 'Testar'}
-                  </Button>
-                </div>
+                <input
+                  type="email"
+                  value={calendarEmail}
+                  onChange={(e) => setCalendarEmail(e.target.value)}
+                  placeholder="seu.consultorio@gmail.com"
+                  className="w-full px-3 py-1.5 text-xs bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl"
+                />
               </div>
 
-              {geminiTestResult && (
-                <div
-                  className={`p-2.5 rounded-xl text-xs flex items-center gap-2 ${
-                    geminiTestResult.sucesso
-                      ? 'bg-emerald-50 text-emerald-800 border border-emerald-200'
-                      : 'bg-rose-50 text-rose-800 border border-rose-200'
-                  }`}
-                >
-                  {geminiTestResult.sucesso ? (
-                    <CheckCircle2 className="w-4 h-4 text-emerald-600 flex-shrink-0" />
-                  ) : (
-                    <AlertCircle className="w-4 h-4 text-rose-600 flex-shrink-0" />
-                  )}
-                  <span>{geminiTestResult.mensagem}</span>
-                </div>
-              )}
+              <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
+                <label className="flex items-center gap-2 text-[11px] text-slate-600 dark:text-slate-300 cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={calendarAutoSync}
+                    onChange={(e) => setCalendarAutoSync(e.target.checked)}
+                    className="rounded text-brand-600 focus:ring-brand-500"
+                  />
+                  <span>Sincronizar novos agendamentos automaticamente</span>
+                </label>
 
-              {/* Tutorial Rápido para o Profissional Criar Sua Própria Chave Gemini */}
-              <div className="p-3 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 space-y-2">
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <span className="text-[11px] font-bold text-slate-800 dark:text-slate-100">
-                    Como gerar sua Chave API gratuita em 1 minuto
-                  </span>
-                  <a
-                    href="https://aistudio.google.com/apikey"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1 text-[11px] font-bold text-brand-600 dark:text-brand-400 hover:underline"
-                  >
-                    Abrir Google AI Studio
-                  </a>
-                </div>
-                <ol className="text-[11px] text-slate-600 dark:text-slate-300 space-y-1 list-decimal list-inside">
-                  <li>Entre no Google AI Studio com sua conta Google pessoal ou do consultório.</li>
-                  <li>Clique em <strong>Create API key</strong> e copie o código iniciado por <span className="font-mono">AIzaSy...</span>.</li>
-                  <li>Cole no campo acima, clique em <strong>Testar</strong> e depois em <strong>Salvar Configurações</strong>.</li>
-                </ol>
-                <p className="text-[10px] text-slate-400">
-                  O consumo da IA utiliza diretamente a sua conta Google configurada neste dispositivo.
-                </p>
+                <a
+                  href="https://calendar.google.com"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1 text-[11px] font-bold text-blue-600 dark:text-blue-400 hover:underline"
+                >
+                  <ExternalLink className="w-3 h-3" />
+                  Abrir Google Agenda
+                </a>
               </div>
             </div>
 
-            {/* 2. Google Drive */}
+            {/* 2. Google Drive (Prontuários Físicos Antigos) */}
             <div className="p-4 bg-slate-50 dark:bg-slate-800/60 rounded-2xl border border-slate-200 dark:border-slate-700 space-y-3">
-              <div className="flex items-center justify-between">
+              <div className="flex items-center justify-between gap-2">
                 <div className="flex items-center gap-2">
                   <div className="p-1.5 bg-amber-500/10 text-amber-600 rounded-lg">
                     <FolderSync className="w-4 h-4" />
@@ -474,59 +439,42 @@ export const ProfessionalSettingsModal: React.FC<ProfessionalSettingsModalProps>
                       Google Drive
                     </h4>
                     <p className="text-[10px] text-slate-500">
-                      Armazenamento de Fichas e PDFs
+                      Pasta pessoal para guardar prontuários físicos antigos em PDF
                     </p>
                   </div>
                 </div>
-                <Badge variant={driveFolderId ? 'success' : 'neutral'}>
-                  {driveFolderId ? 'Conectado' : 'Automático'}
+                <Badge variant={driveFolderId.trim() ? 'success' : 'neutral'}>
+                  {driveFolderId.trim() ? 'Conectado' : 'Pendente'}
                 </Badge>
               </div>
 
               <div className="space-y-1">
                 <label className="text-[11px] font-semibold text-slate-600 dark:text-slate-400">
-                  ID da Pasta Raiz no Drive
+                  Link ou ID da Pasta no Drive
                 </label>
                 <input
                   type="text"
                   value={driveFolderId}
                   onChange={(e) => setDriveFolderId(e.target.value)}
-                  placeholder="Ex: 1A2b3C4d5E..."
+                  placeholder="Cole o link da pasta ou o ID (ex: 1A2b3C4d5E...)"
                   className="w-full px-3 py-1.5 text-xs bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl font-mono"
                 />
               </div>
-            </div>
 
-            {/* 3. Google Calendar */}
-            <div className="p-4 bg-slate-50 dark:bg-slate-800/60 rounded-2xl border border-slate-200 dark:border-slate-700 space-y-3">
-              <div className="flex items-center justify-between">
-                <div className="flex items-center gap-2">
-                  <div className="p-1.5 bg-blue-500/10 text-blue-600 rounded-lg">
-                    <Calendar className="w-4 h-4" />
-                  </div>
-                  <div>
-                    <h4 className="text-xs font-bold text-slate-900 dark:text-white">
-                      Google Calendar
-                    </h4>
-                    <p className="text-[10px] text-slate-500">
-                      Sincronização de Consultas na Agenda
-                    </p>
-                  </div>
-                </div>
-                <Badge variant="info">Online</Badge>
-              </div>
-
-              <div className="space-y-1">
-                <label className="text-[11px] font-semibold text-slate-600 dark:text-slate-400">
-                  Email da Agenda Google
-                </label>
-                <input
-                  type="email"
-                  value={calendarEmail}
-                  onChange={(e) => setCalendarEmail(e.target.value)}
-                  placeholder="consultorio@gmail.com"
-                  className="w-full px-3 py-1.5 text-xs bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl"
-                />
+              <div className="flex justify-end">
+                <a
+                  href={
+                    driveFolderId.trim()
+                      ? `https://drive.google.com/drive/folders/${extrairIdPastaDrive(driveFolderId)}`
+                      : 'https://drive.google.com'
+                  }
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1 text-[11px] font-bold text-amber-700 dark:text-amber-400 hover:underline"
+                >
+                  <ExternalLink className="w-3 h-3" />
+                  Abrir Pasta no Drive
+                </a>
               </div>
             </div>
 

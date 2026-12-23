@@ -11,7 +11,6 @@ import {
   ShieldCheck,
   Radio,
   MessageSquareText,
-  KeyRound,
   Video,
   Moon,
 } from 'lucide-react';
@@ -21,7 +20,7 @@ import { Card } from '../ui/Card';
 import {
   processarAudioComGemini,
   transcreverAudioChunkComGemini,
-  getGeminiApiKey,
+  getSaasAiStatus,
   GeminiSOAPResponse,
 } from '../../services/geminiService';
 import { ModalidadeAtendimento, SpecialtyType } from '../../types';
@@ -54,7 +53,6 @@ interface AudioConsultationRecorderProps {
   onRecorderStateChange?: (state: RecorderLiveState) => void;
   onRequestOpenFocusMode?: () => void;
   onToggleVideoRoom?: (open: boolean) => void;
-  onOpenApiSettings?: () => void;
   onSOAPGenerated: (
     soap: GeminiSOAPResponse,
     audioBlob: Blob | null,
@@ -89,7 +87,6 @@ export const AudioConsultationRecorder: React.FC<AudioConsultationRecorderProps>
   onRecorderStateChange,
   onRequestOpenFocusMode,
   onToggleVideoRoom,
-  onOpenApiSettings,
   onSOAPGenerated,
 }) => {
   const { showToast } = useToast();
@@ -133,7 +130,7 @@ export const AudioConsultationRecorder: React.FC<AudioConsultationRecorderProps>
   const segmentStartTimestampRef = useRef<number>(0);
   const accumulatedMsRef = useRef<number>(0);
 
-  const hasGeminiKey = Boolean(getGeminiApiKey()?.trim());
+  const aiStatus = getSaasAiStatus();
 
   const getCurrentElapsedSeconds = () => {
     const runningMs =
@@ -318,10 +315,9 @@ export const AudioConsultationRecorder: React.FC<AudioConsultationRecorderProps>
 
       segmentCounterRef.current += 1;
       const idx = segmentCounterRef.current;
-      const temGemini = Boolean(getGeminiApiKey()?.trim());
 
-      // Cada bloco encerrado possui cabeçalho próprio íntegro -> transcreve com Gemini sem perda!
-      if (temGemini && segmentBlob.size > 3000) {
+      // Cada bloco encerrado possui cabeçalho próprio íntegro -> transcreve com Gemini central do SaaS!
+      if (getSaasAiStatus().ativo && segmentBlob.size > 3000) {
         transcreverAudioChunkComGemini(segmentBlob, cfg.id, modalidadeAtual, idx).then((chunkTxt) => {
           if (chunkTxt) {
             geminiSegmentsTranscriptRef.current.push(chunkTxt);
@@ -722,19 +718,9 @@ export const AudioConsultationRecorder: React.FC<AudioConsultationRecorderProps>
           </div>
         </div>
         <div className="flex items-center gap-2">
-          <Badge variant={hasGeminiKey ? 'success' : 'warning'} dot>
-            {hasGeminiKey ? 'Gemini Ativo' : 'Chave Própria Pendente'}
+          <Badge variant={aiStatus.ativo ? 'success' : 'info'} dot>
+            {aiStatus.ativo ? 'Copiloto IA Ativo' : 'Escuta Local Ativa'}
           </Badge>
-          {!hasGeminiKey && onOpenApiSettings && (
-            <button
-              type="button"
-              onClick={onOpenApiSettings}
-              className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-amber-100 hover:bg-amber-200 text-amber-900 text-[11px] font-bold transition"
-            >
-              <KeyRound className="w-3 h-3" />
-              Configurar Chave
-            </button>
-          )}
         </div>
       </div>
 

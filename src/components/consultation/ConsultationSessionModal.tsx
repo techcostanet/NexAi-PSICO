@@ -36,7 +36,6 @@ interface ConsultationSessionModalProps {
   initialPacienteId?: string;
   onFinishedSession?: (pacienteId: string) => void;
   onOpenPatientPortal?: (pacienteId: string) => void;
-  onOpenApiSettings?: () => void;
 }
 
 const EMPTY_SOAP: ConteudoClinicoSOAP = {
@@ -62,7 +61,6 @@ export const ConsultationSessionModal: React.FC<ConsultationSessionModalProps> =
   initialPacienteId,
   onFinishedSession,
   onOpenPatientPortal,
-  onOpenApiSettings,
 }) => {
   const {
     pacientes,
@@ -773,7 +771,6 @@ export const ConsultationSessionModal: React.FC<ConsultationSessionModalProps> =
               onRecorderStateChange={setRecorderLiveState}
               onRequestOpenFocusMode={() => setIsFocusOverlayOpen(true)}
               onToggleVideoRoom={setIsVideoRoomOpen}
-              onOpenApiSettings={onOpenApiSettings}
               onSOAPGenerated={handleSOAPGenerated}
             />
           )}
