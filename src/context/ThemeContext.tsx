@@ -1,6 +1,6 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
 
-export type ThemeColorId = 'emerald' | 'blue' | 'purple' | 'rose' | 'amber';
+export type ThemeColorId = 'emerald' | 'blue' | 'purple' | 'rose' | 'amber' | 'indigo' | 'cyan' | 'slate';
 
 export interface ThemeOption {
   id: ThemeColorId;
@@ -104,6 +104,63 @@ export const THEME_OPTIONS: ThemeOption[] = [
       '--brand-800': '146 64 14',
       '--brand-900': '120 53 15',
       '--brand-950': '69 26 3',
+    },
+  },
+  {
+    id: 'indigo',
+    label: 'Índigo Profundo',
+    primaryColor: '#4f46e5',
+    description: 'Modernidade e Confiança',
+    vars: {
+      '--brand-50': '238 242 255',
+      '--brand-100': '224 231 255',
+      '--brand-200': '199 210 254',
+      '--brand-300': '165 180 252',
+      '--brand-400': '129 140 248',
+      '--brand-500': '99 102 241',
+      '--brand-600': '79 70 229',
+      '--brand-700': '67 56 202',
+      '--brand-800': '55 48 163',
+      '--brand-900': '49 46 129',
+      '--brand-950': '30 27 75',
+    },
+  },
+  {
+    id: 'cyan',
+    label: 'Azul Petróleo',
+    primaryColor: '#0891b2',
+    description: 'Clareza e Bem-Estar',
+    vars: {
+      '--brand-50': '236 254 255',
+      '--brand-100': '207 250 254',
+      '--brand-200': '165 243 252',
+      '--brand-300': '103 232 249',
+      '--brand-400': '34 211 238',
+      '--brand-500': '6 182 212',
+      '--brand-600': '8 145 178',
+      '--brand-700': '14 116 144',
+      '--brand-800': '21 94 117',
+      '--brand-900': '22 78 99',
+      '--brand-950': '8 51 68',
+    },
+  },
+  {
+    id: 'slate',
+    label: 'Grafite Executivo',
+    primaryColor: '#475569',
+    description: 'Minimalismo e Sobriedade',
+    vars: {
+      '--brand-50': '248 250 252',
+      '--brand-100': '241 245 249',
+      '--brand-200': '226 232 240',
+      '--brand-300': '203 213 225',
+      '--brand-400': '148 163 184',
+      '--brand-500': '100 116 139',
+      '--brand-600': '71 85 105',
+      '--brand-700': '51 65 85',
+      '--brand-800': '30 41 59',
+      '--brand-900': '15 23 42',
+      '--brand-950': '2 6 23',
     },
   },
 ];
