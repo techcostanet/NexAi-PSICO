@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { NivelHumor, RegistroEmocao, SpecialtyType } from '../../types';
 import { getSpecialtyConfig } from '../../config/specialtyConfig';
-import { Moon, Pill, Sparkles, CheckCircle2, Palette, Activity, Brain, Battery, Utensils } from 'lucide-react';
+import { Moon, Pill, Sparkles, CheckCircle2, Palette, Activity, Brain, Battery, Utensils, Check } from 'lucide-react';
 import { TEMAS_ADULTO, resolveTheme } from './diaryThemes';
 
 interface AdultEmotionTrackerProps {
@@ -59,14 +59,15 @@ export const AdultEmotionTracker: React.FC<AdultEmotionTrackerProps> = ({
   const [sintomasFisicos, setSintomasFisicos] = useState<string[]>([]);
   const [gatilhos, setGatilhos] = useState<string[]>([]);
   const [praticasRealizadas, setPraticasRealizadas] = useState<string[]>([]);
-  const [sono, setSono] = useState<'bom' | 'regular' | 'pessimo'>('bom');
-  const [horasSono, setHorasSono] = useState<string>('7 a 9h');
+  const [sono, setSono] = useState<'bom' | 'regular' | 'pessimo' | undefined>(undefined);
+  const [horasSono, setHorasSono] = useState<string | undefined>(undefined);
   const [medicacao, setMedicacao] = useState<boolean>(true);
   const [anotacao, setAnotacao] = useState('');
   const [isSubmitted, setIsSubmitted] = useState(false);
 
   const [temaAtivo, setTemaAtivo] = useState(resolveTheme('adulto', temaPadrao).id);
   const [mostrarPersonalizacao, setMostrarPersonalizacao] = useState(false);
+  const [personalizacaoSalva, setPersonalizacaoSalva] = useState(false);
 
   useEffect(() => {
     setTemaAtivo(resolveTheme('adulto', temaPadrao).id);
@@ -79,6 +80,15 @@ export const AdultEmotionTracker: React.FC<AdultEmotionTrackerProps> = ({
     if (onAtualizarPreferencia) {
       onAtualizarPreferencia(novoTema);
     }
+  };
+
+  const handleSalvarPersonalizacao = () => {
+    if (onAtualizarPreferencia) {
+      onAtualizarPreferencia(temaAtivo);
+    }
+    setMostrarPersonalizacao(false);
+    setPersonalizacaoSalva(true);
+    setTimeout(() => setPersonalizacaoSalva(false), 2500);
   };
 
   const toggleItem = (lista: string[], setLista: React.Dispatch<React.SetStateAction<string[]>>, item: string) => {
@@ -95,8 +105,8 @@ export const AdultEmotionTracker: React.FC<AdultEmotionTrackerProps> = ({
       nivelHumor: humor,
       emocoesPrimarias: emocoes,
       gatilhos,
-      qualidadeSono: sono,
-      horasSono,
+      ...(sono ? { qualidadeSono: sono } : {}),
+      ...(horasSono ? { horasSono } : {}),
       ...(specCfg.diarioMostraMedicacaoPadrao ? { tomouMedicacao: medicacao } : {}),
       ...(praticasRealizadas.length > 0 ? { praticasRealizadas } : {}),
       nivelAnsiedade,
@@ -130,6 +140,8 @@ export const AdultEmotionTracker: React.FC<AdultEmotionTrackerProps> = ({
             setEmocoes([]);
             setGatilhos([]);
             setSintomasFisicos([]);
+            setSono(undefined);
+            setHorasSono(undefined);
             setAnotacao('');
           }}
           className={`px-5 py-2.5 rounded-xl text-xs font-bold transition-all ${temaObj.saveButton}`}
@@ -158,16 +170,24 @@ export const AdultEmotionTracker: React.FC<AdultEmotionTrackerProps> = ({
           </h2>
         </div>
 
-        <button
-          type="button"
-          onClick={() => setMostrarPersonalizacao(!mostrarPersonalizacao)}
-          className={`min-h-[40px] px-3.5 py-2 rounded-xl text-xs font-bold border shadow-sm flex items-center gap-1.5 transition-all shrink-0 ${
-            mostrarPersonalizacao ? temaObj.chipActive : temaObj.chipIdle
-          }`}
-        >
-          <Palette className="w-4 h-4" />
-          <span>Personalizar</span>
-        </button>
+        <div className="flex items-center gap-2 shrink-0">
+          {personalizacaoSalva && (
+            <span className="inline-flex items-center gap-1 text-[11px] font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2.5 py-1 rounded-full">
+              <Check className="w-3 h-3" />
+              Salvo
+            </span>
+          )}
+          <button
+            type="button"
+            onClick={() => setMostrarPersonalizacao(!mostrarPersonalizacao)}
+            className={`min-h-[40px] px-3.5 py-2 rounded-xl text-xs font-bold border shadow-sm flex items-center gap-1.5 transition-all shrink-0 ${
+              mostrarPersonalizacao ? temaObj.chipActive : temaObj.chipIdle
+            }`}
+          >
+            <Palette className="w-4 h-4" />
+            <span>Personalizar</span>
+          </button>
+        </div>
       </div>
 
       {/* Seletor de Tema Adulto */}
@@ -201,6 +221,17 @@ export const AdultEmotionTracker: React.FC<AdultEmotionTrackerProps> = ({
                 <span className="truncate">{t.nome}</span>
               </button>
             ))}
+          </div>
+
+          <div className={`pt-2 border-t flex justify-end ${temaObj.isDark ? 'border-white/10' : 'border-slate-200/70'}`}>
+            <button
+              type="button"
+              onClick={handleSalvarPersonalizacao}
+              className={`min-h-[40px] px-4 py-2 rounded-xl text-xs font-bold shadow-sm flex items-center gap-1.5 transition-all ${temaObj.saveButton}`}
+            >
+              <Check className="w-4 h-4" />
+              <span>Salvar Personalização</span>
+            </button>
           </div>
         </div>
       )}
@@ -401,7 +432,7 @@ export const AdultEmotionTracker: React.FC<AdultEmotionTrackerProps> = ({
             <div className="grid grid-cols-3 gap-1.5">
               <button
                 type="button"
-                onClick={() => setSono('bom')}
+                onClick={() => setSono((prev) => (prev === 'bom' ? undefined : 'bom'))}
                 className={`min-h-[40px] p-2 rounded-xl text-xs font-bold border transition-all ${
                   sono === 'bom' ? temaObj.chipActive : temaObj.chipIdle
                 }`}
@@ -410,7 +441,7 @@ export const AdultEmotionTracker: React.FC<AdultEmotionTrackerProps> = ({
               </button>
               <button
                 type="button"
-                onClick={() => setSono('regular')}
+                onClick={() => setSono((prev) => (prev === 'regular' ? undefined : 'regular'))}
                 className={`min-h-[40px] p-2 rounded-xl text-xs font-bold border transition-all ${
                   sono === 'regular'
                     ? 'bg-amber-500 text-white border-amber-500'
@@ -421,7 +452,7 @@ export const AdultEmotionTracker: React.FC<AdultEmotionTrackerProps> = ({
               </button>
               <button
                 type="button"
-                onClick={() => setSono('pessimo')}
+                onClick={() => setSono((prev) => (prev === 'pessimo' ? undefined : 'pessimo'))}
                 className={`min-h-[40px] p-2 rounded-xl text-xs font-bold border transition-all ${
                   sono === 'pessimo'
                     ? 'bg-rose-600 text-white border-rose-600'
@@ -436,7 +467,7 @@ export const AdultEmotionTracker: React.FC<AdultEmotionTrackerProps> = ({
                 <button
                   key={h}
                   type="button"
-                  onClick={() => setHorasSono(h)}
+                  onClick={() => setHorasSono((prev) => (prev === h ? undefined : h))}
                   className={`min-h-[36px] px-2 py-1 rounded-lg text-[11px] font-semibold border transition-all ${
                     horasSono === h ? temaObj.chipActive : temaObj.chipIdle
                   }`}

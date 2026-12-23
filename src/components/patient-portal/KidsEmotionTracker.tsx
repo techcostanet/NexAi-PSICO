@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { NivelHumor, RegistroEmocao } from '../../types';
-import { Sparkles, Heart, Star, Palette, Users, Smile } from 'lucide-react';
+import { Sparkles, Heart, Star, Palette, Users, Smile, Check } from 'lucide-react';
 import { TEMAS_KIDS, resolveTheme } from './diaryThemes';
 
 interface KidsEmotionTrackerProps {
@@ -125,13 +125,14 @@ export const KidsEmotionTracker: React.FC<KidsEmotionTrackerProps> = ({
   const [selectedAtividades, setSelectedAtividades] = useState<string[]>([]);
   const [selectedConquistas, setSelectedConquistas] = useState<string[]>([]);
   const [selectedCompanhias, setSelectedCompanhias] = useState<string[]>([]);
-  const [qualidadeSono, setQualidadeSono] = useState<'bom' | 'regular' | 'pessimo'>('bom');
+  const [qualidadeSono, setQualidadeSono] = useState<'bom' | 'regular' | 'pessimo' | undefined>(undefined);
   const [recadinho, setRecadinho] = useState('');
   const [isSubmitted, setIsSubmitted] = useState(false);
 
   const [temaAtivo, setTemaAtivo] = useState(resolveTheme('kids', temaPadrao).id);
   const [mascoteAtivo, setMascoteAtivo] = useState(mascotePadrao);
   const [mostrarPersonalizacao, setMostrarPersonalizacao] = useState(false);
+  const [personalizacaoSalva, setPersonalizacaoSalva] = useState(false);
 
   useEffect(() => {
     setTemaAtivo(resolveTheme('kids', temaPadrao).id);
@@ -160,6 +161,15 @@ export const KidsEmotionTracker: React.FC<KidsEmotionTrackerProps> = ({
     }
   };
 
+  const handleSalvarPersonalizacao = () => {
+    if (onAtualizarPreferencia) {
+      onAtualizarPreferencia(temaAtivo, mascoteAtivo);
+    }
+    setMostrarPersonalizacao(false);
+    setPersonalizacaoSalva(true);
+    setTimeout(() => setPersonalizacaoSalva(false), 2500);
+  };
+
   const toggleLista = (
     setter: React.Dispatch<React.SetStateAction<string[]>>,
     item: string
@@ -179,7 +189,7 @@ export const KidsEmotionTracker: React.FC<KidsEmotionTrackerProps> = ({
       nivelHumor: selectedHumor,
       emocoesPrimarias: [opcao ? opcao.nome : ''],
       gatilhos: [...selectedAtividades, ...selectedConquistas],
-      qualidadeSono,
+      ...(qualidadeSono ? { qualidadeSono } : {}),
       anotacaoLivre: recadinho.trim() || undefined,
       modoUsado: 'kids',
       atividadesLudicas: selectedAtividades,
@@ -212,6 +222,7 @@ export const KidsEmotionTracker: React.FC<KidsEmotionTrackerProps> = ({
             setSelectedAtividades([]);
             setSelectedConquistas([]);
             setSelectedCompanhias([]);
+            setQualidadeSono(undefined);
             setRecadinho('');
           }}
           className={`mt-4 px-6 py-3 rounded-full font-black text-sm shadow-md transition-all ${temaAtual.saveButton}`}
@@ -241,16 +252,24 @@ export const KidsEmotionTracker: React.FC<KidsEmotionTrackerProps> = ({
           </div>
         </div>
 
-        <button
-          type="button"
-          onClick={() => setMostrarPersonalizacao(!mostrarPersonalizacao)}
-          className={`min-h-[40px] px-3.5 py-2 rounded-xl text-xs font-bold shadow-sm border flex items-center gap-1.5 transition-all shrink-0 ${
-            mostrarPersonalizacao ? temaAtual.chipActive : temaAtual.chipIdle
-          }`}
-        >
-          <Palette className="w-4 h-4" />
-          <span>Personalizar</span>
-        </button>
+        <div className="flex items-center gap-2 shrink-0">
+          {personalizacaoSalva && (
+            <span className="inline-flex items-center gap-1 text-[11px] font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2.5 py-1 rounded-full">
+              <Check className="w-3 h-3" />
+              Salvo
+            </span>
+          )}
+          <button
+            type="button"
+            onClick={() => setMostrarPersonalizacao(!mostrarPersonalizacao)}
+            className={`min-h-[40px] px-3.5 py-2 rounded-xl text-xs font-bold shadow-sm border flex items-center gap-1.5 transition-all shrink-0 ${
+              mostrarPersonalizacao ? temaAtual.chipActive : temaAtual.chipIdle
+            }`}
+          >
+            <Palette className="w-4 h-4" />
+            <span>Personalizar</span>
+          </button>
+        </div>
       </div>
 
       {/* Painel Expansível de Personalização Kids */}
@@ -311,6 +330,17 @@ export const KidsEmotionTracker: React.FC<KidsEmotionTrackerProps> = ({
                 </button>
               ))}
             </div>
+          </div>
+
+          <div className="pt-2 border-t border-slate-200/70 flex justify-end">
+            <button
+              type="button"
+              onClick={handleSalvarPersonalizacao}
+              className={`min-h-[40px] px-4 py-2 rounded-xl text-xs font-bold shadow-sm flex items-center gap-1.5 transition-all ${temaAtual.saveButton}`}
+            >
+              <Check className="w-4 h-4" />
+              <span>Salvar Personalização</span>
+            </button>
           </div>
         </div>
       )}
@@ -443,7 +473,7 @@ export const KidsEmotionTracker: React.FC<KidsEmotionTrackerProps> = ({
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
             <button
               type="button"
-              onClick={() => setQualidadeSono('bom')}
+              onClick={() => setQualidadeSono((prev) => (prev === 'bom' ? undefined : 'bom'))}
               className={`min-h-[44px] p-2.5 rounded-xl text-xs font-bold border text-center transition-all ${
                 qualidadeSono === 'bom'
                   ? 'bg-emerald-500 border-emerald-600 text-white shadow-sm'
@@ -454,7 +484,7 @@ export const KidsEmotionTracker: React.FC<KidsEmotionTrackerProps> = ({
             </button>
             <button
               type="button"
-              onClick={() => setQualidadeSono('regular')}
+              onClick={() => setQualidadeSono((prev) => (prev === 'regular' ? undefined : 'regular'))}
               className={`min-h-[44px] p-2.5 rounded-xl text-xs font-bold border text-center transition-all ${
                 qualidadeSono === 'regular'
                   ? 'bg-amber-400 border-amber-500 text-amber-950 shadow-sm'
@@ -465,7 +495,7 @@ export const KidsEmotionTracker: React.FC<KidsEmotionTrackerProps> = ({
             </button>
             <button
               type="button"
-              onClick={() => setQualidadeSono('pessimo')}
+              onClick={() => setQualidadeSono((prev) => (prev === 'pessimo' ? undefined : 'pessimo'))}
               className={`min-h-[44px] p-2.5 rounded-xl text-xs font-bold border text-center transition-all ${
                 qualidadeSono === 'pessimo'
                   ? 'bg-rose-500 border-rose-600 text-white shadow-sm'

@@ -360,56 +360,26 @@ export const PatientPortalContainer: React.FC<PatientPortalContainerProps> = ({
                 </div>
               </div>
 
-              {/* Alternador de Modo de Experiência (Kids, Teen, Adulto) */}
-              <div className={`grid grid-cols-3 gap-1 p-1 rounded-2xl border w-full sm:w-auto shrink-0 ${
-                temaAtivoAtual.isDark
-                  ? 'bg-black/30 border-white/10'
-                  : 'bg-slate-100 border-slate-200'
-              }`}>
-                <button
-                  type="button"
-                  onClick={() => setModoAtivo('kids')}
-                  className={`min-h-[38px] px-3 py-1.5 rounded-xl text-xs font-bold transition-all flex items-center justify-center gap-1 ${
-                    modoAtivo === 'kids'
-                      ? 'bg-amber-400 text-amber-950 shadow-sm'
-                      : temaAtivoAtual.isDark
-                      ? 'text-slate-300 hover:text-white'
-                      : 'text-slate-600 hover:text-slate-900'
-                  }`}
-                >
-                  <span>🦁</span>
-                  <span>Kids</span>
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() => setModoAtivo('teen')}
-                  className={`min-h-[38px] px-3 py-1.5 rounded-xl text-xs font-bold transition-all flex items-center justify-center gap-1 ${
-                    modoAtivo === 'teen'
-                      ? 'bg-indigo-600 text-white shadow-sm'
-                      : temaAtivoAtual.isDark
-                      ? 'text-slate-300 hover:text-white'
-                      : 'text-slate-600 hover:text-slate-900'
-                  }`}
-                >
-                  <span>⚡</span>
-                  <span>Teen</span>
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() => setModoAtivo('adulto')}
-                  className={`min-h-[38px] px-3 py-1.5 rounded-xl text-xs font-bold transition-all flex items-center justify-center gap-1 ${
-                    modoAtivo === 'adulto'
-                      ? 'bg-teal-600 text-white shadow-sm'
-                      : temaAtivoAtual.isDark
-                      ? 'text-slate-300 hover:text-white'
-                      : 'text-slate-600 hover:text-slate-900'
-                  }`}
-                >
-                  <span>🌿</span>
-                  <span>Adulto</span>
-                </button>
+              {/* Selo Informativo Fixo do Perfil do Paciente */}
+              <div
+                className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-2xl border text-xs font-bold shrink-0 ${
+                  modoAtivo === 'kids'
+                    ? 'bg-amber-400/20 border-amber-400/50 text-amber-900 dark:text-amber-200'
+                    : modoAtivo === 'teen'
+                    ? 'bg-indigo-500/20 border-indigo-400/50 text-indigo-800 dark:text-indigo-200'
+                    : 'bg-teal-500/15 border-teal-500/40 text-teal-800 dark:text-teal-200'
+                }`}
+              >
+                <span>
+                  {modoAtivo === 'kids' ? '🦁' : modoAtivo === 'teen' ? '⚡' : '🌿'}
+                </span>
+                <span>
+                  {modoAtivo === 'kids'
+                    ? 'Modo Infantil'
+                    : modoAtivo === 'teen'
+                    ? 'Modo Jovem'
+                    : 'Modo Adulto'}
+                </span>
               </div>
             </div>
 
