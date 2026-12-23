@@ -33,6 +33,8 @@ const ENERGIA_TEEN = [
   '⚖️ Média',
   '🪫 Baixa',
   '🛌 Exausto',
+  '⚡ Agitado',
+  '🌀 Oscilando',
 ];
 
 const TEEN_TAGS = [
@@ -52,6 +54,10 @@ const TEEN_TAGS = [
   'Ansiedade social',
   'Conquista pessoal',
   'Tempo para mim',
+  'Comparação nas redes',
+  'Coração acelerado',
+  'Desabafo sincero',
+  'Hobby que curto',
 ];
 
 export const TeenEmotionTracker: React.FC<TeenEmotionTrackerProps> = ({
@@ -142,7 +148,7 @@ export const TeenEmotionTracker: React.FC<TeenEmotionTrackerProps> = ({
           <Zap className="w-8 h-8 text-white" />
         </div>
         <h2 className="text-2xl font-black tracking-tight">Check-in Concluído! ⚡</h2>
-        <p className={`text-sm max-w-sm mx-auto ${temaObj.isDark ? 'text-slate-300' : 'text-slate-600'}`}>
+        <p className={`text-base max-w-sm mx-auto ${temaObj.isDark ? 'text-slate-300' : 'text-slate-600'}`}>
           Valeu, {pacienteNome.split(' ')[0]}. Seu momento ficou registrado com sigilo para o seu terapeuta acompanhar.
         </p>
         <button
@@ -154,7 +160,7 @@ export const TeenEmotionTracker: React.FC<TeenEmotionTrackerProps> = ({
             setQualidadeSono(undefined);
             setDesabafo('');
           }}
-          className={`mt-2 px-5 py-2.5 rounded-xl text-xs font-bold transition-all ${temaObj.saveButton}`}
+          className={`mt-2 px-5 py-2.5 rounded-xl text-sm font-bold transition-all ${temaObj.saveButton}`}
         >
           Fazer Novo Registro
         </button>
@@ -169,21 +175,21 @@ export const TeenEmotionTracker: React.FC<TeenEmotionTrackerProps> = ({
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="min-w-0">
           <div className="flex items-center gap-2 flex-wrap">
-            <span className={`text-[11px] font-black uppercase tracking-wider ${temaObj.isDark ? 'text-slate-400' : 'text-slate-500'}`}>
+            <span className={`text-xs font-black uppercase tracking-wider ${temaObj.isDark ? 'text-slate-400' : 'text-slate-500'}`}>
               Diário Jovem
             </span>
-            <span className={`text-[11px] px-2.5 py-0.5 rounded-full font-bold border ${temaObj.headerBadge}`}>
+            <span className={`text-xs px-2.5 py-0.5 rounded-full font-bold border ${temaObj.headerBadge}`}>
               {estiloAtivo}
             </span>
           </div>
-          <h2 className="text-lg sm:text-xl font-black tracking-tight mt-0.5 truncate">
+          <h2 className="text-xl sm:text-2xl font-black tracking-tight mt-0.5 truncate">
             E aí, {pacienteNome.split(' ')[0]}?
           </h2>
         </div>
 
         <div className="flex items-center gap-2 shrink-0">
           {personalizacaoSalva && (
-            <span className="inline-flex items-center gap-1 text-[11px] font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2.5 py-1 rounded-full">
+            <span className="inline-flex items-center gap-1 text-xs font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2.5 py-1 rounded-full">
               <Check className="w-3 h-3" />
               Salvo
             </span>
@@ -191,7 +197,7 @@ export const TeenEmotionTracker: React.FC<TeenEmotionTrackerProps> = ({
           <button
             type="button"
             onClick={() => setMostrarPersonalizacao(!mostrarPersonalizacao)}
-            className={`min-h-[40px] px-3.5 py-2 rounded-xl border text-xs font-bold flex items-center gap-1.5 transition-all shrink-0 ${
+            className={`min-h-[40px] px-3.5 py-2 rounded-xl border text-sm font-bold flex items-center gap-1.5 transition-all shrink-0 ${
               mostrarPersonalizacao ? temaObj.chipActive : temaObj.chipIdle
             }`}
           >
@@ -205,7 +211,7 @@ export const TeenEmotionTracker: React.FC<TeenEmotionTrackerProps> = ({
       {mostrarPersonalizacao && (
         <div className={`p-4 rounded-2xl border space-y-4 transition-all ${temaObj.panelClass}`}>
           <div>
-            <label className={`text-xs font-bold block mb-2 ${temaObj.isDark ? 'text-slate-200' : 'text-slate-700'}`}>
+            <label className={`text-sm font-bold block mb-2 ${temaObj.isDark ? 'text-slate-200' : 'text-slate-700'}`}>
               Tema da Interface:
             </label>
             <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
@@ -214,7 +220,7 @@ export const TeenEmotionTracker: React.FC<TeenEmotionTrackerProps> = ({
                   key={t.id}
                   type="button"
                   onClick={() => handleTrocarTema(t.id)}
-                  className={`min-h-[44px] p-2.5 rounded-xl text-xs font-bold border transition-all flex items-center justify-center gap-2 ${
+                  className={`min-h-[44px] p-2.5 rounded-xl text-sm font-bold border transition-all flex items-center justify-center gap-2 ${
                     temaAtivo === t.id
                       ? `${t.chipActive} ring-2 ${t.ringColor}`
                       : temaObj.chipIdle
@@ -237,7 +243,7 @@ export const TeenEmotionTracker: React.FC<TeenEmotionTrackerProps> = ({
           </div>
 
           <div>
-            <label className={`text-xs font-bold block mb-2 ${temaObj.isDark ? 'text-slate-200' : 'text-slate-700'}`}>
+            <label className={`text-sm font-bold block mb-2 ${temaObj.isDark ? 'text-slate-200' : 'text-slate-700'}`}>
               Seu Estilo:
             </label>
             <div className="grid grid-cols-3 sm:grid-cols-5 gap-2">
@@ -246,7 +252,7 @@ export const TeenEmotionTracker: React.FC<TeenEmotionTrackerProps> = ({
                   key={est.id}
                   type="button"
                   onClick={() => setEstiloAtivo(est.label)}
-                  className={`min-h-[40px] p-2 rounded-xl text-xs font-bold border transition-all text-center ${
+                  className={`min-h-[40px] p-2 rounded-xl text-sm font-bold border transition-all text-center ${
                     estiloAtivo === est.label ? temaObj.chipActive : temaObj.chipIdle
                   }`}
                 >
@@ -260,7 +266,7 @@ export const TeenEmotionTracker: React.FC<TeenEmotionTrackerProps> = ({
             <button
               type="button"
               onClick={handleSalvarPersonalizacao}
-              className={`min-h-[40px] px-4 py-2 rounded-xl text-xs font-bold shadow-sm flex items-center gap-1.5 transition-all ${temaObj.saveButton}`}
+              className={`min-h-[40px] px-4 py-2 rounded-xl text-sm font-bold shadow-sm flex items-center gap-1.5 transition-all ${temaObj.saveButton}`}
             >
               <Check className="w-4 h-4" />
               <span>Salvar Personalização</span>
@@ -273,7 +279,7 @@ export const TeenEmotionTracker: React.FC<TeenEmotionTrackerProps> = ({
         
         {/* 1. Vibe Geral */}
         <div className="space-y-2">
-          <label className={`text-xs font-bold uppercase tracking-wider flex items-center gap-1.5 ${temaObj.isDark ? 'text-slate-200' : 'text-slate-800'}`}>
+          <label className={`text-sm font-bold uppercase tracking-wider flex items-center gap-1.5 ${temaObj.isDark ? 'text-slate-200' : 'text-slate-800'}`}>
             <Zap className={`w-4 h-4 ${temaObj.accentText}`} />
             <span>1. Qual é a sua vibe geral agora?</span>
           </label>
@@ -291,8 +297,8 @@ export const TeenEmotionTracker: React.FC<TeenEmotionTrackerProps> = ({
               >
                 <span className="text-2xl shrink-0">{m.emoji}</span>
                 <div className="text-left sm:text-center flex-1 sm:flex-initial">
-                  <p className="text-xs font-bold">{m.label}</p>
-                  <p className="text-[11px] opacity-80 sm:hidden">{m.desc}</p>
+                  <p className="text-sm font-bold">{m.label}</p>
+                  <p className="text-xs opacity-80 sm:hidden">{m.desc}</p>
                 </div>
               </button>
             ))}
@@ -303,11 +309,11 @@ export const TeenEmotionTracker: React.FC<TeenEmotionTrackerProps> = ({
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div className={`space-y-2.5 p-3.5 rounded-2xl border ${temaObj.panelClass}`}>
             <div className="flex items-center justify-between">
-              <label className="text-xs font-bold uppercase tracking-wider flex items-center gap-1.5">
+              <label className="text-sm font-bold uppercase tracking-wider flex items-center gap-1.5">
                 <BatteryCharging className={`w-4 h-4 ${temaObj.accentText}`} />
                 <span>2. Bateria Social</span>
               </label>
-              <span className={`text-xs font-mono font-bold ${temaObj.accentText}`}>{bateriaSocial}%</span>
+              <span className={`text-sm font-mono font-bold ${temaObj.accentText}`}>{bateriaSocial}%</span>
             </div>
             <input
               type="range"
@@ -318,7 +324,7 @@ export const TeenEmotionTracker: React.FC<TeenEmotionTrackerProps> = ({
               onChange={(e) => setBateriaSocial(Number(e.target.value))}
               className="w-full accent-current cursor-pointer"
             />
-            <div className={`flex justify-between text-[10px] font-semibold px-0.5 ${temaObj.isDark ? 'text-slate-400' : 'text-slate-500'}`}>
+            <div className={`flex justify-between text-xs font-semibold px-0.5 ${temaObj.isDark ? 'text-slate-400' : 'text-slate-500'}`}>
               <span>0%</span>
               <span>25%</span>
               <span>50%</span>
@@ -328,7 +334,7 @@ export const TeenEmotionTracker: React.FC<TeenEmotionTrackerProps> = ({
           </div>
 
           <div className={`p-3.5 rounded-2xl border space-y-2 ${temaObj.panelClass}`}>
-            <label className="text-xs font-bold uppercase tracking-wider flex items-center gap-1.5">
+            <label className="text-sm font-bold uppercase tracking-wider flex items-center gap-1.5">
               <Activity className={`w-4 h-4 ${temaObj.accentText}`} />
               <span>Energia Física</span>
             </label>
@@ -338,7 +344,7 @@ export const TeenEmotionTracker: React.FC<TeenEmotionTrackerProps> = ({
                   key={en}
                   type="button"
                   onClick={() => setEnergiaFisica(en)}
-                  className={`min-h-[40px] p-2 rounded-xl text-xs font-bold border text-center transition-all ${
+                  className={`min-h-[40px] p-2 rounded-xl text-sm leading-snug font-bold border text-center transition-all ${
                     energiaFisica === en ? temaObj.chipActive : temaObj.chipIdle
                   }`}
                 >
@@ -352,7 +358,7 @@ export const TeenEmotionTracker: React.FC<TeenEmotionTrackerProps> = ({
         {/* 3. Tempo de Tela & Foco */}
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div className={`p-3.5 rounded-2xl border space-y-2 ${temaObj.panelClass}`}>
-            <label className="text-xs font-bold flex items-center gap-1.5">
+            <label className="text-sm font-bold flex items-center gap-1.5">
               <Clock className={`w-3.5 h-3.5 ${temaObj.accentText}`} />
               <span>3. Tempo de Tela</span>
             </label>
@@ -362,7 +368,7 @@ export const TeenEmotionTracker: React.FC<TeenEmotionTrackerProps> = ({
                   key={temp}
                   type="button"
                   onClick={() => setTempoTela(temp)}
-                  className={`min-h-[40px] p-2 rounded-xl text-xs font-bold border text-center transition-all ${
+                  className={`min-h-[40px] p-2 rounded-xl text-sm leading-snug font-bold border text-center transition-all ${
                     tempoTela === temp ? temaObj.chipActive : temaObj.chipIdle
                   }`}
                 >
@@ -373,17 +379,17 @@ export const TeenEmotionTracker: React.FC<TeenEmotionTrackerProps> = ({
           </div>
 
           <div className={`p-3.5 rounded-2xl border space-y-2 ${temaObj.panelClass}`}>
-            <label className="text-xs font-bold flex items-center gap-1.5">
+            <label className="text-sm font-bold flex items-center gap-1.5">
               <Sparkles className={`w-3.5 h-3.5 ${temaObj.accentText}`} />
               <span>4. Foco</span>
             </label>
             <div className="grid grid-cols-2 gap-2">
-              {['Hiperfoco', 'Foco Estável', 'Disperso', 'Procrastinação'].map((fc) => (
+              {['Hiperfoco', 'Foco Estável', 'Disperso', 'Procrastinação', 'Mente acelerada', 'Bloqueio mental'].map((fc) => (
                 <button
                   key={fc}
                   type="button"
                   onClick={() => setFocoProdutividade(fc)}
-                  className={`min-h-[40px] p-2 rounded-xl text-xs font-bold border text-center transition-all ${
+                  className={`min-h-[40px] p-2 rounded-xl text-sm leading-snug font-bold border text-center transition-all ${
                     focoProdutividade === fc ? temaObj.chipActive : temaObj.chipIdle
                   }`}
                 >
@@ -397,7 +403,7 @@ export const TeenEmotionTracker: React.FC<TeenEmotionTrackerProps> = ({
         {/* 4. Sono & Medicação */}
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div className={`p-3.5 rounded-2xl border space-y-2 ${temaObj.panelClass}`}>
-            <label className="text-xs font-bold flex items-center gap-1.5">
+            <label className="text-sm font-bold flex items-center gap-1.5">
               <Moon className={`w-3.5 h-3.5 ${temaObj.accentText}`} />
               <span>5. Sono da Noite</span>
             </label>
@@ -405,7 +411,7 @@ export const TeenEmotionTracker: React.FC<TeenEmotionTrackerProps> = ({
               <button
                 type="button"
                 onClick={() => setQualidadeSono((prev) => (prev === 'bom' ? undefined : 'bom'))}
-                className={`min-h-[42px] p-2 rounded-xl text-xs font-bold border transition-all ${
+                className={`min-h-[42px] p-2 rounded-xl text-[13px] sm:text-sm font-bold border transition-all ${
                   qualidadeSono === 'bom'
                     ? 'bg-emerald-600 text-white border-emerald-400'
                     : temaObj.chipIdle
@@ -416,7 +422,7 @@ export const TeenEmotionTracker: React.FC<TeenEmotionTrackerProps> = ({
               <button
                 type="button"
                 onClick={() => setQualidadeSono((prev) => (prev === 'regular' ? undefined : 'regular'))}
-                className={`min-h-[42px] p-2 rounded-xl text-xs font-bold border transition-all ${
+                className={`min-h-[42px] p-2 rounded-xl text-[13px] sm:text-sm font-bold border transition-all ${
                   qualidadeSono === 'regular'
                     ? 'bg-amber-600 text-white border-amber-400'
                     : temaObj.chipIdle
@@ -427,7 +433,7 @@ export const TeenEmotionTracker: React.FC<TeenEmotionTrackerProps> = ({
               <button
                 type="button"
                 onClick={() => setQualidadeSono((prev) => (prev === 'pessimo' ? undefined : 'pessimo'))}
-                className={`min-h-[42px] p-2 rounded-xl text-xs font-bold border transition-all ${
+                className={`min-h-[42px] p-2 rounded-xl text-[13px] sm:text-sm font-bold border transition-all ${
                   qualidadeSono === 'pessimo'
                     ? 'bg-rose-600 text-white border-rose-400'
                     : temaObj.chipIdle
@@ -441,7 +447,7 @@ export const TeenEmotionTracker: React.FC<TeenEmotionTrackerProps> = ({
           <div className={`p-3.5 rounded-2xl border space-y-2 ${temaObj.panelClass}`}>
             {specCfg.diarioMostraMedicacaoPadrao ? (
               <>
-                <label className="text-xs font-bold flex items-center gap-1.5">
+                <label className="text-sm font-bold flex items-center gap-1.5">
                   <Pill className={`w-3.5 h-3.5 ${temaObj.accentText}`} />
                   <span>6. Medicação Hoje</span>
                 </label>
@@ -449,7 +455,7 @@ export const TeenEmotionTracker: React.FC<TeenEmotionTrackerProps> = ({
                   <button
                     type="button"
                     onClick={() => setTomouMedicacao(true)}
-                    className={`min-h-[42px] p-2 rounded-xl text-xs font-bold border transition-all ${
+                    className={`min-h-[42px] p-2 rounded-xl text-sm leading-snug font-bold border transition-all ${
                       tomouMedicacao ? temaObj.chipActive : temaObj.chipIdle
                     }`}
                   >
@@ -458,7 +464,7 @@ export const TeenEmotionTracker: React.FC<TeenEmotionTrackerProps> = ({
                   <button
                     type="button"
                     onClick={() => setTomouMedicacao(false)}
-                    className={`min-h-[42px] p-2 rounded-xl text-xs font-bold border transition-all ${
+                    className={`min-h-[42px] p-2 rounded-xl text-sm leading-snug font-bold border transition-all ${
                       !tomouMedicacao
                         ? 'bg-rose-600 text-white border-rose-400'
                         : temaObj.chipIdle
@@ -470,12 +476,12 @@ export const TeenEmotionTracker: React.FC<TeenEmotionTrackerProps> = ({
               </>
             ) : (
               <>
-                <label className="text-xs font-bold flex items-center gap-1.5">
+                <label className="text-sm font-bold flex items-center gap-1.5">
                   <CheckCircle2 className={`w-3.5 h-3.5 ${temaObj.accentText}`} />
                   <span>6. {specCfg.diarioLabelPraticas}</span>
                 </label>
                 <div className="flex flex-wrap gap-1.5">
-                  {specCfg.diarioPraticasLista.slice(0, 4).map((pr) => (
+                  {specCfg.diarioPraticasLista.map((pr) => (
                     <button
                       key={pr}
                       type="button"
@@ -484,7 +490,7 @@ export const TeenEmotionTracker: React.FC<TeenEmotionTrackerProps> = ({
                           prev.includes(pr) ? prev.filter((x) => x !== pr) : [...prev, pr]
                         )
                       }
-                      className={`min-h-[34px] px-2.5 py-1 rounded-xl text-[11px] font-semibold border transition-all ${
+                      className={`min-h-[38px] px-3 py-1.5 rounded-xl text-sm leading-snug font-semibold border transition-all ${
                         praticasRealizadas.includes(pr) ? temaObj.chipActive : temaObj.chipIdle
                       }`}
                     >
@@ -499,7 +505,7 @@ export const TeenEmotionTracker: React.FC<TeenEmotionTrackerProps> = ({
 
         {/* 5. Tags Rápidas */}
         <div className="space-y-2">
-          <label className={`text-xs font-bold uppercase tracking-wider block ${temaObj.isDark ? 'text-slate-200' : 'text-slate-800'}`}>
+          <label className={`text-sm font-bold uppercase tracking-wider block ${temaObj.isDark ? 'text-slate-200' : 'text-slate-800'}`}>
             7. O que marcou o seu dia?
           </label>
           <div className="flex flex-wrap gap-2">
@@ -508,7 +514,7 @@ export const TeenEmotionTracker: React.FC<TeenEmotionTrackerProps> = ({
                 key={tag}
                 type="button"
                 onClick={() => toggleTag(tag)}
-                className={`min-h-[38px] px-3 py-1.5 rounded-xl text-xs font-semibold border transition-all ${
+                className={`min-h-[38px] px-3 py-1.5 rounded-xl text-sm leading-snug font-semibold border transition-all ${
                   selectedTags.includes(tag) ? temaObj.chipActive : temaObj.chipIdle
                 }`}
               >
@@ -520,7 +526,7 @@ export const TeenEmotionTracker: React.FC<TeenEmotionTrackerProps> = ({
 
         {/* 6. Desabafo em Texto */}
         <div className="space-y-1.5">
-          <label className={`text-xs font-bold uppercase tracking-wider flex items-center gap-1.5 ${temaObj.isDark ? 'text-slate-200' : 'text-slate-800'}`}>
+          <label className={`text-sm font-bold uppercase tracking-wider flex items-center gap-1.5 ${temaObj.isDark ? 'text-slate-200' : 'text-slate-800'}`}>
             <MessageSquare className={`w-3.5 h-3.5 ${temaObj.accentText}`} />
             <span>8. Desabafo Livre</span>
           </label>
@@ -529,14 +535,14 @@ export const TeenEmotionTracker: React.FC<TeenEmotionTrackerProps> = ({
             value={desabafo}
             onChange={(e) => setDesabafo(e.target.value)}
             placeholder="Se quiser escrever algo sobre seu dia, fique à vontade..."
-            className={`w-full px-3.5 py-2.5 text-sm sm:text-xs border rounded-2xl focus:outline-none focus:ring-2 ${temaObj.inputClass}`}
+            className={`w-full px-3.5 py-2.5 text-base sm:text-sm border rounded-2xl focus:outline-none focus:ring-2 ${temaObj.inputClass}`}
           />
         </div>
 
         <button
           type="submit"
           disabled={!humor}
-          className={`w-full min-h-[48px] py-3.5 rounded-2xl font-black text-sm transition-all shadow-lg flex items-center justify-center gap-2 ${
+          className={`w-full min-h-[48px] py-3.5 rounded-2xl font-black text-base transition-all shadow-lg flex items-center justify-center gap-2 ${
             humor
               ? temaObj.saveButton
               : 'bg-slate-700/60 text-slate-400 cursor-not-allowed'

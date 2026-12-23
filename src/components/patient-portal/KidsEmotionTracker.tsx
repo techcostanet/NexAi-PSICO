@@ -78,6 +78,9 @@ const SENSACOES_CORPO_KIDS = [
   '🤕 Dor de cabeça',
   '🧸 Corpo leve',
   '⚡ Muita energia',
+  '😭 Vontade de chorar',
+  '😬 Corpo tenso',
+  '🤢 Dor de barriga',
 ];
 
 const ATIVIDADES_LUDICAS = [
@@ -91,6 +94,8 @@ const ATIVIDADES_LUDICAS = [
   '🐾 Meu pet',
   '🎵 Música',
   '📖 Histórias',
+  '🚴 Bicicleta',
+  '🧸 Brinquedos',
 ];
 
 const CONQUISTAS_KIDS = [
@@ -102,6 +107,8 @@ const CONQUISTAS_KIDS = [
   '🤝 Ajudei em casa',
   '😄 Fiz amigo novo',
   '✏️ Terminei a lição',
+  '🗣️ Falei o que senti',
+  '⏳ Esperei minha vez',
 ];
 
 const COMPANHIAS_KIDS = [
@@ -111,6 +118,8 @@ const COMPANHIAS_KIDS = [
   '🏫 Professora',
   '👫 Amigos',
   '🐶 Meu Pet',
+  '👧 Irmãos',
+  '🏠 Sozinho',
 ];
 
 export const KidsEmotionTracker: React.FC<KidsEmotionTrackerProps> = ({
@@ -210,7 +219,7 @@ export const KidsEmotionTracker: React.FC<KidsEmotionTrackerProps> = ({
         <h2 className="text-2xl font-black tracking-tight">
           Registro Incrível, {pacienteNome.split(' ')[0]}!
         </h2>
-        <p className="text-sm font-semibold opacity-85 max-w-sm mx-auto">
+        <p className="text-base font-semibold opacity-85 max-w-sm mx-auto">
           {mascoteAtual.nome} guardou tudinho em segredo para mostrar ao seu terapeuta!
         </p>
         <button
@@ -225,7 +234,7 @@ export const KidsEmotionTracker: React.FC<KidsEmotionTrackerProps> = ({
             setQualidadeSono(undefined);
             setRecadinho('');
           }}
-          className={`mt-4 px-6 py-3 rounded-full font-black text-sm shadow-md transition-all ${temaAtual.saveButton}`}
+          className={`mt-4 px-6 py-3 rounded-full font-black text-base shadow-md transition-all ${temaAtual.saveButton}`}
         >
           Registrar Novamente
         </button>
@@ -243,10 +252,10 @@ export const KidsEmotionTracker: React.FC<KidsEmotionTrackerProps> = ({
             {mascoteAtual.emoji}
           </div>
           <div className="min-w-0">
-            <h2 className="text-base sm:text-lg font-black text-slate-900 truncate">
+            <h2 className="text-lg sm:text-xl font-black text-slate-900 truncate">
               Oi, {pacienteNome.split(' ')[0]}!
             </h2>
-            <p className="text-xs font-semibold text-slate-700 leading-snug">
+            <p className="text-sm font-semibold text-slate-700 leading-snug">
               {mascoteAtual.frase}
             </p>
           </div>
@@ -254,7 +263,7 @@ export const KidsEmotionTracker: React.FC<KidsEmotionTrackerProps> = ({
 
         <div className="flex items-center gap-2 shrink-0">
           {personalizacaoSalva && (
-            <span className="inline-flex items-center gap-1 text-[11px] font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2.5 py-1 rounded-full">
+            <span className="inline-flex items-center gap-1 text-xs font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2.5 py-1 rounded-full">
               <Check className="w-3 h-3" />
               Salvo
             </span>
@@ -262,7 +271,7 @@ export const KidsEmotionTracker: React.FC<KidsEmotionTrackerProps> = ({
           <button
             type="button"
             onClick={() => setMostrarPersonalizacao(!mostrarPersonalizacao)}
-            className={`min-h-[40px] px-3.5 py-2 rounded-xl text-xs font-bold shadow-sm border flex items-center gap-1.5 transition-all shrink-0 ${
+            className={`min-h-[40px] px-3.5 py-2 rounded-xl text-sm font-bold shadow-sm border flex items-center gap-1.5 transition-all shrink-0 ${
               mostrarPersonalizacao ? temaAtual.chipActive : temaAtual.chipIdle
             }`}
           >
@@ -276,7 +285,7 @@ export const KidsEmotionTracker: React.FC<KidsEmotionTrackerProps> = ({
       {mostrarPersonalizacao && (
         <div className={`p-4 rounded-2xl border shadow-sm space-y-4 transition-all ${temaAtual.panelClass}`}>
           <div>
-            <label className="text-xs font-extrabold text-slate-800 block mb-2">
+            <label className="text-sm font-extrabold text-slate-800 block mb-2">
               Escolha seu Mascote Amigo:
             </label>
             <div className="grid grid-cols-3 sm:grid-cols-5 gap-2">
@@ -292,7 +301,7 @@ export const KidsEmotionTracker: React.FC<KidsEmotionTrackerProps> = ({
                   }`}
                 >
                   <span className="text-2xl">{m.emoji}</span>
-                  <span className="text-[11px] font-bold truncate w-full text-center">
+                  <span className="text-xs font-bold truncate w-full text-center">
                     {m.nome}
                   </span>
                 </button>
@@ -301,7 +310,7 @@ export const KidsEmotionTracker: React.FC<KidsEmotionTrackerProps> = ({
           </div>
 
           <div>
-            <label className="text-xs font-extrabold text-slate-800 block mb-2">
+            <label className="text-sm font-extrabold text-slate-800 block mb-2">
               Escolha o Tema do seu Diário:
             </label>
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
@@ -310,7 +319,7 @@ export const KidsEmotionTracker: React.FC<KidsEmotionTrackerProps> = ({
                   key={t.id}
                   type="button"
                   onClick={() => handleTrocarTema(t.id)}
-                  className={`min-h-[44px] p-2.5 rounded-xl text-xs font-bold border transition-all flex items-center justify-center gap-2 ${
+                  className={`min-h-[44px] p-2.5 rounded-xl text-sm font-bold border transition-all flex items-center justify-center gap-2 ${
                     temaAtivo === t.id
                       ? `${t.chipActive} ring-2 ${t.ringColor}`
                       : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50'
@@ -336,7 +345,7 @@ export const KidsEmotionTracker: React.FC<KidsEmotionTrackerProps> = ({
             <button
               type="button"
               onClick={handleSalvarPersonalizacao}
-              className={`min-h-[40px] px-4 py-2 rounded-xl text-xs font-bold shadow-sm flex items-center gap-1.5 transition-all ${temaAtual.saveButton}`}
+              className={`min-h-[40px] px-4 py-2 rounded-xl text-sm font-bold shadow-sm flex items-center gap-1.5 transition-all ${temaAtual.saveButton}`}
             >
               <Check className="w-4 h-4" />
               <span>Salvar Personalização</span>
@@ -349,7 +358,7 @@ export const KidsEmotionTracker: React.FC<KidsEmotionTrackerProps> = ({
         
         {/* 1. Como você está se sentindo? */}
         <div className="space-y-2">
-          <label className="text-xs font-black uppercase tracking-wider text-slate-800 flex items-center gap-1.5">
+          <label className="text-sm font-black uppercase tracking-wider text-slate-800 flex items-center gap-1.5">
             <Heart className="w-4 h-4 text-rose-500" />
             <span>1. Como você está se sentindo agora?</span>
           </label>
@@ -367,8 +376,8 @@ export const KidsEmotionTracker: React.FC<KidsEmotionTrackerProps> = ({
               >
                 <span className="text-3xl shrink-0">{opcao.emoji}</span>
                 <div className="text-left sm:text-center flex-1 sm:flex-initial">
-                  <p className="text-xs font-bold leading-tight">{opcao.nome}</p>
-                  <p className="text-[11px] opacity-80 font-medium sm:hidden">{opcao.descricao}</p>
+                  <p className="text-sm font-bold leading-tight">{opcao.nome}</p>
+                  <p className="text-xs opacity-80 font-medium sm:hidden">{opcao.descricao}</p>
                 </div>
               </button>
             ))}
@@ -377,7 +386,7 @@ export const KidsEmotionTracker: React.FC<KidsEmotionTrackerProps> = ({
 
         {/* 2. Sensações no corpo (1 toque) */}
         <div className="space-y-2">
-          <label className="text-xs font-black uppercase tracking-wider text-slate-800 flex items-center gap-1.5">
+          <label className="text-sm font-black uppercase tracking-wider text-slate-800 flex items-center gap-1.5">
             <Smile className={`w-4 h-4 ${temaAtual.accentText}`} />
             <span>2. O que você sentiu no corpo?</span>
           </label>
@@ -387,7 +396,7 @@ export const KidsEmotionTracker: React.FC<KidsEmotionTrackerProps> = ({
                 key={item}
                 type="button"
                 onClick={() => toggleLista(setSelectedSensacoes, item)}
-                className={`min-h-[44px] px-3 py-2 rounded-xl text-xs font-bold border transition-all text-left flex items-center ${
+                className={`min-h-[44px] px-3 py-2 rounded-xl text-sm leading-snug font-bold border transition-all text-left flex items-center ${
                   selectedSensacoes.includes(item) ? temaAtual.chipActive : temaAtual.chipIdle
                 }`}
               >
@@ -399,17 +408,17 @@ export const KidsEmotionTracker: React.FC<KidsEmotionTrackerProps> = ({
 
         {/* 3. Atividades de Hoje */}
         <div className="space-y-2">
-          <label className="text-xs font-black uppercase tracking-wider text-slate-800 flex items-center gap-1.5">
+          <label className="text-sm font-black uppercase tracking-wider text-slate-800 flex items-center gap-1.5">
             <Sparkles className={`w-4 h-4 ${temaAtual.accentText}`} />
             <span>3. O que você fez hoje?</span>
           </label>
-          <div className="grid grid-cols-2 sm:grid-cols-5 gap-2">
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
             {ATIVIDADES_LUDICAS.map((atv) => (
               <button
                 key={atv}
                 type="button"
                 onClick={() => toggleLista(setSelectedAtividades, atv)}
-                className={`min-h-[44px] px-2.5 py-2 rounded-xl text-xs font-bold border transition-all text-left flex items-center ${
+                className={`min-h-[44px] px-2.5 py-2 rounded-xl text-sm leading-snug font-bold border transition-all text-left flex items-center ${
                   selectedAtividades.includes(atv) ? temaAtual.chipActive : temaAtual.chipIdle
                 }`}
               >
@@ -421,7 +430,7 @@ export const KidsEmotionTracker: React.FC<KidsEmotionTrackerProps> = ({
 
         {/* 4. Vitórias do Dia */}
         <div className="space-y-2">
-          <label className="text-xs font-black uppercase tracking-wider text-slate-800 flex items-center gap-1.5">
+          <label className="text-sm font-black uppercase tracking-wider text-slate-800 flex items-center gap-1.5">
             <Star className="w-4 h-4 text-amber-500" />
             <span>4. Suas Vitórias do Dia</span>
           </label>
@@ -431,7 +440,7 @@ export const KidsEmotionTracker: React.FC<KidsEmotionTrackerProps> = ({
                 key={cq}
                 type="button"
                 onClick={() => toggleLista(setSelectedConquistas, cq)}
-                className={`min-h-[44px] px-2.5 py-2 rounded-xl text-xs font-bold border transition-all text-left flex items-center ${
+                className={`min-h-[44px] px-2.5 py-2 rounded-xl text-sm leading-snug font-bold border transition-all text-left flex items-center ${
                   selectedConquistas.includes(cq)
                     ? 'bg-emerald-500 border-emerald-600 text-white shadow-sm'
                     : temaAtual.chipIdle
@@ -445,17 +454,17 @@ export const KidsEmotionTracker: React.FC<KidsEmotionTrackerProps> = ({
 
         {/* 5. Com quem esteve hoje */}
         <div className="space-y-2">
-          <label className="text-xs font-black uppercase tracking-wider text-slate-800 flex items-center gap-1.5">
+          <label className="text-sm font-black uppercase tracking-wider text-slate-800 flex items-center gap-1.5">
             <Users className={`w-4 h-4 ${temaAtual.accentText}`} />
             <span>5. Com quem você ficou hoje?</span>
           </label>
-          <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
             {COMPANHIAS_KIDS.map((comp) => (
               <button
                 key={comp}
                 type="button"
                 onClick={() => toggleLista(setSelectedCompanhias, comp)}
-                className={`min-h-[44px] px-3 py-2 rounded-xl text-xs font-bold border transition-all text-left flex items-center ${
+                className={`min-h-[44px] px-3 py-2 rounded-xl text-sm leading-snug font-bold border transition-all text-left flex items-center ${
                   selectedCompanhias.includes(comp) ? temaAtual.chipActive : temaAtual.chipIdle
                 }`}
               >
@@ -467,14 +476,14 @@ export const KidsEmotionTracker: React.FC<KidsEmotionTrackerProps> = ({
 
         {/* 6. Sono */}
         <div className="space-y-2">
-          <label className="text-xs font-black uppercase tracking-wider text-slate-800 block">
+          <label className="text-sm font-black uppercase tracking-wider text-slate-800 block">
             6. Como foi o seu soninho?
           </label>
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
             <button
               type="button"
               onClick={() => setQualidadeSono((prev) => (prev === 'bom' ? undefined : 'bom'))}
-              className={`min-h-[44px] p-2.5 rounded-xl text-xs font-bold border text-center transition-all ${
+              className={`min-h-[44px] p-2.5 rounded-xl text-sm leading-snug font-bold border text-center transition-all ${
                 qualidadeSono === 'bom'
                   ? 'bg-emerald-500 border-emerald-600 text-white shadow-sm'
                   : temaAtual.chipIdle
@@ -485,7 +494,7 @@ export const KidsEmotionTracker: React.FC<KidsEmotionTrackerProps> = ({
             <button
               type="button"
               onClick={() => setQualidadeSono((prev) => (prev === 'regular' ? undefined : 'regular'))}
-              className={`min-h-[44px] p-2.5 rounded-xl text-xs font-bold border text-center transition-all ${
+              className={`min-h-[44px] p-2.5 rounded-xl text-sm leading-snug font-bold border text-center transition-all ${
                 qualidadeSono === 'regular'
                   ? 'bg-amber-400 border-amber-500 text-amber-950 shadow-sm'
                   : temaAtual.chipIdle
@@ -496,7 +505,7 @@ export const KidsEmotionTracker: React.FC<KidsEmotionTrackerProps> = ({
             <button
               type="button"
               onClick={() => setQualidadeSono((prev) => (prev === 'pessimo' ? undefined : 'pessimo'))}
-              className={`min-h-[44px] p-2.5 rounded-xl text-xs font-bold border text-center transition-all ${
+              className={`min-h-[44px] p-2.5 rounded-xl text-sm leading-snug font-bold border text-center transition-all ${
                 qualidadeSono === 'pessimo'
                   ? 'bg-rose-500 border-rose-600 text-white shadow-sm'
                   : temaAtual.chipIdle
@@ -509,7 +518,7 @@ export const KidsEmotionTracker: React.FC<KidsEmotionTrackerProps> = ({
 
         {/* 7. Recadinho opcional */}
         <div className="space-y-1.5">
-          <label className="text-xs font-black uppercase tracking-wider text-slate-800 block">
+          <label className="text-sm font-black uppercase tracking-wider text-slate-800 block">
             7. Quer escrever algo para o terapeuta?
           </label>
           <textarea
@@ -517,14 +526,14 @@ export const KidsEmotionTracker: React.FC<KidsEmotionTrackerProps> = ({
             value={recadinho}
             onChange={(e) => setRecadinho(e.target.value)}
             placeholder="Conte algo legal ou difícil que aconteceu hoje..."
-            className={`w-full px-3.5 py-2.5 text-sm sm:text-xs border rounded-2xl focus:outline-none focus:ring-2 ${temaAtual.inputClass}`}
+            className={`w-full px-3.5 py-2.5 text-base sm:text-sm border rounded-2xl focus:outline-none focus:ring-2 ${temaAtual.inputClass}`}
           />
         </div>
 
         <button
           type="submit"
           disabled={!selectedHumor}
-          className={`w-full min-h-[48px] py-3.5 rounded-2xl font-black text-sm transition-all shadow-md flex items-center justify-center gap-2 ${
+          className={`w-full min-h-[48px] py-3.5 rounded-2xl font-black text-base transition-all shadow-md flex items-center justify-center gap-2 ${
             selectedHumor
               ? temaAtual.saveButton
               : 'bg-slate-300/80 text-slate-500 cursor-not-allowed'

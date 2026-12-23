@@ -144,10 +144,10 @@ export const PatientPortalContainer: React.FC<PatientPortalContainerProps> = ({
               <Heart className="w-5 h-5 text-white" />
             </div>
             <div className="min-w-0">
-              <span className="font-extrabold text-sm sm:text-base tracking-tight block truncate">
+              <span className="font-extrabold text-base sm:text-lg tracking-tight block truncate">
                 Meu Diário <span className="text-teal-500 font-bold">NexAi</span>
               </span>
-              <p className="text-[10px] opacity-65 truncate">Portal do Paciente</p>
+              <p className="text-xs opacity-65 truncate">Portal do Paciente</p>
             </div>
           </div>
 
@@ -156,7 +156,7 @@ export const PatientPortalContainer: React.FC<PatientPortalContainerProps> = ({
               <button
                 type="button"
                 onClick={onBackToClinic}
-                className={`min-h-[38px] text-xs px-3 py-1.5 rounded-xl flex items-center gap-1.5 font-semibold transition-colors ${
+                className={`min-h-[38px] text-sm px-3 py-1.5 rounded-xl flex items-center gap-1.5 font-semibold transition-colors ${
                   pacienteAtivo && temaAtivoAtual.isDark
                     ? 'bg-white/10 hover:bg-white/20 text-white'
                     : 'bg-slate-200/80 hover:bg-slate-300 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200'
@@ -197,17 +197,17 @@ export const PatientPortalContainer: React.FC<PatientPortalContainerProps> = ({
               <div className="w-14 h-14 bg-brand-50 dark:bg-brand-950/60 text-brand-600 dark:text-brand-400 rounded-2xl flex items-center justify-center mx-auto shadow-inner">
                 <Brain className="w-8 h-8" />
               </div>
-              <h1 className="text-xl font-extrabold text-slate-900 dark:text-white">
+              <h1 className="text-2xl font-extrabold text-slate-900 dark:text-white">
                 Bem-vindo ao seu Diário de Emoções
               </h1>
-              <p className="text-xs text-slate-500 dark:text-slate-400 max-w-xs mx-auto">
+              <p className="text-sm text-slate-500 dark:text-slate-400 max-w-xs mx-auto">
                 Digite seu CPF ou código de acesso fornecido pelo seu terapeuta para abrir seu espaço.
               </p>
             </div>
 
             <form onSubmit={handleBuscarPaciente} className="space-y-3">
               <div>
-                <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
+                <label className="block text-sm font-bold text-slate-700 dark:text-slate-300 mb-1">
                   Identificação de Acesso
                 </label>
                 <input
@@ -215,19 +215,19 @@ export const PatientPortalContainer: React.FC<PatientPortalContainerProps> = ({
                   value={inputTermo}
                   onChange={(e) => setInputTermo(e.target.value)}
                   placeholder="Ex: 128.459.789-02 ou helena-2026"
-                  className="w-full min-h-[46px] px-4 py-3 rounded-2xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500 dark:text-white text-slate-900"
+                  className="w-full min-h-[46px] px-4 py-3 rounded-2xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-base focus:outline-none focus:ring-2 focus:ring-brand-500 dark:text-white text-slate-900"
                 />
               </div>
 
               {erroLogin && (
-                <p className="text-xs text-rose-600 dark:text-rose-400 bg-rose-50 dark:bg-rose-950/40 p-2.5 rounded-xl border border-rose-200 dark:border-rose-800">
+                <p className="text-sm text-rose-600 dark:text-rose-400 bg-rose-50 dark:bg-rose-950/40 p-2.5 rounded-xl border border-rose-200 dark:border-rose-800">
                   {erroLogin}
                 </p>
               )}
 
               <button
                 type="submit"
-                className="w-full min-h-[48px] py-3.5 rounded-2xl bg-brand-600 hover:bg-brand-700 text-white font-bold text-sm shadow-lg shadow-brand-500/20 transition-all flex items-center justify-center gap-2"
+                className="w-full min-h-[48px] py-3.5 rounded-2xl bg-brand-600 hover:bg-brand-700 text-white font-bold text-base shadow-lg shadow-brand-500/20 transition-all flex items-center justify-center gap-2"
               >
                 <Sparkles className="w-4 h-4" />
                 <span>ACESSAR MEU DIÁRIO</span>
@@ -237,10 +237,10 @@ export const PatientPortalContainer: React.FC<PatientPortalContainerProps> = ({
             {/* Demonstração Rápida para o Profissional */}
             <div className="pt-4 border-t border-slate-100 dark:border-slate-800 space-y-3">
               <div className="flex items-center justify-between gap-2">
-                <p className="text-[11px] font-bold text-slate-400 uppercase tracking-wider">
+                <p className="text-xs font-bold text-slate-400 uppercase tracking-wider">
                   Teste Rápido por Perfil
                 </p>
-                <span className="text-[11px] font-bold text-brand-600 bg-brand-50 dark:bg-brand-950/50 px-2 py-0.5 rounded-md">
+                <span className="text-xs font-bold text-brand-600 bg-brand-50 dark:bg-brand-950/50 px-2 py-0.5 rounded-md">
                   {pacientes.length} Pacientes
                 </span>
               </div>
@@ -250,7 +250,7 @@ export const PatientPortalContainer: React.FC<PatientPortalContainerProps> = ({
                 <button
                   type="button"
                   onClick={() => setAbaDemo('kids')}
-                  className={`min-h-[40px] py-2 px-2 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 transition-all ${
+                  className={`min-h-[40px] py-2 px-2 rounded-xl text-sm font-bold flex items-center justify-center gap-1.5 transition-all ${
                     abaDemo === 'kids'
                       ? 'bg-amber-400 text-amber-950 shadow-sm'
                       : 'text-slate-500 hover:text-slate-800 dark:hover:text-white'
@@ -263,7 +263,7 @@ export const PatientPortalContainer: React.FC<PatientPortalContainerProps> = ({
                 <button
                   type="button"
                   onClick={() => setAbaDemo('teen')}
-                  className={`min-h-[40px] py-2 px-2 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 transition-all ${
+                  className={`min-h-[40px] py-2 px-2 rounded-xl text-sm font-bold flex items-center justify-center gap-1.5 transition-all ${
                     abaDemo === 'teen'
                       ? 'bg-indigo-600 text-white shadow-sm'
                       : 'text-slate-500 hover:text-slate-800 dark:hover:text-white'
@@ -276,7 +276,7 @@ export const PatientPortalContainer: React.FC<PatientPortalContainerProps> = ({
                 <button
                   type="button"
                   onClick={() => setAbaDemo('adulto')}
-                  className={`min-h-[40px] py-2 px-2 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 transition-all ${
+                  className={`min-h-[40px] py-2 px-2 rounded-xl text-sm font-bold flex items-center justify-center gap-1.5 transition-all ${
                     abaDemo === 'adulto'
                       ? 'bg-teal-600 text-white shadow-sm'
                       : 'text-slate-500 hover:text-slate-800 dark:hover:text-white'
@@ -311,15 +311,15 @@ export const PatientPortalContainer: React.FC<PatientPortalContainerProps> = ({
                           </div>
                         )}
                         <div className="min-w-0">
-                          <p className="text-xs font-bold text-slate-900 dark:text-white group-hover:text-brand-600 transition-colors truncate">
+                          <p className="text-sm font-bold text-slate-900 dark:text-white group-hover:text-brand-600 transition-colors truncate">
                             {p.nomeCompleto}
                           </p>
-                          <p className="text-[10px] text-slate-500 dark:text-slate-400 truncate">
+                          <p className="text-xs text-slate-500 dark:text-slate-400 truncate">
                             {p.alertasMedicos?.[0] || 'Acompanhamento clínico'}
                           </p>
                         </div>
                       </div>
-                      <span className="text-[11px] font-bold text-slate-400 group-hover:text-slate-700 dark:group-hover:text-slate-200 shrink-0">
+                      <span className="text-xs font-bold text-slate-400 group-hover:text-slate-700 dark:group-hover:text-slate-200 shrink-0">
                         Abrir →
                       </span>
                     </button>
@@ -347,13 +347,13 @@ export const PatientPortalContainer: React.FC<PatientPortalContainerProps> = ({
                   />
                 )}
                 <div className="min-w-0">
-                  <p className="text-[10px] opacity-65 font-medium uppercase tracking-wider">
+                  <p className="text-xs opacity-65 font-medium uppercase tracking-wider">
                     Paciente Identificado
                   </p>
-                  <h3 className="text-sm sm:text-base font-bold truncate">
+                  <h3 className="text-base sm:text-lg font-bold truncate">
                     {pacienteAtivo.nomeCompleto}
                   </h3>
-                  <p className={`text-[11px] flex items-center gap-1 mt-0.5 ${temaAtivoAtual.accentText}`}>
+                  <p className={`text-xs flex items-center gap-1 mt-0.5 ${temaAtivoAtual.accentText}`}>
                     <ShieldCheck className="w-3.5 h-3.5 shrink-0" />
                     <span>Diário Sigiloso</span>
                   </p>
@@ -362,7 +362,7 @@ export const PatientPortalContainer: React.FC<PatientPortalContainerProps> = ({
 
               {/* Selo Informativo Fixo do Perfil do Paciente */}
               <div
-                className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-2xl border text-xs font-bold shrink-0 ${
+                className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-2xl border text-sm font-bold shrink-0 ${
                   modoAtivo === 'kids'
                     ? 'bg-amber-400/20 border-amber-400/50 text-amber-900 dark:text-amber-200'
                     : modoAtivo === 'teen'
@@ -389,8 +389,8 @@ export const PatientPortalContainer: React.FC<PatientPortalContainerProps> = ({
                 <div className="w-12 h-12 bg-amber-100 dark:bg-amber-900 text-amber-600 rounded-full flex items-center justify-center mx-auto">
                   <Lock className="w-6 h-6" />
                 </div>
-                <h4 className="font-bold text-amber-900 dark:text-amber-200">Diário Temporariamente Bloqueado</h4>
-                <p className="text-xs text-amber-800 dark:text-amber-300 max-w-sm mx-auto">
+                <h4 className="text-base font-bold text-amber-900 dark:text-amber-200">Diário Temporariamente Bloqueado</h4>
+                <p className="text-sm text-amber-800 dark:text-amber-300 max-w-sm mx-auto">
                   O seu profissional de saúde ainda não habilitou o acesso ao seu Diário de Emoções. Converse com ele na próxima sessão para liberação.
                 </p>
               </div>
@@ -437,14 +437,14 @@ export const PatientPortalContainer: React.FC<PatientPortalContainerProps> = ({
                   : 'bg-white/90 border-slate-200 text-slate-900'
               }`}>
                 <div className="flex items-center justify-between gap-2">
-                  <h4 className="text-xs font-bold opacity-75 uppercase tracking-wider flex items-center gap-1.5">
+                  <h4 className="text-sm font-bold opacity-75 uppercase tracking-wider flex items-center gap-1.5">
                     <History className={`w-3.5 h-3.5 ${temaAtivoAtual.accentText}`} />
                     <span>Seus Registros ({emocoesDoPaciente.length})</span>
                   </h4>
                   <button
                     type="button"
                     onClick={() => setShowHistory(!showHistory)}
-                    className={`min-h-[34px] px-2 text-xs hover:underline font-bold ${temaAtivoAtual.accentText}`}
+                    className={`min-h-[34px] px-2 text-sm hover:underline font-bold ${temaAtivoAtual.accentText}`}
                   >
                     {showHistory ? 'Ocultar' : 'Ver Todos'}
                   </button>
@@ -462,7 +462,7 @@ export const PatientPortalContainer: React.FC<PatientPortalContainerProps> = ({
                     return (
                       <div
                         key={item.id}
-                        className={`p-3 rounded-2xl border flex items-center justify-between gap-3 text-xs ${temaAtivoAtual.panelClass}`}
+                        className={`p-3 rounded-2xl border flex items-center justify-between gap-3 text-sm ${temaAtivoAtual.panelClass}`}
                       >
                         <div className="flex items-center gap-2.5 min-w-0">
                           <span className="text-lg shrink-0">
@@ -477,13 +477,13 @@ export const PatientPortalContainer: React.FC<PatientPortalContainerProps> = ({
                               {item.emocoesPrimarias.join(', ') || `Humor ${item.nivelHumor}`}
                             </p>
                             {item.gatilhos.length > 0 && (
-                              <p className="text-[11px] opacity-65 truncate">
+                              <p className="text-xs opacity-65 truncate">
                                 {item.gatilhos.slice(0, 3).join(', ')}
                               </p>
                             )}
                           </div>
                         </div>
-                        <span className="text-[10px] font-mono opacity-60 shrink-0">
+                        <span className="text-xs font-mono opacity-60 shrink-0">
                           {dataFormatada}
                         </span>
                       </div>

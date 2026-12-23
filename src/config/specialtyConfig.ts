@@ -103,6 +103,7 @@ export const SPECIALTY_CONFIGS: Record<SpecialtyType, SpecialtyUIConfig> = {
       'Comuniquei meus limites',
       'Pedi ajuda quando precisei',
       'Tirei uma pausa de autocuidado',
+      'Respirei antes de reagir',
     ],
     evolucaoLabels: {
       titulo: 'Registro Documental Psicológico',
